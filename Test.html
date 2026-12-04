@@ -38,7 +38,6 @@
       flex-direction: column;
       align-items: center;
       min-height: 100vh;
-      min-height: 100dvh;
       overflow-x: hidden;
     }
 
@@ -59,10 +58,11 @@
 
     .owl-companion {
       position: fixed;
-      top: 15px;
-      right: 20px;
-      font-size: 44px;
+      top: 12px;
+      right: 16px;
+      font-size: 42px;
       z-index: 50;
+      pointer-events: none;
       transition: all 0.3s ease;
       filter: drop-shadow(0 4px 6px rgba(0,0,0,0.15));
     }
@@ -101,10 +101,19 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-start;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       z-index: 100;
+      padding: 24px 20px;
+    }
+    .overlay-inner {
+      margin: auto 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
       gap: 14px;
-      padding: 20px;
     }
     #victory-overlay {
       display: none;
@@ -114,15 +123,6 @@
     }
     #map-overlay { display: none; background: #0f172a; color: white; }
     #album-overlay { display: none; background: #fffbeb; z-index: 110; }
-
-    /* Karta i album: ako sadržaj ne stane na ekran, može se skrolati */
-    #map-overlay, #album-overlay {
-      justify-content: flex-start;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    #map-overlay > :first-child, #album-overlay > :first-child { margin-top: auto; }
-    #map-overlay > :last-child, #album-overlay > :last-child { margin-bottom: auto; }
 
     .main-btn {
       background: var(--success);
@@ -145,19 +145,8 @@
     }
     .secondary-btn:active { box-shadow: 0 2px 0 #ca8a04; }
 
-    .reset-btn {
-      background: transparent;
-      border: none;
-      color: #94a3b8;
-      font-size: 13px;
-      text-decoration: underline;
-      cursor: pointer;
-      display: none;
-    }
-
     .version-tag {
-      position: fixed;
-      bottom: 14px;
+      margin-top: 12px;
       font-size: 12px;
       color: #94a3b8;
     }
@@ -168,15 +157,14 @@
       background: rgba(255,255,255,0.08);
       padding: 6px 14px;
       border-radius: 999px;
-      margin-top: 6px;
-      flex-shrink: 0;
+      margin-top: 4px;
     }
 
     .album-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 15px;
-      margin: 15px 0;
+      margin: 10px 0;
       padding: 20px;
       background: white;
       border-radius: 20px;
@@ -203,7 +191,7 @@
       animation: pulseNode 2s infinite;
     }
 
-    .map-container { position: relative; width: 300px; height: 390px; margin: 5px 0; flex-shrink: 0; }
+    .map-container { position: relative; width: 300px; height: 370px; margin: 4px 0; flex-shrink: 0; }
     .map-node {
       position: absolute;
       width: 64px;
@@ -215,16 +203,21 @@
       justify-content: center;
       font-size: 28px;
       font-weight: bold;
-      color: #64748b;
+      color: #cbd5e1;
       border: 4px solid #475569;
       z-index: 2;
-      transition: all 0.3s ease;
+      transition: all 0.25s ease;
       cursor: pointer;
     }
-    .map-node.active { background: var(--success); color: white; border-color: #4ade80; animation: pulseNode 1.5s infinite; transform: scale(1.15); }
     .map-node.completed { background: #facc15; color: #854d0e; border-color: #eab308; }
-    .map-node.locked { opacity: 0.45; cursor: not-allowed; }
-    .map-node.selected { outline: 3px solid #ffffff; outline-offset: 4px; }
+    .map-node.active {
+      background: var(--success);
+      color: white;
+      border-color: #4ade80;
+      animation: pulseNode 1.5s infinite;
+      transform: scale(1.15);
+    }
+    .map-node.active.completed { border-color: #facc15; }
     .map-node.shake { animation: shakeChest 2s infinite; }
 
     @keyframes pulseNode {
@@ -451,46 +444,53 @@
   <div id="owlCompanion" class="owl-companion">🦉</div>
 
   <div id="start-overlay">
-    <div style="font-size: 72px; margin-bottom: -8px;">🦉</div>
-    <h1 style="color: var(--primary); margin: 0 0 16px 0;">Nauči čitati</h1>
-    <button class="main-btn" onclick="initApp()">POKRENI IGRU ▶️</button>
-    <button class="main-btn secondary-btn" onclick="openAlbum()">MOJ ALBUM 📙</button>
-    <div class="version-tag">v3</div>
+    <div class="overlay-inner">
+      <div style="font-size: 72px; margin-bottom: -8px;">🦉</div>
+      <h1 style="color: var(--primary); margin: 0 0 10px 0;">Nauči čitati</h1>
+      <button class="main-btn" onclick="initApp()">POKRENI IGRU ▶️</button>
+      <button class="main-btn secondary-btn" onclick="openAlbum()">MOJ ALBUM 📙</button>
+      <div class="version-tag">v3</div>
+    </div>
   </div>
 
   <div id="album-overlay">
-    <h1 style="color: #ca8a04; font-size: 34px; margin: 0;">Album naljepnica</h1>
-    <p style="color: #713f12; margin: 0;">Skupi ih sve prelazeći otoke!</p>
-    <div class="album-grid" id="albumGrid"></div>
-    <button class="main-btn" onclick="closeAlbum()">NATRAG</button>
+    <div class="overlay-inner">
+      <h1 style="color: #ca8a04; font-size: 34px; margin: 0;">Album naljepnica</h1>
+      <p style="color: #713f12; margin: 0;">Skupi ih sve prelazeći otoke!</p>
+      <div class="album-grid" id="albumGrid"></div>
+      <button class="main-btn" onclick="closeAlbum()">NATRAG</button>
+    </div>
   </div>
 
   <div id="map-overlay">
-    <h1 style="font-size: 30px; font-weight: 900; margin: 0;">Karta čitanja</h1>
-    <p style="color: #94a3b8; margin: 0 0 10px 0;">Odaberi razinu ili nastavi put!</p>
+    <div class="overlay-inner">
+      <h1 style="font-size: 30px; font-weight: 900; margin: 0;">Karta čitanja</h1>
+      <p style="color: #94a3b8; margin: 0;">Odaberi bilo koju razinu ili nastavi put!</p>
 
-    <div class="map-container">
-      <svg viewBox="0 0 300 390" style="position:absolute; width:100%; height:100%; z-index:1;">
-        <path d="M 40 380 C 120 360, 250 340, 260 300 C 270 250, 80 235, 60 205 C 40 175, 250 140, 250 105 C 250 70, 150 45, 150 20" fill="transparent" stroke="#334155" stroke-width="8" stroke-dasharray="12, 12"/>
-      </svg>
-      <div class="map-node" id="map-node-0" onclick="selectLevel(0)">1</div>
-      <div class="map-node" id="map-node-1" onclick="selectLevel(1)">2</div>
-      <div class="map-node" id="map-node-2" onclick="selectLevel(2)">3</div>
-      <div class="map-node" id="map-node-3" onclick="selectLevel(3)">4</div>
-      <div class="map-node shake" id="map-node-4" onclick="selectLevel(4)">🧰</div>
+      <div class="map-container">
+        <svg viewBox="0 0 300 370" style="position:absolute; width:100%; height:100%; z-index:1;">
+          <path d="M 40 360 C 120 340, 250 320, 260 280 C 270 235, 80 220, 60 190 C 40 165, 250 130, 250 100 C 250 65, 150 45, 150 20" fill="transparent" stroke="#334155" stroke-width="8" stroke-dasharray="12, 12"/>
+        </svg>
+        <div class="map-node" id="map-node-0" onclick="selectLevel(0)">1</div>
+        <div class="map-node" id="map-node-1" onclick="selectLevel(1)">2</div>
+        <div class="map-node" id="map-node-2" onclick="selectLevel(2)">3</div>
+        <div class="map-node" id="map-node-3" onclick="selectLevel(3)">4</div>
+        <div class="map-node" id="map-node-4" onclick="selectLevel(4)">🧰</div>
+      </div>
+
+      <button class="main-btn" id="playLevelBtn" onclick="startLevel()" style="z-index: 10;">IGRAJ RAZINU</button>
+      <button class="main-btn secondary-btn" onclick="returnToMain()" style="z-index: 10; font-size: 17px; padding: 12px 24px;">NATRAG NA POČETAK 🏠</button>
+      <div class="audio-badge" id="audioStatusBadge">🎙️ Provjeravam snimljene glasove...</div>
     </div>
-
-    <button class="main-btn" id="playLevelBtn" onclick="startLevel()" style="z-index: 10;">IGRAJ RAZINU</button>
-    <button class="main-btn secondary-btn" onclick="returnToMain()" style="z-index: 10; font-size: 17px; padding: 12px 24px;">NATRAG NA POČETAK 🏠</button>
-    <button class="reset-btn" id="resetProgressBtn" onclick="resetProgress()">Počni put ispočetka</button>
-    <div class="audio-badge" id="audioStatusBadge">🎙️ Provjeravam snimljene glasove...</div>
   </div>
 
   <div id="victory-overlay">
-    <div id="rewardEmoji" style="font-size: 90px; animation: owlBounce 0.5s infinite alternate;">🎁</div>
-    <h1 style="font-size: 32px; font-weight: 900; color: #eab308; margin: 10px 0;">NOVA NALJEPNICA!</h1>
-    <p style="font-size: 18px; color: #475569; max-width: 280px; margin-bottom: 16px;">Odlično si pročitao sve riječi i osvojio nagradu!</p>
-    <button class="main-btn" onclick="returnToMapAfterWin()">NASTAVI NA KARTU 🗺️</button>
+    <div class="overlay-inner">
+      <div id="rewardEmoji" style="font-size: 90px; animation: owlBounce 0.5s infinite alternate;">🎁</div>
+      <h1 style="font-size: 32px; font-weight: 900; color: #eab308; margin: 10px 0;">NOVA NALJEPNICA!</h1>
+      <p style="font-size: 18px; color: #475569; max-width: 280px; margin-bottom: 10px;">Odlično si pročitao sve riječi i osvojio nagradu!</p>
+      <button class="main-btn" onclick="returnToMapAfterWin()">NASTAVI NA KARTU 🗺️</button>
+    </div>
   </div>
 
   <div id="progress-tracker"></div>
@@ -531,9 +531,6 @@
   </div>
 
   <script>
-    // NAPOMENA: glasovi iz mape audio/ učitavaju se preko fetch-a,
-    // pa aplikacija mora biti posluživana preko http(s) (npr. GitHub Pages), ne preko file://
-
     window.onerror = function(msg, src, line) {
       var b = document.getElementById('error-banner');
       if (b) {
@@ -559,27 +556,31 @@
     }
 
     const ALL_WORDS = [
+      // 3 glasa
       { word: "vuk", icon: "🐺" }, { word: "pas", icon: "🐶" }, { word: "lav", icon: "🦁" },
       { word: "miš", icon: "🐭" }, { word: "rak", icon: "🦀" }, { word: "duh", icon: "👻" },
       { word: "oko", icon: "👁️" }, { word: "uho", icon: "👂" }, { word: "nos", icon: "👃" },
       { word: "zub", icon: "🦷" }, { word: "sir", icon: "🧀" }, { word: "med", icon: "🍯" },
-      { word: "sok", icon: "🧃" }, { word: "jež", icon: "🦔" }, { word: "luk", icon: "🧅" },
+      { word: "sok", icon: "🧃" }, { word: "jež", icon: "🦔" }, { word: "sat", icon: "⏰" },
       { word: "zec", icon: "🐇" }, { word: "zid", icon: "🧱" }, { word: "konj", icon: "🐴" },
       { word: "puž", icon: "🐌" }, { word: "kit", icon: "🐋" }, { word: "bor", icon: "🌲" },
+      // 4 glasa
       { word: "auto", icon: "🚗" }, { word: "riba", icon: "🐟" }, { word: "koza", icon: "🐐" },
       { word: "sova", icon: "🦉" }, { word: "pauk", icon: "🕷️" }, { word: "kost", icon: "🦴" },
       { word: "mrak", icon: "🌑" }, { word: "ruka", icon: "✋" }, { word: "noga", icon: "🦶" },
       { word: "kruh", icon: "🍞" }, { word: "meso", icon: "🥩" }, { word: "jaje", icon: "🥚" },
       { word: "voda", icon: "💧" }, { word: "pita", icon: "🥧" }, { word: "vlak", icon: "🚂" },
       { word: "brod", icon: "🚢" }, { word: "zmaj", icon: "🐉" }, { word: "drvo", icon: "🌳" },
-      { word: "kuća", icon: "🏠" }, { word: "srce", icon: "❤️" }, { word: "ključ", icon: "🔑" },
+      { word: "mrav", icon: "🐜" }, { word: "srce", icon: "❤️" }, { word: "ključ", icon: "🔑" },
       { word: "žaba", icon: "🐸" }, { word: "slon", icon: "🐘" }, { word: "kapa", icon: "🧢" },
+      // 5 glasova
       { word: "krava", icon: "🐄" }, { word: "bager", icon: "🚜" }, { word: "avion", icon: "✈️" },
-      { word: "čamac", icon: "🛶" }, { word: "kotao", icon: "🍲" }, { word: "torta", icon: "🎂" },
+      { word: "čamac", icon: "🛶" }, { word: "šator", icon: "⛺" }, { word: "torta", icon: "🎂" },
       { word: "balon", icon: "🎈" }, { word: "oblak", icon: "☁️" }, { word: "ptica", icon: "🐦" },
       { word: "lopta", icon: "⚽" }, { word: "sunce", icon: "☀️" }, { word: "vatra", icon: "🔥" },
       { word: "knjiga", icon: "📖" }, { word: "mačka", icon: "🐱" }, { word: "tigar", icon: "🐯" },
       { word: "mrkva", icon: "🥕" }, { word: "pismo", icon: "✉️" },
+      // 6 glasova
       { word: "dvorac", icon: "🏰" }, { word: "jabuka", icon: "🍎" }, { word: "olovka", icon: "✏️" },
       { word: "leptir", icon: "🦋" }, { word: "krevet", icon: "🛏️" }, { word: "prozor", icon: "🪟" },
       { word: "majmun", icon: "🐒" }, { word: "cipela", icon: "👞" }, { word: "cvijet", icon: "🌸" },
@@ -597,10 +598,18 @@
     let unlockedStickers = safeLoad('jakovStickers', []);
     if (!Array.isArray(unlockedStickers)) unlockedStickers = [];
 
-    // maxUnlocked = napredak (sprema se); selectedLevel = trenutno odabrana razina na karti (ne sprema se)
-    let maxUnlocked = parseInt(safeLoad('jakovMapLevel', 0), 10);
-    if (isNaN(maxUnlocked) || maxUnlocked < 0 || maxUnlocked > 5) maxUnlocked = 0;
-    let selectedLevel = Math.min(maxUnlocked, 4);
+    // Odvojeno: trajni popis završenih razina vs. trenutno odabrana razina
+    let completedLevels = safeLoad('jakovCompletedLevels', []);
+    if (!Array.isArray(completedLevels)) completedLevels = [];
+
+    let selectedLevel = 0;
+    for (let i = 0; i < 5; i++) {
+      if (!completedLevels.includes(i)) {
+        selectedLevel = i;
+        break;
+      }
+      selectedLevel = 4;
+    }
 
     let currentLevelWords = [];
     let wordIndex = 0;
@@ -610,7 +619,9 @@
     let visitedLetters = new Set();
     let isSpellingLocked = false;
     let micAttempts = 0;
-    let navToken = 0; // povećava se pri svakoj promjeni riječi/ekrana; zastarjeli callbackovi se ignoriraju
+    let wordToken = 0;
+    let micToken = 0;
+    let isAbortingMic = false;
 
     const ALL_PHONEMES = [
       'a','b','c','č','ć','d','dž','đ','e','f','g','h','i','j','k','l','lj',
@@ -628,6 +639,12 @@
     let preloadStarted = false;
 
     function initAllAudio() {
+      try {
+        if (navigator.audioSession) {
+          navigator.audioSession.type = 'playback';
+        }
+      } catch (e) {}
+
       try {
         const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
         if (AudioCtxClass && !audioCtx) {
@@ -739,7 +756,7 @@
       }
     }
 
-    function playPhoneme(grapheme, onComplete = null) {
+    function playPhoneme(grapheme, onComplete = null, expectedToken = null) {
       const g = grapheme.toLowerCase();
       stopCurrentPhoneme();
       try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
@@ -757,6 +774,7 @@
           const finish = () => {
             if (done) return;
             done = true;
+            if (expectedToken !== null && expectedToken !== wordToken) return;
             if (onComplete) onComplete();
           };
           source.onended = finish;
@@ -766,7 +784,7 @@
         } catch (e) {}
       }
 
-      speakText(g, 0.85, onComplete);
+      speakText(g, 0.85, onComplete, expectedToken);
     }
 
     function playTone(freq, dur, vol = 0.16) {
@@ -796,10 +814,12 @@
       'lj': 'lj', 'nj': 'nj', 'dž': 'dž'
     };
 
-    function speakText(text, rate = 0.85, onComplete = null) {
+    function speakText(text, rate = 0.85, onComplete = null, expectedToken = null) {
       try {
         if (!('speechSynthesis' in window)) {
-          if (onComplete) onComplete();
+          if (expectedToken === null || expectedToken === wordToken) {
+            if (onComplete) onComplete();
+          }
           return;
         }
         window.speechSynthesis.cancel();
@@ -812,6 +832,7 @@
         const finish = () => {
           if (done) return;
           done = true;
+          if (expectedToken !== null && expectedToken !== wordToken) return;
           if (onComplete) onComplete();
         };
         if (onComplete) {
@@ -821,7 +842,9 @@
         }
         window.speechSynthesis.speak(u);
       } catch (e) {
-        if (onComplete) onComplete();
+        if (expectedToken === null || expectedToken === wordToken) {
+          if (onComplete) onComplete();
+        }
       }
     }
 
@@ -839,8 +862,7 @@
       }, 12000);
     }
 
-    window.addEventListener('touchstart', resetOwl, { passive: true });
-    window.addEventListener('mousedown', resetOwl);
+    window.addEventListener('pointerdown', resetOwl, { passive: true });
 
     function triggerOwlDance() {
       if (!owlCompanion) return;
@@ -917,19 +939,7 @@
     }
 
     function selectLevel(level) {
-      if (level > maxUnlocked) {
-        playTone(180, 0.15);
-        return;
-      }
       selectedLevel = level;
-      renderMap();
-    }
-
-    function resetProgress() {
-      if (!confirm('Početi put ispočetka? Naljepnice ostaju.')) return;
-      maxUnlocked = 0;
-      selectedLevel = 0;
-      safeSave('jakovMapLevel', maxUnlocked);
       renderMap();
     }
 
@@ -938,28 +948,27 @@
         const node = document.getElementById(`map-node-${i}`);
         if (!node) continue;
         node.className = "map-node";
-        if (i < maxUnlocked) {
-          node.classList.add("completed");
-          node.innerText = (i === 4) ? "💎" : "✓";
-        } else if (i === maxUnlocked) {
-          node.classList.add("active");
-          if (i === 4) { node.innerText = "🧰"; node.classList.add("shake"); }
-          else node.innerText = String(i + 1);
+        const isDone = completedLevels.includes(i);
+        const isSelected = (i === selectedLevel);
+
+        if (isDone) node.classList.add("completed");
+        if (isSelected) node.classList.add("active");
+
+        if (i === 4) {
+          node.innerText = isDone ? "💎" : "🧰";
+          if (!isDone) node.classList.add("shake");
         } else {
-          node.classList.add("locked");
-          node.innerText = (i === 4) ? "🧰" : String(i + 1);
+          node.innerText = (isDone && !isSelected) ? "✓" : String(i + 1);
         }
-        if (i === selectedLevel) node.classList.add("selected");
       }
 
       const btn = document.getElementById("playLevelBtn");
       btn.innerText = `IGRAJ RAZINU ${selectedLevel + 1} ▶️`;
       btn.onclick = startLevel;
-
-      document.getElementById("resetProgressBtn").style.display = (maxUnlocked >= 5) ? "block" : "none";
     }
 
     function startLevel() {
+      wordToken++;
       initAllAudio();
       document.getElementById('map-overlay').style.display = 'none';
       document.getElementById('gameCard').style.display = 'flex';
@@ -989,17 +998,22 @@
     }
 
     function updateTracker() {
-      const solved = solvedWords.size;
       document.querySelectorAll('.progress-dot').forEach((dot, idx) => {
-        dot.classList.toggle('active', idx < solved);
+        dot.classList.toggle('active', idx < solvedWords.size);
       });
     }
 
+    function abortMicSafely() {
+      if (!recognition) return;
+      isAbortingMic = true;
+      try { recognition.abort(); } catch (e) { isAbortingMic = false; }
+    }
+
     function openMapFromGame() {
-      navToken++;
+      wordToken++;
       stopCurrentPhoneme();
       try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
-      abortRecognition();
+      abortMicSafely();
       document.getElementById('gameCard').style.display = 'none';
       document.getElementById('progress-tracker').innerHTML = '';
       renderMap();
@@ -1008,12 +1022,13 @@
 
     function returnToMapAfterWin() {
       document.getElementById('victory-overlay').style.display = 'none';
-      // napredak se povećava samo ako je igrana najviša otključana razina
-      if (selectedLevel === maxUnlocked) {
-        maxUnlocked = Math.min(maxUnlocked + 1, 5);
-        safeSave('jakovMapLevel', maxUnlocked);
+      if (!completedLevels.includes(selectedLevel)) {
+        completedLevels.push(selectedLevel);
+        safeSave('jakovCompletedLevels', completedLevels);
       }
-      selectedLevel = Math.min(selectedLevel + 1, 4);
+      if (selectedLevel < 4) {
+        selectedLevel++;
+      }
       openMapFromGame();
     }
 
@@ -1035,10 +1050,10 @@
     }
 
     function loadWord() {
-      navToken++;
+      wordToken++;
       stopCurrentPhoneme();
       try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
-      abortRecognition();
+      abortMicSafely();
 
       const item = currentLevelWords[wordIndex];
       graphemes = splitGraphemes(item.word);
@@ -1081,9 +1096,13 @@
       setupSpellingStage();
     }
 
+    // =========================================================
+    // 1. FAZA: SLAJDER (POINTER EVENTS - BEZ DVOSTRUKOG ZVUKA)
+    // =========================================================
     const track = document.getElementById("track");
     const handle = document.getElementById("sliderHandle");
     let isDragging = false;
+    let activePointerId = null;
     let lastActiveIndex = -1;
 
     function resetSliderHandle() {
@@ -1113,18 +1132,9 @@
       }
     }
 
-    function handleStart(e) {
-      initAllAudio();
-      isDragging = true;
-      try { track.setPointerCapture(e.pointerId); } catch (err) {}
-      handleMove(e);
-    }
-
-    function handleMove(e) {
-      if (!isDragging) return;
+    function updateSliderFromX(clientX) {
       const rect = track.getBoundingClientRect();
-
-      let pos = e.clientX - rect.left - 30;
+      let pos = clientX - rect.left - 30;
       const maxPos = rect.width - 60;
       if (pos < 0) pos = 0;
       if (pos > maxPos) pos = maxPos;
@@ -1143,17 +1153,31 @@
       }
     }
 
-    function handleEnd() {
-      if (!isDragging) return;
+    track.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      initAllAudio();
+      activePointerId = e.pointerId;
+      isDragging = true;
+      try { track.setPointerCapture(e.pointerId); } catch (err) {}
+      updateSliderFromX(e.clientX);
+    });
+
+    track.addEventListener("pointermove", (e) => {
+      if (!isDragging || e.pointerId !== activePointerId) return;
+      e.preventDefault();
+      updateSliderFromX(e.clientX);
+    });
+
+    function finishPointerDrag(e) {
+      if (!isDragging || e.pointerId !== activePointerId) return;
       isDragging = false;
+      activePointerId = null;
+      try { track.releasePointerCapture(e.pointerId); } catch (err) {}
       resetSliderHandle();
     }
 
-    // Pointer events: jedan put za miš i dodir (nema dvostrukog zvuka od emuliranog mousedowna)
-    track.addEventListener("pointerdown", handleStart);
-    track.addEventListener("pointermove", handleMove);
-    track.addEventListener("pointerup", handleEnd);
-    track.addEventListener("pointercancel", handleEnd);
+    track.addEventListener("pointerup", finishPointerDrag);
+    track.addEventListener("pointercancel", finishPointerDrag);
 
     document.getElementById("goToMicBtn").onclick = () => {
       stopCurrentPhoneme();
@@ -1164,6 +1188,9 @@
       }
     };
 
+    // =========================================================
+    // 2. FAZA: MIKROFON + IZBOR 3 SLIKE
+    // =========================================================
     const micBtn = document.getElementById("micBtn");
     const micStatus = document.getElementById("micStatusText");
     const heardText = document.getElementById("heardText");
@@ -1174,16 +1201,6 @@
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
-    let recListening = false;
-    let aborting = false;
-
-    // Prekida prepoznavanje samo ako je aktivno; kasni onend/onerror tada se ignoriraju
-    function abortRecognition() {
-      if (recognition && recListening) {
-        aborting = true;
-        try { recognition.abort(); } catch (e) { aborting = false; }
-      }
-    }
 
     function phoneticNorm(str) {
       return str
@@ -1217,17 +1234,17 @@
 
     function isPhoneticMatch(transcript, target) {
       const cleanT = target.toLowerCase().trim();
-      const cleanIn = transcript.toLowerCase().replace(/[.,!?"]/g, '').trim();
+      const cleanIn = transcript.toLowerCase().replace(/[^a-zčćžšđ\s]/g, ' ').trim();
       if (!cleanIn) return false;
 
       const normT = phoneticNorm(cleanT);
-      const words = cleanIn.split(/\s+/);
+      const words = cleanIn.split(/\s+/).filter(Boolean);
 
       for (const w of words) {
         if (w === cleanT) return true;
         const normW = phoneticNorm(w);
         if (normW === normT) return true;
-        // kratke riječi (3 slova): samo točno podudaranje; duže: dopuštena jedna greška
+        // Za duže riječi dopuštamo 1 slovo odstupanja; za 3 slova tražimo točno poklapanje
         if (normT.length >= 4 && levenshtein(normW, normT) <= 1) return true;
       }
       return false;
@@ -1275,8 +1292,11 @@
         recognition.maxAlternatives = 5;
 
         recognition.onstart = () => {
-          recListening = true;
-          aborting = false;
+          if (micToken !== wordToken) {
+            abortMicSafely();
+            return;
+          }
+          isAbortingMic = false;
           micBtn.className = "mic-button listening";
           micBtn.innerText = "🎤";
           micStatus.innerText = "Sada reci riječ!";
@@ -1285,7 +1305,7 @@
         };
 
         recognition.onresult = (event) => {
-          if (aborting) return;
+          if (micToken !== wordToken || isAbortingMic) return;
           const target = currentLevelWords[wordIndex].word;
           let firstTranscript = "";
 
@@ -1305,15 +1325,16 @@
         };
 
         recognition.onerror = () => {
-          if (aborting) return;
-          if (micBtn.classList.contains("success")) return;
+          if (isAbortingMic || micToken !== wordToken || micBtn.classList.contains("success")) return;
           micStatus.innerText = "Nisam dobro čuo. Pokušaj ponovno!";
         };
 
         recognition.onend = () => {
-          recListening = false;
-          if (aborting) { aborting = false; return; }
-          if (micBtn.classList.contains("success")) return;
+          if (isAbortingMic) {
+            isAbortingMic = false;
+            return;
+          }
+          if (micToken !== wordToken || micBtn.classList.contains("success")) return;
           micBtn.className = "mic-button";
           micBtn.innerText = "🎤";
           micAttempts++;
@@ -1331,6 +1352,8 @@
 
     micBtn.onclick = () => {
       if (micBtn.classList.contains("success")) return;
+      const myToken = wordToken;
+      micToken = myToken;
       initAllAudio();
       stopCurrentPhoneme();
       try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
@@ -1344,15 +1367,16 @@
       micBtn.innerText = "⏳";
       micStatus.innerText = "Palim mikrofon...";
 
-      const myToken = navToken;
       setTimeout(() => {
-        if (myToken !== navToken) return;
+        if (myToken !== wordToken) return;
+        isAbortingMic = false;
         try {
           recognition.start();
         } catch (err) {
-          try { recognition.abort(); } catch (e) {}
+          abortMicSafely();
           setTimeout(() => {
-            if (myToken !== navToken) return;
+            if (myToken !== wordToken) return;
+            isAbortingMic = false;
             try { recognition.start(); } catch (e) { showPictureFallback(); }
           }, 200);
         }
@@ -1368,12 +1392,15 @@
       picFallbackContainer.style.display = "none";
       showPicFallbackBtn.style.display = "none";
       playTone(659.25, 0.2);
-      speakText(currentLevelWords[wordIndex].word, 0.85);
+      speakText(currentLevelWords[wordIndex].word, 0.85, null, wordToken);
       goToSpellBtn.style.display = "block";
     }
 
     goToSpellBtn.onclick = () => showStage("stageSpelling");
 
+    // =========================================================
+    // 3. FAZA: SLAGANJE SLOVA (TOKEN ZAŠTITA + SET RIJEŠENIH)
+    // =========================================================
     function setupSpellingStage() {
       const slotContainer = document.getElementById("slotContainer");
       const trayContainer = document.getElementById("trayContainer");
@@ -1416,7 +1443,7 @@
       const nextSlotIndex = placedLetters.length;
       if (nextSlotIndex >= graphemes.length) return;
 
-      const myToken = navToken;
+      const myToken = wordToken;
 
       if (letter === graphemes[nextSlotIndex]) {
         placedLetters.push(letter);
@@ -1431,30 +1458,29 @@
         if (isLastLetter) {
           isSpellingLocked = true;
           playPhoneme(letter, () => {
-            if (myToken !== navToken) return;
             setTimeout(() => {
-              if (myToken !== navToken) return;
+              if (myToken !== wordToken) return;
               const fullWord = currentLevelWords[wordIndex].word;
               document.getElementById("spellStatus").innerText = "Bravo! Sve je točno!";
               const reaction = SOUND_REACTIONS[fullWord.toLowerCase()];
 
               speakText(fullWord, 0.85, () => {
-                if (myToken !== navToken) return;
+                if (myToken !== wordToken) return;
                 if (reaction) {
                   setTimeout(() => {
-                    if (myToken !== navToken) return;
-                    speakText(reaction, 0.95);
+                    if (myToken !== wordToken) return;
+                    speakText(reaction, 0.95, null, myToken);
                   }, 180);
                 }
-              });
+              }, myToken);
 
               triggerOwlDance();
-              solvedWords.add(fullWord); // skup: ista riječ se ne broji dvaput
+              solvedWords.add(fullWord);
               updateTracker();
 
-              if (solvedWords.size >= getTargetForLevel()) {
+              if (solvedWords.size >= currentLevelWords.length) {
                 setTimeout(() => {
-                  if (myToken !== navToken) return;
+                  if (myToken !== wordToken) return;
                   const locked = STICKER_PACK.filter(s => !unlockedStickers.includes(s));
                   const pool = locked.length ? locked : STICKER_PACK;
                   const newSticker = pool[Math.floor(Math.random() * pool.length)];
@@ -1472,9 +1498,9 @@
                 document.getElementById("restartBtn").style.display = "block";
               }
             }, 350);
-          });
+          }, myToken);
         } else {
-          playPhoneme(letter);
+          playPhoneme(letter, null, myToken);
         }
       } else {
         isSpellingLocked = true;
@@ -1484,8 +1510,8 @@
         setTimeout(() => tile.style.transform = "translateX(0)", 160);
 
         setTimeout(() => {
-          if (myToken !== navToken) return;
-          speakText("Pokušaj ponovno", 0.85);
+          if (myToken !== wordToken) return;
+          speakText("Pokušaj ponovno", 0.85, null, myToken);
           document.getElementById("spellStatus").innerText = "Ups! Idemo ispočetka!";
           placedLetters = [];
           document.querySelectorAll('.char-box').forEach(slot => {
@@ -1501,7 +1527,18 @@
     }
 
     document.getElementById("restartBtn").onclick = () => {
-      document.getElementById("nextWordBtn").click();
+      if (!currentLevelWords.length) return;
+      // Preskoči na prvu još neriješenu riječ
+      for (let step = 1; step <= currentLevelWords.length; step++) {
+        const candidate = (wordIndex + step) % currentLevelWords.length;
+        if (!solvedWords.has(currentLevelWords[candidate].word)) {
+          wordIndex = candidate;
+          loadWord();
+          return;
+        }
+      }
+      wordIndex = (wordIndex + 1) % currentLevelWords.length;
+      loadWord();
     };
   </script>
 </body>
