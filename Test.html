@@ -80,12 +80,18 @@
       100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); transform: scale(1); }
     }
 
+    @keyframes wobble {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+
     .confetti {
       position: fixed;
       top: -10px;
       width: 12px;
       height: 12px;
-      z-index: 200;
+      z-index: 250;
       animation: fall linear forwards;
       border-radius: 2px;
       pointer-events: none;
@@ -94,7 +100,7 @@
       to { transform: translateY(110vh) rotate(720deg); }
     }
 
-    #start-overlay, #victory-overlay, #map-overlay, #album-overlay {
+    #start-overlay, #victory-overlay, #map-overlay, #album-overlay, #riddle-overlay {
       position: fixed;
       inset: 0;
       background: var(--bg);
@@ -105,15 +111,16 @@
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
       z-index: 100;
-      padding: 24px 20px;
+      padding: 22px 18px;
     }
     .overlay-inner {
       margin: auto 0;
       width: 100%;
+      max-width: 480px;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
     }
     #victory-overlay {
       display: none;
@@ -122,16 +129,17 @@
       z-index: 105;
     }
     #map-overlay { display: none; background: #0f172a; color: white; }
-    #album-overlay { display: none; background: #fffbeb; z-index: 110; }
+    #riddle-overlay { display: none; background: #0f172a; color: white; z-index: 108; text-align: center; }
+    #album-overlay { display: none; background: #fffbeb; z-index: 110; text-align: center; }
 
     .main-btn {
       background: var(--success);
       color: white;
       border: none;
-      font-size: 22px;
+      font-size: 21px;
       font-weight: 900;
-      padding: 16px 32px;
-      border-radius: 24px;
+      padding: 15px 30px;
+      border-radius: 22px;
       box-shadow: 0 6px 0 #15803d;
       cursor: pointer;
       margin: 4px;
@@ -145,8 +153,15 @@
     }
     .secondary-btn:active { box-shadow: 0 2px 0 #ca8a04; }
 
+    .chest-btn {
+      background: #f59e0b;
+      color: #ffffff;
+      box-shadow: 0 6px 0 #b45309;
+    }
+    .chest-btn:active { box-shadow: 0 2px 0 #b45309; }
+
     .version-tag {
-      margin-top: 12px;
+      margin-top: 10px;
       font-size: 12px;
       color: #94a3b8;
     }
@@ -157,45 +172,86 @@
       background: rgba(255,255,255,0.08);
       padding: 6px 14px;
       border-radius: 999px;
-      margin-top: 4px;
+      margin-top: 2px;
     }
 
-    .album-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 15px;
-      margin: 10px 0;
-      padding: 20px;
-      background: white;
-      border-radius: 20px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    /* Prekidač težine riječi */
+    .diff-bar {
+      display: flex;
+      gap: 8px;
+      background: #1e293b;
+      padding: 5px;
+      border-radius: 16px;
+      border: 1px solid #334155;
     }
-    .sticker-slot {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      background: #f1f5f9;
-      border: 3px dashed #cbd5e1;
+    .diff-btn {
+      background: transparent;
+      color: #94a3b8;
+      border: none;
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .diff-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.45);
+    }
+
+    /* 4 okvira s tragovima zagonetke */
+    .clue-bar {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 2px 0;
+    }
+    .clue-slot {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: #1e293b;
+      border: 2px dashed #475569;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 36px;
-      opacity: 0.5;
-      filter: grayscale(100%);
+      font-size: 28px;
+      color: #64748b;
+      font-weight: 800;
+      transition: all 0.3s ease;
     }
-    .sticker-slot.unlocked {
-      border: 3px solid #facc15;
+    .clue-slot.unlocked {
       background: #fef08a;
-      opacity: 1;
-      filter: none;
-      animation: pulseNode 2s infinite;
+      border: 2px solid #eab308;
+      color: #1e293b;
+      transform: scale(1.05);
+    }
+    .clue-slot.light {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #94a3b8;
+    }
+    .clue-slot.light.unlocked {
+      background: #fef08a;
+      border-color: #eab308;
     }
 
-    .map-container { position: relative; width: 300px; height: 370px; margin: 4px 0; flex-shrink: 0; }
+    .map-hint {
+      font-size: 14px;
+      color: #cbd5e1;
+      min-height: 20px;
+      text-align: center;
+      margin: 0;
+    }
+
+    /* Karta */
+    .map-container { position: relative; width: 300px; height: 330px; margin: 2px 0; flex-shrink: 0; }
     .map-node {
       position: absolute;
-      width: 64px;
-      height: 64px;
+      width: 62px;
+      height: 62px;
       border-radius: 50%;
       background: #334155;
       display: flex;
@@ -209,16 +265,23 @@
       transition: all 0.25s ease;
       cursor: pointer;
     }
-    .map-node.completed { background: #facc15; color: #854d0e; border-color: #eab308; }
+    .map-node.completed { background: #fef08a; color: #854d0e; border-color: #eab308; font-size: 30px; }
     .map-node.active {
       background: var(--success);
       color: white;
       border-color: #4ade80;
       animation: pulseNode 1.5s infinite;
-      transform: scale(1.15);
+      transform: scale(1.14);
     }
-    .map-node.active.completed { border-color: #facc15; }
-    .map-node.shake { animation: shakeChest 2s infinite; }
+    .map-node.active.completed { background: #fef08a; border-color: #4ade80; }
+    .map-node.chest-locked { opacity: 0.65; }
+    .map-node.chest-ready {
+      background: #f59e0b;
+      border-color: #fde047;
+      color: #ffffff;
+      animation: shakeChest 1.6s infinite;
+      box-shadow: 0 0 20px rgba(250, 204, 21, 0.7);
+    }
 
     @keyframes pulseNode {
       0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); }
@@ -226,18 +289,151 @@
       100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
     }
     @keyframes shakeChest {
-      0%, 100% { transform: translateX(-50%) rotate(0); }
-      5%, 15%, 25% { transform: translateX(-50%) rotate(-10deg); }
-      10%, 20%, 30% { transform: translateX(-50%) rotate(10deg); }
-      35% { transform: translateX(-50%) rotate(0); }
+      0%, 100% { transform: translateX(-50%) scale(1.15) rotate(0); }
+      10%, 30% { transform: translateX(-50%) scale(1.15) rotate(-10deg); }
+      20%, 40% { transform: translateX(-50%) scale(1.15) rotate(10deg); }
+      50% { transform: translateX(-50%) scale(1.15) rotate(0); }
     }
 
     #map-node-0 { bottom: 0; left: 10%; }
     #map-node-1 { bottom: 20%; right: 10%; }
-    #map-node-2 { bottom: 45%; left: 15%; }
-    #map-node-3 { bottom: 70%; right: 15%; }
+    #map-node-2 { bottom: 45%; left: 14%; }
+    #map-node-3 { bottom: 68%; right: 14%; }
     #map-node-4 { top: 0; left: 50%; transform: translateX(-50%); font-size: 34px; }
 
+    /* Ekran Zagonetke u škrinji */
+    .riddle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 230px;
+      margin: 6px 0 8px;
+    }
+    .riddle-clue-card {
+      aspect-ratio: 1;
+      background: #1e293b;
+      border: 3px solid #facc15;
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 52px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.25);
+    }
+    .riddle-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      max-width: 340px;
+      margin: 6px 0;
+    }
+    .riddle-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .riddle-word-btn {
+      flex: 1;
+      background: #ffffff;
+      color: #1e293b;
+      border: 3px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 14px 16px;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+    .riddle-word-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #94a3b8; }
+    .riddle-word-btn.correct {
+      background: var(--success);
+      color: #ffffff;
+      border-color: #4ade80;
+      box-shadow: 0 5px 0 #15803d;
+    }
+    .riddle-word-btn.wrong {
+      background: #fee2e2;
+      border-color: var(--danger);
+      color: #991b1b;
+      animation: wobble 0.3s ease;
+    }
+    .riddle-char {
+      display: inline-block;
+      padding: 2px 3px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+    .riddle-char.speaking {
+      background: var(--primary);
+      color: #ffffff;
+      transform: scale(1.22);
+    }
+    .riddle-help-btn {
+      width: 58px;
+      background: #334155;
+      color: #ffffff;
+      border: 2px solid #475569;
+      border-radius: 18px;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #1e293b;
+      flex-shrink: 0;
+    }
+    .riddle-help-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #1e293b; }
+
+    .riddle-reveal {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: rgba(34, 197, 94, 0.15);
+      border: 2px solid #4ade80;
+      border-radius: 20px;
+      padding: 14px 22px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    /* Album zagonetki */
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 420px;
+      margin: 6px 0;
+    }
+    .puzzle-album-card {
+      background: #f1f5f9;
+      border: 2px dashed #cbd5e1;
+      border-radius: 18px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.65;
+    }
+    .puzzle-album-card.unlocked {
+      background: #ffffff;
+      border: 3px solid #facc15;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.08);
+      opacity: 1;
+      cursor: pointer;
+    }
+    .album-main-icon { font-size: 40px; line-height: 1.1; }
+    .album-title { font-size: 17px; font-weight: 900; color: #1e293b; letter-spacing: 1px; }
+    .album-clues { font-size: 19px; letter-spacing: 3px; }
+
+    /* Traka napretka na otoku */
     #progress-tracker {
       display: flex;
       gap: 10px;
@@ -443,58 +639,93 @@
   <div id="error-banner"></div>
   <div id="owlCompanion" class="owl-companion">🦉</div>
 
+  <!-- POČETNI EKRAN -->
   <div id="start-overlay">
     <div class="overlay-inner">
       <div style="font-size: 72px; margin-bottom: -8px;">🦉</div>
-      <h1 style="color: var(--primary); margin: 0 0 10px 0;">Nauči čitati</h1>
+      <h1 style="color: var(--primary); margin: 0 0 8px 0;">Nauči čitati</h1>
       <button class="main-btn" onclick="initApp()">POKRENI IGRU ▶️</button>
-      <button class="main-btn secondary-btn" onclick="openAlbum()">MOJ ALBUM 📙</button>
-      <div class="version-tag">v3</div>
+      <button class="main-btn secondary-btn" onclick="openAlbum()">ALBUM ZAGONETKI 📙</button>
+      <div class="version-tag">v4</div>
     </div>
   </div>
 
+  <!-- ALBUM RIJEŠENIH ZAGONETKI -->
   <div id="album-overlay">
     <div class="overlay-inner">
-      <h1 style="color: #ca8a04; font-size: 34px; margin: 0;">Album naljepnica</h1>
-      <p style="color: #713f12; margin: 0;">Skupi ih sve prelazeći otoke!</p>
+      <h1 style="color: #ca8a04; font-size: 30px; margin: 0;">Album zagonetki</h1>
+      <p id="albumProgressText" style="color: #713f12; margin: 0; font-weight: 600;">Riješeno: 0 / 10</p>
       <div class="album-grid" id="albumGrid"></div>
       <button class="main-btn" onclick="closeAlbum()">NATRAG</button>
     </div>
   </div>
 
+  <!-- KARTA S 4 OTOKA I ŠKRINJOM -->
   <div id="map-overlay">
     <div class="overlay-inner">
-      <h1 style="font-size: 30px; font-weight: 900; margin: 0;">Karta čitanja</h1>
-      <p style="color: #94a3b8; margin: 0;">Odaberi bilo koju razinu ili nastavi put!</p>
+      <h1 id="mapTitle" style="font-size: 27px; font-weight: 900; margin: 0;">Zagonetka 1 / 10</h1>
+
+      <div class="diff-bar">
+        <button class="diff-btn" id="diff-0" onclick="setDifficulty(0)">3–4 slova</button>
+        <button class="diff-btn" id="diff-1" onclick="setDifficulty(1)">4–5 slova</button>
+        <button class="diff-btn" id="diff-2" onclick="setDifficulty(2)">5–6 slova</button>
+      </div>
+
+      <div class="clue-bar" id="mapClueBar"></div>
+      <p class="map-hint" id="mapHint">Skupi 4 traga i otvori škrinju!</p>
 
       <div class="map-container">
-        <svg viewBox="0 0 300 370" style="position:absolute; width:100%; height:100%; z-index:1;">
-          <path d="M 40 360 C 120 340, 250 320, 260 280 C 270 235, 80 220, 60 190 C 40 165, 250 130, 250 100 C 250 65, 150 45, 150 20" fill="transparent" stroke="#334155" stroke-width="8" stroke-dasharray="12, 12"/>
+        <svg viewBox="0 0 300 330" style="position:absolute; width:100%; height:100%; z-index:1;">
+          <path d="M 40 315 C 120 295, 250 280, 260 245 C 270 205, 80 190, 60 165 C 40 140, 250 115, 250 85 C 250 55, 150 40, 150 20" fill="transparent" stroke="#334155" stroke-width="8" stroke-dasharray="12, 12"/>
         </svg>
         <div class="map-node" id="map-node-0" onclick="selectLevel(0)">1</div>
         <div class="map-node" id="map-node-1" onclick="selectLevel(1)">2</div>
         <div class="map-node" id="map-node-2" onclick="selectLevel(2)">3</div>
         <div class="map-node" id="map-node-3" onclick="selectLevel(3)">4</div>
-        <div class="map-node" id="map-node-4" onclick="selectLevel(4)">🧰</div>
+        <div class="map-node" id="map-node-4" onclick="onChestClick()">🧰</div>
       </div>
 
-      <button class="main-btn" id="playLevelBtn" onclick="startLevel()" style="z-index: 10;">IGRAJ RAZINU</button>
-      <button class="main-btn secondary-btn" onclick="returnToMain()" style="z-index: 10; font-size: 17px; padding: 12px 24px;">NATRAG NA POČETAK 🏠</button>
+      <button class="main-btn" id="playLevelBtn" onclick="startLevel()" style="z-index: 10;">IGRAJ OTOK 1 ▶️</button>
+      <button class="main-btn secondary-btn" onclick="returnToMain()" style="z-index: 10; font-size: 16px; padding: 11px 22px;">POČETNI EKRAN 🏠</button>
       <div class="audio-badge" id="audioStatusBadge">🎙️ Provjeravam snimljene glasove...</div>
     </div>
   </div>
 
+  <!-- POBJEDA NA OTOKU (OTKRIVANJE TRAGA) -->
   <div id="victory-overlay">
     <div class="overlay-inner">
-      <div id="rewardEmoji" style="font-size: 90px; animation: owlBounce 0.5s infinite alternate;">🎁</div>
-      <h1 style="font-size: 32px; font-weight: 900; color: #eab308; margin: 10px 0;">NOVA NALJEPNICA!</h1>
-      <p style="font-size: 18px; color: #475569; max-width: 280px; margin-bottom: 10px;">Odlično si pročitao sve riječi i osvojio nagradu!</p>
-      <button class="main-btn" onclick="returnToMapAfterWin()">NASTAVI NA KARTU 🗺️</button>
+      <div id="rewardEmoji" style="font-size: 88px; animation: owlBounce 0.5s infinite alternate;">🎁</div>
+      <h1 id="victoryTitle" style="font-size: 30px; font-weight: 900; color: #eab308; margin: 6px 0;">NOVI TRAG!</h1>
+      <p id="victorySubtitle" style="font-size: 17px; color: #475569; max-width: 300px; margin: 0;">Otkrio si sličicu za škrinju!</p>
+      <div class="clue-bar" id="victoryClueBar" style="margin: 6px 0;"></div>
+      <button class="main-btn" id="victoryNextBtn" onclick="afterIslandVictory()">NASTAVI NA KARTU 🗺️</button>
+    </div>
+  </div>
+
+  <!-- ZAGONETKA U ŠKRINJI -->
+  <div id="riddle-overlay">
+    <div class="overlay-inner">
+      <h1 style="font-size: 28px; font-weight: 900; color: #facc15; margin: 0;">🧰 TAJNA ŠKRINJE</h1>
+      <p id="riddleStatus" style="color: #cbd5e1; font-size: 17px; margin: 0; max-width: 330px;">Što spaja ove 4 slike? Pročitaj i odaberi!</p>
+
+      <div class="riddle-grid" id="riddleGrid"></div>
+
+      <div class="riddle-reveal" id="riddleReveal">
+        <div id="riddleRevealIcon" style="font-size: 62px;">🏖️</div>
+        <div id="riddleRevealWord" style="font-size: 28px; font-weight: 900; color: #4ade80; letter-spacing: 2px;">MORE</div>
+      </div>
+
+      <div class="riddle-options" id="riddleOptions"></div>
+
+      <button class="main-btn" id="nextPuzzleBtn" style="display: none;" onclick="continueAfterRiddle()">SLJEDEĆA ZAGONETKA 🗺️</button>
+      <button class="main-btn secondary-btn" id="riddleToAlbumBtn" style="display: none; font-size: 17px; padding: 12px 24px;" onclick="openAlbumFromRiddle()">POGLEDAJ ALBUM 📙</button>
+      <button class="bypass-btn" id="riddleBackBtn" style="display: block; color: #94a3b8;" onclick="closeRiddleToMap()">Natrag na kartu</button>
     </div>
   </div>
 
   <div id="progress-tracker"></div>
 
+  <!-- GLAVNA KARTICA S IGROM ČITANJA -->
   <div class="card" id="gameCard" style="display: none;">
     <div class="nav-controls">
       <button class="nav-arrow" id="prevWordBtn">← Prethodna</button>
@@ -555,6 +786,20 @@
       } catch (e) {}
     }
 
+    // 10 ZAGONETKI: 4 SLIKE -> KROVNI POJAM
+    const PUZZLES = [
+      { id: "more", answer: "more", icon: "🏖️", clues: ["☀️", "🐟", "⛵", "🦀"] },
+      { id: "suma", answer: "šuma", icon: "🌲", clues: ["🌳", "🐺", "🦉", "🍄"] },
+      { id: "farma", answer: "farma", icon: "🏡", clues: ["🐄", "🐴", "🚜", "🐓"] },
+      { id: "gusar", answer: "gusar", icon: "🏴‍☠️", clues: ["🚢", "🗺️", "🦜", "💰"] },
+      { id: "dvorac", answer: "dvorac", icon: "🏰", clues: ["👑", "🐉", "⚔️", "🛡️"] },
+      { id: "svemir", answer: "svemir", icon: "🌌", clues: ["🚀", "🌙", "⭐", "🪐"] },
+      { id: "zima", answer: "zima", icon: "🌨️", clues: ["❄️", "⛄", "🧣", "🧤"] },
+      { id: "kuhar", answer: "kuhar", icon: "👨‍🍳", clues: ["🍲", "🥚", "🍞", "🥧"] },
+      { id: "sport", answer: "sport", icon: "🏆", clues: ["⚽", "🏀", "🎾", "🏅"] },
+      { id: "cirkus", answer: "cirkus", icon: "🎪", clues: ["🤡", "🐘", "🎈", "🍿"] }
+    ];
+
     const ALL_WORDS = [
       // 3 glasa
       { word: "vuk", icon: "🐺" }, { word: "pas", icon: "🐶" }, { word: "lav", icon: "🦁" },
@@ -594,24 +839,27 @@
       "žaba": "Kre kre!", "vuk": "Auuuu!", "koza": "Meeee!", "konj": "Ihaha!"
     };
 
-    const STICKER_PACK = ["🦖", "🚀", "🤖", "🚜", "🏎️", "🦄", "🦕", "🚁", "⛵", "🛸", "🐙", "🦁"];
-    let unlockedStickers = safeLoad('jakovStickers', []);
-    if (!Array.isArray(unlockedStickers)) unlockedStickers = [];
+    const WORDS_PER_ISLAND = 3;
 
-    // Odvojeno: trajni popis završenih razina vs. trenutno odabrana razina
-    let completedLevels = safeLoad('jakovCompletedLevels', []);
-    if (!Array.isArray(completedLevels)) completedLevels = [];
+    // Spremljeno stanje napretka
+    let difficulty = parseInt(safeLoad('jakovDifficulty', 0), 10);
+    if (isNaN(difficulty) || difficulty < 0 || difficulty > 2) difficulty = 0;
 
-    let selectedLevel = 0;
-    for (let i = 0; i < 5; i++) {
-      if (!completedLevels.includes(i)) {
-        selectedLevel = i;
-        break;
-      }
-      selectedLevel = 4;
+    let solvedPuzzles = safeLoad('jakovSolvedPuzzles', []);
+    if (!Array.isArray(solvedPuzzles)) solvedPuzzles = [];
+
+    let currentPuzzleIdx = parseInt(safeLoad('jakovCurrentPuzzleIdx', 0), 10);
+    if (isNaN(currentPuzzleIdx) || currentPuzzleIdx < 0 || currentPuzzleIdx >= PUZZLES.length) {
+      currentPuzzleIdx = 0;
     }
 
+    let currentClues = safeLoad('jakovCurrentClues', []);
+    if (!Array.isArray(currentClues)) currentClues = [];
+    currentClues = currentClues.filter(n => Number.isInteger(n) && n >= 0 && n <= 3);
+
+    let selectedLevel = 0;
     let currentLevelWords = [];
+    let recentSessionWords = new Set();
     let wordIndex = 0;
     let graphemes = [];
     let placedLetters = [];
@@ -621,8 +869,38 @@
     let micAttempts = 0;
     let wordToken = 0;
     let micToken = 0;
+    let riddleToken = 0;
     let isAbortingMic = false;
+    let riddleSolved = false;
+    let albumReturnTarget = 'start';
 
+    function getActivePuzzle() {
+      return PUZZLES[currentPuzzleIdx] || PUZZLES[0];
+    }
+
+    function allCluesCollected() {
+      return currentClues.length >= 4;
+    }
+
+    function pickNextDefaultLevel() {
+      if (allCluesCollected()) {
+        selectedLevel = 4;
+        return;
+      }
+      for (let i = 0; i < 4; i++) {
+        if (!currentClues.includes(i)) {
+          selectedLevel = i;
+          return;
+        }
+      }
+      selectedLevel = 0;
+    }
+
+    pickNextDefaultLevel();
+
+    // =========================================================
+    // AUDIO SUSTAV: SNIMLJENI GLASOVI + REZANJE TIŠINE + FALLBACK
+    // =========================================================
     const ALL_PHONEMES = [
       'a','b','c','č','ć','d','dž','đ','e','f','g','h','i','j','k','l','lj',
       'm','n','nj','o','p','r','s','š','t','u','v','z','ž'
@@ -848,6 +1126,9 @@
       }
     }
 
+    // =========================================================
+    // SOVICA I KONFETI
+    // =========================================================
     const owlCompanion = document.getElementById('owlCompanion');
     let owlTimer;
 
@@ -884,8 +1165,6 @@
       }
     }
 
-    function getTargetForLevel() { return 3 + Math.min(selectedLevel, 4); }
-
     function splitGraphemes(word) {
       const lower = word.toLowerCase();
       const res = [];
@@ -903,29 +1182,62 @@
       return res;
     }
 
-    function openAlbum() {
+    // =========================================================
+    // ALBUM ZAGONETKI
+    // =========================================================
+    function openAlbum(returnTo = 'start') {
+      albumReturnTarget = returnTo;
       document.getElementById('album-overlay').style.display = 'flex';
+      document.getElementById('albumProgressText').innerText =
+        `Riješeno zagonetki: ${solvedPuzzles.length} / ${PUZZLES.length}`;
+
       const grid = document.getElementById('albumGrid');
       grid.innerHTML = "";
-      STICKER_PACK.forEach(sticker => {
-        const slot = document.createElement("div");
-        slot.className = "sticker-slot";
-        if (unlockedStickers.includes(sticker)) {
-          slot.innerText = sticker;
-          slot.classList.add("unlocked");
+      PUZZLES.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "puzzle-album-card";
+        if (solvedPuzzles.includes(p.id)) {
+          card.classList.add("unlocked");
+          card.innerHTML = `
+            <div class="album-main-icon">${p.icon}</div>
+            <div class="album-title">${p.answer.toUpperCase()}</div>
+            <div class="album-clues">${p.clues.join(' ')}</div>
+          `;
+          card.onclick = () => {
+            initAllAudio();
+            playTone(659.25, 0.12);
+            speakText(p.answer, 0.85);
+          };
         } else {
-          slot.innerText = "🔒";
+          card.innerHTML = `
+            <div class="album-main-icon">🔒</div>
+            <div class="album-title">???</div>
+            <div class="album-clues">? ? ? ?</div>
+          `;
         }
-        grid.appendChild(slot);
+        grid.appendChild(card);
       });
+    }
+
+    function openAlbumFromRiddle() {
+      document.getElementById('riddle-overlay').style.display = 'none';
+      openAlbum('map');
     }
 
     function closeAlbum() {
       document.getElementById('album-overlay').style.display = 'none';
+      if (albumReturnTarget === 'map') {
+        renderMap();
+        document.getElementById('map-overlay').style.display = 'flex';
+      }
     }
 
+    // =========================================================
+    // KARTA, TEŽINA I TRAGOVI
+    // =========================================================
     function initApp() {
       document.getElementById('start-overlay').style.display = 'none';
+      pickNextDefaultLevel();
       renderMap();
       document.getElementById('map-overlay').style.display = 'flex';
       try { initAllAudio(); } catch (e) {}
@@ -938,60 +1250,143 @@
       document.getElementById('start-overlay').style.display = 'flex';
     }
 
+    function setDifficulty(level) {
+      difficulty = level;
+      safeSave('jakovDifficulty', difficulty);
+      renderMap();
+    }
+
     function selectLevel(level) {
       selectedLevel = level;
       renderMap();
     }
 
+    function onChestClick() {
+      if (allCluesCollected()) {
+        openRiddle();
+      } else {
+        const remaining = 4 - currentClues.length;
+        const wordForm = remaining === 1 ? 'trag' : 'traga';
+        document.getElementById('mapHint').innerText =
+          `Skupi još ${remaining} ${wordForm} da otključaš škrinju!`;
+        playTone(220, 0.14);
+      }
+    }
+
+    function renderClueBar(containerId, lightTheme = false) {
+      const bar = document.getElementById(containerId);
+      if (!bar) return;
+      const puzzle = getActivePuzzle();
+      bar.innerHTML = "";
+      for (let i = 0; i < 4; i++) {
+        const slot = document.createElement("div");
+        slot.className = "clue-slot" + (lightTheme ? " light" : "");
+        if (currentClues.includes(i)) {
+          slot.classList.add("unlocked");
+          slot.innerText = puzzle.clues[i];
+        } else {
+          slot.innerText = "?";
+        }
+        bar.appendChild(slot);
+      }
+    }
+
     function renderMap() {
-      for (let i = 0; i < 5; i++) {
+      const puzzle = getActivePuzzle();
+      const allDone = solvedPuzzles.length >= PUZZLES.length;
+      document.getElementById('mapTitle').innerText = allDone
+        ? `🏆 Sve zagonetke riješene!`
+        : `Zagonetka ${currentPuzzleIdx + 1} / ${PUZZLES.length}`;
+
+      for (let d = 0; d < 3; d++) {
+        const db = document.getElementById(`diff-${d}`);
+        if (db) db.classList.toggle('active', d === difficulty);
+      }
+
+      renderClueBar('mapClueBar', false);
+
+      const readyForChest = allCluesCollected();
+
+      for (let i = 0; i < 4; i++) {
         const node = document.getElementById(`map-node-${i}`);
         if (!node) continue;
         node.className = "map-node";
-        const isDone = completedLevels.includes(i);
-        const isSelected = (i === selectedLevel);
+        const isDone = currentClues.includes(i);
+        const isSelected = (!readyForChest && i === selectedLevel);
 
-        if (isDone) node.classList.add("completed");
-        if (isSelected) node.classList.add("active");
-
-        if (i === 4) {
-          node.innerText = isDone ? "💎" : "🧰";
-          if (!isDone) node.classList.add("shake");
+        if (isDone) {
+          node.classList.add("completed");
+          node.innerText = puzzle.clues[i];
         } else {
-          node.innerText = (isDone && !isSelected) ? "✓" : String(i + 1);
+          node.innerText = String(i + 1);
         }
+        if (isSelected) node.classList.add("active");
       }
 
-      const btn = document.getElementById("playLevelBtn");
-      btn.innerText = `IGRAJ RAZINU ${selectedLevel + 1} ▶️`;
-      btn.onclick = startLevel;
+      const chestNode = document.getElementById('map-node-4');
+      chestNode.className = "map-node";
+      chestNode.innerText = "🧰";
+      if (readyForChest) {
+        chestNode.classList.add("chest-ready");
+      } else {
+        chestNode.classList.add("chest-locked");
+      }
+
+      const hint = document.getElementById('mapHint');
+      const btn = document.getElementById('playLevelBtn');
+      if (readyForChest) {
+        hint.innerText = "Sva 4 traga su skupljena! Otvori škrinju!";
+        btn.className = "main-btn chest-btn";
+        btn.innerText = "OTVORI ŠKRINJU 🧰";
+        btn.onclick = openRiddle;
+      } else {
+        const remaining = 4 - currentClues.length;
+        const wordForm = remaining === 1 ? 'trag' : 'traga';
+        hint.innerText = `Još ${remaining} ${wordForm} do tajne škrinje!`;
+        btn.className = "main-btn";
+        btn.innerText = `IGRAJ OTOK ${selectedLevel + 1} ▶️`;
+        btn.onclick = startLevel;
+      }
     }
 
+    // =========================================================
+    // POKRETANJE OTOKA
+    // =========================================================
     function startLevel() {
+      if (selectedLevel >= 4) pickNextDefaultLevel();
+      if (allCluesCollected() && selectedLevel >= 4) {
+        openRiddle();
+        return;
+      }
+
       wordToken++;
       initAllAudio();
       document.getElementById('map-overlay').style.display = 'none';
       document.getElementById('gameCard').style.display = 'flex';
       solvedWords = new Set();
 
-      const target = getTargetForLevel();
       const tracker = document.getElementById("progress-tracker");
       tracker.innerHTML = "";
-      for (let i = 0; i < target; i++) {
+      for (let i = 0; i < WORDS_PER_ISLAND; i++) {
         const dot = document.createElement("div");
         dot.className = "progress-dot";
         tracker.appendChild(dot);
       }
 
-      let allowedLengths = [3];
-      if (selectedLevel === 1) allowedLengths = [3, 4];
-      else if (selectedLevel === 2) allowedLengths = [4];
-      else if (selectedLevel === 3) allowedLengths = [4, 5];
-      else if (selectedLevel >= 4) allowedLengths = [5, 6];
+      let allowedLengths = [3, 4];
+      if (difficulty === 1) allowedLengths = [4, 5];
+      else if (difficulty === 2) allowedLengths = [5, 6];
 
-      const pool = ALL_WORDS.filter(item => allowedLengths.includes(splitGraphemes(item.word).length));
-      pool.sort(() => Math.random() - 0.5);
-      currentLevelWords = pool.slice(0, target);
+      const fullPool = ALL_WORDS.filter(item => allowedLengths.includes(splitGraphemes(item.word).length));
+      let freshPool = fullPool.filter(item => !recentSessionWords.has(item.word));
+      if (freshPool.length < WORDS_PER_ISLAND) {
+        recentSessionWords.clear();
+        freshPool = [...fullPool];
+      }
+
+      freshPool.sort(() => Math.random() - 0.5);
+      currentLevelWords = freshPool.slice(0, WORDS_PER_ISLAND);
+      currentLevelWords.forEach(item => recentSessionWords.add(item.word));
       wordIndex = 0;
 
       loadWord();
@@ -1020,18 +1415,227 @@
       document.getElementById('map-overlay').style.display = 'flex';
     }
 
-    function returnToMapAfterWin() {
-      document.getElementById('victory-overlay').style.display = 'none';
-      if (!completedLevels.includes(selectedLevel)) {
-        completedLevels.push(selectedLevel);
-        safeSave('jakovCompletedLevels', completedLevels);
+    function showIslandVictory() {
+      const puzzle = getActivePuzzle();
+      const islandIdx = Math.min(selectedLevel, 3);
+      const isNewClue = !currentClues.includes(islandIdx);
+
+      if (isNewClue) {
+        currentClues.push(islandIdx);
+        currentClues.sort((a, b) => a - b);
+        safeSave('jakovCurrentClues', currentClues);
       }
-      if (selectedLevel < 4) {
-        selectedLevel++;
+
+      const clueEmoji = puzzle.clues[islandIdx];
+      document.getElementById('rewardEmoji').innerText = clueEmoji;
+      renderClueBar('victoryClueBar', true);
+
+      const title = document.getElementById('victoryTitle');
+      const sub = document.getElementById('victorySubtitle');
+      const btn = document.getElementById('victoryNextBtn');
+
+      if (allCluesCollected()) {
+        title.innerText = "SVA 4 TRAGA SKUPLJENA!";
+        sub.innerText = "Škrinja je otključana — pogodi što spaja ove 4 slike!";
+        btn.className = "main-btn chest-btn";
+        btn.innerText = "OTVORI ŠKRINJU! 🧰";
+      } else {
+        title.innerText = isNewClue ? `NOVI TRAG! (${currentClues.length}/4)` : "ODLIČNA VJEŽBA!";
+        const rem = 4 - currentClues.length;
+        const wordForm = rem === 1 ? 'trag' : 'traga';
+        sub.innerText = `Još ${rem} ${wordForm} do otvaranja škrinje!`;
+        btn.className = "main-btn";
+        btn.innerText = "NASTAVI NA KARTU 🗺️";
       }
-      openMapFromGame();
+
+      document.getElementById('victory-overlay').style.display = 'flex';
+      shootConfetti();
+      playFanfare();
     }
 
+    function afterIslandVictory() {
+      document.getElementById('victory-overlay').style.display = 'none';
+      document.getElementById('gameCard').style.display = 'none';
+      document.getElementById('progress-tracker').innerHTML = '';
+
+      if (allCluesCollected()) {
+        openRiddle();
+      } else {
+        pickNextDefaultLevel();
+        renderMap();
+        document.getElementById('map-overlay').style.display = 'flex';
+      }
+    }
+
+    // =========================================================
+    // ZAGONETKA U ŠKRINJI (4 SLIKE -> PROČITAJ I ODABERI RIJEČ)
+    // =========================================================
+    function openRiddle() {
+      riddleToken++;
+      riddleSolved = false;
+      stopCurrentPhoneme();
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+
+      document.getElementById('map-overlay').style.display = 'none';
+      document.getElementById('victory-overlay').style.display = 'none';
+      document.getElementById('riddle-overlay').style.display = 'flex';
+
+      const puzzle = getActivePuzzle();
+      document.getElementById('riddleStatus').innerText = "Što spaja ove 4 slike? Pročitaj i odaberi!";
+      document.getElementById('riddleReveal').style.display = 'none';
+      document.getElementById('nextPuzzleBtn').style.display = 'none';
+      document.getElementById('riddleToAlbumBtn').style.display = 'none';
+      document.getElementById('riddleBackBtn').style.display = 'block';
+
+      const grid = document.getElementById('riddleGrid');
+      grid.innerHTML = "";
+      puzzle.clues.forEach(emoji => {
+        const c = document.createElement('div');
+        c.className = 'riddle-clue-card';
+        c.innerText = emoji;
+        grid.appendChild(c);
+      });
+
+      // Odaberi 2 nasumične krive riječi iz ostalih zagonetki
+      const distractors = PUZZLES
+        .filter(p => p.id !== puzzle.id)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 2);
+
+      const choices = [puzzle, ...distractors].sort(() => Math.random() - 0.5);
+
+      const optionsBox = document.getElementById('riddleOptions');
+      optionsBox.innerHTML = "";
+      choices.forEach((choice, idx) => {
+        const row = document.createElement('div');
+        row.className = 'riddle-row';
+
+        const wordBtn = document.createElement('button');
+        wordBtn.className = 'riddle-word-btn';
+        const parts = splitGraphemes(choice.answer);
+        parts.forEach((g, gIdx) => {
+          const span = document.createElement('span');
+          span.className = 'riddle-char';
+          span.id = `rchar-${idx}-${gIdx}`;
+          span.innerText = g.toUpperCase();
+          wordBtn.appendChild(span);
+        });
+
+        wordBtn.onclick = () => onRiddleChoice(wordBtn, choice);
+
+        const helpBtn = document.createElement('button');
+        helpBtn.className = 'riddle-help-btn';
+        helpBtn.innerText = '🔤';
+        helpBtn.setAttribute('aria-label', 'Slovkaj riječ');
+        helpBtn.onclick = () => spellRiddleWord(idx, choice.answer);
+
+        row.appendChild(wordBtn);
+        row.appendChild(helpBtn);
+        optionsBox.appendChild(row);
+      });
+    }
+
+    function spellRiddleWord(choiceIdx, word) {
+      if (riddleSolved) return;
+      initAllAudio();
+      riddleToken++;
+      const myToken = riddleToken;
+      const parts = splitGraphemes(word);
+
+      function step(i) {
+        if (myToken !== riddleToken || riddleSolved) return;
+        document.querySelectorAll('.riddle-char').forEach(el => el.classList.remove('speaking'));
+        if (i >= parts.length) return;
+
+        const el = document.getElementById(`rchar-${choiceIdx}-${i}`);
+        if (el) el.classList.add('speaking');
+
+        playPhoneme(parts[i], () => {
+          setTimeout(() => step(i + 1), 160);
+        });
+      }
+
+      step(0);
+    }
+
+    function onRiddleChoice(btn, choice) {
+      if (riddleSolved) return;
+      initAllAudio();
+      const puzzle = getActivePuzzle();
+
+      if (choice.id === puzzle.id) {
+        riddleSolved = true;
+        riddleToken++;
+        stopCurrentPhoneme();
+        document.querySelectorAll('.riddle-char').forEach(el => el.classList.remove('speaking'));
+
+        btn.classList.add('correct');
+        document.getElementById('riddleStatus').innerText = "Bravo! Otvorio si škrinju!";
+        document.getElementById('riddleRevealIcon').innerText = puzzle.icon;
+        document.getElementById('riddleRevealWord').innerText = puzzle.answer.toUpperCase();
+        document.getElementById('riddleReveal').style.display = 'flex';
+        document.getElementById('riddleBackBtn').style.display = 'none';
+
+        // Spremi riješenu zagonetku i pripremi sljedeću
+        if (!solvedPuzzles.includes(puzzle.id)) {
+          solvedPuzzles.push(puzzle.id);
+          safeSave('jakovSolvedPuzzles', solvedPuzzles);
+        }
+
+        // Pronađi sljedeću neriješenu zagonetku
+        let nextIdx = (currentPuzzleIdx + 1) % PUZZLES.length;
+        for (let step = 1; step <= PUZZLES.length; step++) {
+          const cand = (currentPuzzleIdx + step) % PUZZLES.length;
+          if (!solvedPuzzles.includes(PUZZLES[cand].id)) {
+            nextIdx = cand;
+            break;
+          }
+        }
+        currentPuzzleIdx = nextIdx;
+        currentClues = [];
+        safeSave('jakovCurrentPuzzleIdx', currentPuzzleIdx);
+        safeSave('jakovCurrentClues', currentClues);
+        pickNextDefaultLevel();
+
+        shootConfetti();
+        playFanfare();
+        triggerOwlDance();
+        speakText("Bravo! " + puzzle.answer, 0.85);
+
+        document.getElementById('nextPuzzleBtn').style.display = 'block';
+        document.getElementById('riddleToAlbumBtn').style.display = 'block';
+      } else {
+        riddleToken++;
+        stopCurrentPhoneme();
+        document.querySelectorAll('.riddle-char').forEach(el => el.classList.remove('speaking'));
+        playTone(180, 0.2);
+        btn.classList.remove('wrong');
+        void btn.offsetWidth;
+        btn.classList.add('wrong');
+        document.getElementById('riddleStatus').innerText = "Nije ta riječ! Pokušaj pročitati drugu.";
+        speakText("Pokušaj drugu riječ", 0.9);
+      }
+    }
+
+    function continueAfterRiddle() {
+      riddleToken++;
+      stopCurrentPhoneme();
+      document.getElementById('riddle-overlay').style.display = 'none';
+      renderMap();
+      document.getElementById('map-overlay').style.display = 'flex';
+    }
+
+    function closeRiddleToMap() {
+      riddleToken++;
+      stopCurrentPhoneme();
+      document.getElementById('riddle-overlay').style.display = 'none';
+      renderMap();
+      document.getElementById('map-overlay').style.display = 'flex';
+    }
+
+    // =========================================================
+    // NAVIGACIJA RIJEČI NA OTOKU
+    // =========================================================
     document.getElementById("backToMapBtn").onclick = openMapFromGame;
     document.getElementById("prevWordBtn").onclick = () => {
       if (!currentLevelWords.length) return;
@@ -1097,7 +1701,7 @@
     }
 
     // =========================================================
-    // 1. FAZA: SLAJDER (POINTER EVENTS - BEZ DVOSTRUKOG ZVUKA)
+    // 1. FAZA: SLAJDER (POINTER EVENTS)
     // =========================================================
     const track = document.getElementById("track");
     const handle = document.getElementById("sliderHandle");
@@ -1244,7 +1848,6 @@
         if (w === cleanT) return true;
         const normW = phoneticNorm(w);
         if (normW === normT) return true;
-        // Za duže riječi dopuštamo 1 slovo odstupanja; za 3 slova tražimo točno poklapanje
         if (normT.length >= 4 && levenshtein(normW, normT) <= 1) return true;
       }
       return false;
@@ -1399,7 +2002,7 @@
     goToSpellBtn.onclick = () => showStage("stageSpelling");
 
     // =========================================================
-    // 3. FAZA: SLAGANJE SLOVA (TOKEN ZAŠTITA + SET RIJEŠENIH)
+    // 3. FAZA: SLAGANJE SLOVA
     // =========================================================
     function setupSpellingStage() {
       const slotContainer = document.getElementById("slotContainer");
@@ -1481,18 +2084,7 @@
               if (solvedWords.size >= currentLevelWords.length) {
                 setTimeout(() => {
                   if (myToken !== wordToken) return;
-                  const locked = STICKER_PACK.filter(s => !unlockedStickers.includes(s));
-                  const pool = locked.length ? locked : STICKER_PACK;
-                  const newSticker = pool[Math.floor(Math.random() * pool.length)];
-                  if (!unlockedStickers.includes(newSticker)) {
-                    unlockedStickers.push(newSticker);
-                    safeSave('jakovStickers', unlockedStickers);
-                  }
-
-                  document.getElementById('rewardEmoji').innerText = newSticker;
-                  document.getElementById('victory-overlay').style.display = 'flex';
-                  shootConfetti();
-                  playFanfare();
+                  showIslandVictory();
                 }, 1400);
               } else {
                 document.getElementById("restartBtn").style.display = "block";
@@ -1528,7 +2120,6 @@
 
     document.getElementById("restartBtn").onclick = () => {
       if (!currentLevelWords.length) return;
-      // Preskoči na prvu još neriješenu riječ
       for (let step = 1; step <= currentLevelWords.length; step++) {
         const candidate = (wordIndex + step) % currentLevelWords.length;
         if (!solvedWords.has(currentLevelWords[candidate].word)) {
