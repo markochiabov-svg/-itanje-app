@@ -175,7 +175,6 @@
       margin-top: 2px;
     }
 
-    /* Prekidač težine riječi */
     .diff-bar {
       display: flex;
       gap: 8px;
@@ -201,7 +200,6 @@
       box-shadow: 0 2px 8px rgba(59, 130, 246, 0.45);
     }
 
-    /* 4 okvira s tragovima zagonetke */
     .clue-bar {
       display: flex;
       gap: 10px;
@@ -246,7 +244,6 @@
       margin: 0;
     }
 
-    /* Karta */
     .map-container { position: relative; width: 300px; height: 330px; margin: 2px 0; flex-shrink: 0; }
     .map-node {
       position: absolute;
@@ -301,7 +298,6 @@
     #map-node-3 { bottom: 68%; right: 14%; }
     #map-node-4 { top: 0; left: 50%; transform: translateX(-50%); font-size: 34px; }
 
-    /* Ekran Zagonetke u škrinji */
     .riddle-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -402,7 +398,6 @@
       max-width: 340px;
     }
 
-    /* Album zagonetki */
     .album-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -433,7 +428,6 @@
     .album-title { font-size: 17px; font-weight: 900; color: #1e293b; letter-spacing: 1px; }
     .album-clues { font-size: 19px; letter-spacing: 3px; }
 
-    /* Traka napretka na otoku */
     #progress-tracker {
       display: flex;
       gap: 10px;
@@ -639,18 +633,16 @@
   <div id="error-banner"></div>
   <div id="owlCompanion" class="owl-companion">🦉</div>
 
-  <!-- POČETNI EKRAN -->
   <div id="start-overlay">
     <div class="overlay-inner">
       <div style="font-size: 72px; margin-bottom: -8px;">🦉</div>
       <h1 style="color: var(--primary); margin: 0 0 8px 0;">Nauči čitati</h1>
       <button class="main-btn" onclick="initApp()">POKRENI IGRU ▶️</button>
       <button class="main-btn secondary-btn" onclick="openAlbum()">ALBUM ZAGONETKI 📙</button>
-      <div class="version-tag">v4</div>
+      <div class="version-tag">v5</div>
     </div>
   </div>
 
-  <!-- ALBUM RIJEŠENIH ZAGONETKI -->
   <div id="album-overlay">
     <div class="overlay-inner">
       <h1 style="color: #ca8a04; font-size: 30px; margin: 0;">Album zagonetki</h1>
@@ -660,7 +652,6 @@
     </div>
   </div>
 
-  <!-- KARTA S 4 OTOKA I ŠKRINJOM -->
   <div id="map-overlay">
     <div class="overlay-inner">
       <h1 id="mapTitle" style="font-size: 27px; font-weight: 900; margin: 0;">Zagonetka 1 / 10</h1>
@@ -691,7 +682,6 @@
     </div>
   </div>
 
-  <!-- POBJEDA NA OTOKU (OTKRIVANJE TRAGA) -->
   <div id="victory-overlay">
     <div class="overlay-inner">
       <div id="rewardEmoji" style="font-size: 88px; animation: owlBounce 0.5s infinite alternate;">🎁</div>
@@ -702,7 +692,6 @@
     </div>
   </div>
 
-  <!-- ZAGONETKA U ŠKRINJI -->
   <div id="riddle-overlay">
     <div class="overlay-inner">
       <h1 style="font-size: 28px; font-weight: 900; color: #facc15; margin: 0;">🧰 TAJNA ŠKRINJE</h1>
@@ -725,7 +714,6 @@
 
   <div id="progress-tracker"></div>
 
-  <!-- GLAVNA KARTICA S IGROM ČITANJA -->
   <div class="card" id="gameCard" style="display: none;">
     <div class="nav-controls">
       <button class="nav-arrow" id="prevWordBtn">← Prethodna</button>
@@ -786,7 +774,6 @@
       } catch (e) {}
     }
 
-    // 10 ZAGONETKI: 4 SLIKE -> KROVNI POJAM
     const PUZZLES = [
       { id: "more", answer: "more", icon: "🏖️", clues: ["☀️", "🐟", "⛵", "🦀"] },
       { id: "suma", answer: "šuma", icon: "🌲", clues: ["🌳", "🐺", "🦉", "🍄"] },
@@ -801,7 +788,6 @@
     ];
 
     const ALL_WORDS = [
-      // 3 glasa
       { word: "vuk", icon: "🐺" }, { word: "pas", icon: "🐶" }, { word: "lav", icon: "🦁" },
       { word: "miš", icon: "🐭" }, { word: "rak", icon: "🦀" }, { word: "duh", icon: "👻" },
       { word: "oko", icon: "👁️" }, { word: "uho", icon: "👂" }, { word: "nos", icon: "👃" },
@@ -809,7 +795,6 @@
       { word: "sok", icon: "🧃" }, { word: "jež", icon: "🦔" }, { word: "sat", icon: "⏰" },
       { word: "zec", icon: "🐇" }, { word: "zid", icon: "🧱" }, { word: "konj", icon: "🐴" },
       { word: "puž", icon: "🐌" }, { word: "kit", icon: "🐋" }, { word: "bor", icon: "🌲" },
-      // 4 glasa
       { word: "auto", icon: "🚗" }, { word: "riba", icon: "🐟" }, { word: "koza", icon: "🐐" },
       { word: "sova", icon: "🦉" }, { word: "pauk", icon: "🕷️" }, { word: "kost", icon: "🦴" },
       { word: "mrak", icon: "🌑" }, { word: "ruka", icon: "✋" }, { word: "noga", icon: "🦶" },
@@ -818,14 +803,12 @@
       { word: "brod", icon: "🚢" }, { word: "zmaj", icon: "🐉" }, { word: "drvo", icon: "🌳" },
       { word: "mrav", icon: "🐜" }, { word: "srce", icon: "❤️" }, { word: "ključ", icon: "🔑" },
       { word: "žaba", icon: "🐸" }, { word: "slon", icon: "🐘" }, { word: "kapa", icon: "🧢" },
-      // 5 glasova
       { word: "krava", icon: "🐄" }, { word: "bager", icon: "🚜" }, { word: "avion", icon: "✈️" },
       { word: "čamac", icon: "🛶" }, { word: "šator", icon: "⛺" }, { word: "torta", icon: "🎂" },
       { word: "balon", icon: "🎈" }, { word: "oblak", icon: "☁️" }, { word: "ptica", icon: "🐦" },
       { word: "lopta", icon: "⚽" }, { word: "sunce", icon: "☀️" }, { word: "vatra", icon: "🔥" },
       { word: "knjiga", icon: "📖" }, { word: "mačka", icon: "🐱" }, { word: "tigar", icon: "🐯" },
       { word: "mrkva", icon: "🥕" }, { word: "pismo", icon: "✉️" },
-      // 6 glasova
       { word: "dvorac", icon: "🏰" }, { word: "jabuka", icon: "🍎" }, { word: "olovka", icon: "✏️" },
       { word: "leptir", icon: "🦋" }, { word: "krevet", icon: "🛏️" }, { word: "prozor", icon: "🪟" },
       { word: "majmun", icon: "🐒" }, { word: "cipela", icon: "👞" }, { word: "cvijet", icon: "🌸" },
@@ -841,7 +824,6 @@
 
     const WORDS_PER_ISLAND = 3;
 
-    // Spremljeno stanje napretka
     let difficulty = parseInt(safeLoad('jakovDifficulty', 0), 10);
     if (isNaN(difficulty) || difficulty < 0 || difficulty > 2) difficulty = 0;
 
@@ -871,6 +853,7 @@
     let micToken = 0;
     let riddleToken = 0;
     let isAbortingMic = false;
+    let isMicActive = false;
     let riddleSolved = false;
     let albumReturnTarget = 'start';
 
@@ -899,7 +882,7 @@
     pickNextDefaultLevel();
 
     // =========================================================
-    // AUDIO SUSTAV: SNIMLJENI GLASOVI + REZANJE TIŠINE + FALLBACK
+    // AUDIO SUSTAV v5: OPORAVAK NAKON iOS MIKROFONA (INTERRUPTED)
     // =========================================================
     const ALL_PHONEMES = [
       'a','b','c','č','ć','d','dž','đ','e','f','g','h','i','j','k','l','lj',
@@ -913,22 +896,37 @@
     let audioUnlocked = false;
     let currentAudioSource = null;
     const audioBuffers = {};
+    const rawAudioBytes = {};
     let loadedVoiceCount = 0;
     let preloadStarted = false;
+    let rebuildPromise = null;
+    let speakTimer = null;
 
-    function initAllAudio() {
+    function setAudioSessionType(type) {
       try {
-        if (navigator.audioSession) {
-          navigator.audioSession.type = 'playback';
+        if (navigator.audioSession && navigator.audioSession.type !== type) {
+          navigator.audioSession.type = type;
         }
       } catch (e) {}
+    }
+
+    function resumeWithTimeout(ctx, ms = 220) {
+      return Promise.race([
+        ctx.resume().catch(() => {}),
+        new Promise(resolve => setTimeout(resolve, ms))
+      ]);
+    }
+
+    function initAllAudio() {
+      if (!isMicActive) setAudioSessionType('playback');
 
       try {
         const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtxClass && !audioCtx) {
+        if (AudioCtxClass && (!audioCtx || audioCtx.state === 'closed')) {
           audioCtx = new AudioCtxClass();
+          audioUnlocked = false;
         }
-        if (audioCtx && audioCtx.state === 'suspended') {
+        if (audioCtx && audioCtx.state !== 'running' && !isMicActive) {
           audioCtx.resume().catch(() => {});
         }
         if (audioCtx && !audioUnlocked) {
@@ -945,6 +943,84 @@
         preloadStarted = true;
         preloadAllPhonemes();
       }
+    }
+
+    async function rebuildAudioContext() {
+      if (rebuildPromise) return rebuildPromise;
+      rebuildPromise = (async () => {
+        try {
+          stopCurrentPhoneme();
+          if (audioCtx) {
+            try { await audioCtx.close(); } catch (e) {}
+          }
+          setAudioSessionType('playback');
+          const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtxClass) return;
+
+          audioCtx = new AudioCtxClass();
+          await resumeWithTimeout(audioCtx, 250);
+
+          try {
+            const buffer = audioCtx.createBuffer(1, 1, 22050);
+            const source = audioCtx.createBufferSource();
+            source.buffer = buffer;
+            source.connect(audioCtx.destination);
+            source.start(0);
+            audioUnlocked = true;
+          } catch (e) {}
+
+          Object.keys(audioBuffers).forEach(k => delete audioBuffers[k]);
+          const keys = Object.keys(rawAudioBytes);
+          await Promise.all(keys.map(async (g) => {
+            try {
+              const decoded = await decodeAudio(audioCtx, rawAudioBytes[g].slice(0));
+              audioBuffers[g] = trimAudioBuffer(decoded);
+            } catch (e) {}
+          }));
+        } finally {
+          rebuildPromise = null;
+        }
+      })();
+      return rebuildPromise;
+    }
+
+    async function wakeAudioContext() {
+      if (isMicActive) return;
+      setAudioSessionType('playback');
+
+      if (!audioCtx) {
+        initAllAudio();
+        return;
+      }
+
+      if (audioCtx.state === 'closed') {
+        await rebuildAudioContext();
+        return;
+      }
+
+      if (audioCtx.state !== 'running') {
+        await resumeWithTimeout(audioCtx, 220);
+        if (audioCtx && audioCtx.state !== 'running') {
+          await rebuildAudioContext();
+        }
+      }
+    }
+
+    function restorePlaybackAudio() {
+      isMicActive = false;
+      setAudioSessionType('playback');
+      if (audioCtx && audioCtx.state !== 'running') {
+        audioCtx.resume().catch(() => {});
+      }
+      // Druga potvrda nakon što iOS potpuno zatvori kanal mikrofona
+      setTimeout(() => {
+        if (!isMicActive) {
+          setAudioSessionType('playback');
+          if (audioCtx && audioCtx.state !== 'running') {
+            audioCtx.resume().catch(() => {});
+          }
+        }
+      }, 280);
     }
 
     function decodeAudio(ctx, arrayBuf) {
@@ -999,7 +1075,9 @@
           const resp = await fetch(`audio/${encodeURIComponent(name)}.m4a`);
           if (!resp.ok) continue;
           const arrayBuf = await resp.arrayBuffer();
+          const rawCopy = arrayBuf.slice(0);
           const decoded = await decodeAudio(audioCtx, arrayBuf);
+          rawAudioBytes[g] = rawCopy;
           audioBuffers[g] = trimAudioBuffer(decoded);
           loadedVoiceCount++;
           updateAudioBadge();
@@ -1034,52 +1112,86 @@
       }
     }
 
+    function startDecodedBuffer(buf, onComplete, expectedToken) {
+      const source = audioCtx.createBufferSource();
+      source.buffer = buf;
+      source.connect(audioCtx.destination);
+      currentAudioSource = source;
+
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        if (expectedToken !== null && expectedToken !== wordToken) return;
+        if (onComplete) onComplete();
+      };
+      source.onended = finish;
+      source.start(0);
+      setTimeout(finish, Math.ceil(buf.duration * 1000) + 250);
+    }
+
     function playPhoneme(grapheme, onComplete = null, expectedToken = null) {
       const g = grapheme.toLowerCase();
       stopCurrentPhoneme();
+      clearTimeout(speakTimer);
       try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
 
-      const buf = audioBuffers[g];
-      if (buf && audioCtx) {
+      // Brzi put (0 ms kašnjenja dok AudioContext normalno radi)
+      if (audioCtx && audioCtx.state === 'running' && audioBuffers[g]) {
         try {
-          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-          const source = audioCtx.createBufferSource();
-          source.buffer = buf;
-          source.connect(audioCtx.destination);
-          currentAudioSource = source;
-
-          let done = false;
-          const finish = () => {
-            if (done) return;
-            done = true;
-            if (expectedToken !== null && expectedToken !== wordToken) return;
-            if (onComplete) onComplete();
-          };
-          source.onended = finish;
-          source.start(0);
-          setTimeout(finish, Math.ceil(buf.duration * 1000) + 250);
+          startDecodedBuffer(audioBuffers[g], onComplete, expectedToken);
           return;
         } catch (e) {}
       }
 
-      speakText(g, 0.85, onComplete, expectedToken);
+      // Put za oporavak (npr. odmah nakon mikrofona kad je stanje 'interrupted')
+      (async () => {
+        await wakeAudioContext();
+        if (expectedToken !== null && expectedToken !== wordToken) return;
+
+        if (audioCtx && audioCtx.state === 'running') {
+          if (!audioBuffers[g] && rawAudioBytes[g]) {
+            try {
+              const decoded = await decodeAudio(audioCtx, rawAudioBytes[g].slice(0));
+              audioBuffers[g] = trimAudioBuffer(decoded);
+            } catch (e) {}
+          }
+          if (expectedToken !== null && expectedToken !== wordToken) return;
+          if (audioBuffers[g]) {
+            try {
+              startDecodedBuffer(audioBuffers[g], onComplete, expectedToken);
+              return;
+            } catch (e) {}
+          }
+        }
+
+        speakText(g, 0.85, onComplete, expectedToken);
+      })();
     }
 
     function playTone(freq, dur, vol = 0.16) {
-      if (!audioCtx) return;
-      try {
-        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + dur);
-      } catch (e) {}
+      if (isMicActive) return;
+      const fire = () => {
+        if (!audioCtx || audioCtx.state !== 'running') return;
+        try {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+          gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + dur);
+        } catch (e) {}
+      };
+
+      if (audioCtx && audioCtx.state === 'running') {
+        fire();
+      } else {
+        wakeAudioContext().then(fire);
+      }
     }
 
     function playFanfare() {
@@ -1094,31 +1206,44 @@
 
     function speakText(text, rate = 0.85, onComplete = null, expectedToken = null) {
       try {
+        clearTimeout(speakTimer);
         if (!('speechSynthesis' in window)) {
           if (expectedToken === null || expectedToken === wordToken) {
             if (onComplete) onComplete();
           }
           return;
         }
+        if (!isMicActive) setAudioSessionType('playback');
+        const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
         window.speechSynthesis.cancel();
-        const cleanText = phonemeMap[text.toLowerCase()] || text;
-        const u = new SpeechSynthesisUtterance(cleanText);
-        u.lang = 'hr-HR';
-        u.rate = rate;
 
-        let done = false;
-        const finish = () => {
-          if (done) return;
-          done = true;
+        const runSpeak = () => {
           if (expectedToken !== null && expectedToken !== wordToken) return;
-          if (onComplete) onComplete();
+          const cleanText = phonemeMap[text.toLowerCase()] || text;
+          const u = new SpeechSynthesisUtterance(cleanText);
+          u.lang = 'hr-HR';
+          u.rate = rate;
+
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            if (expectedToken !== null && expectedToken !== wordToken) return;
+            if (onComplete) onComplete();
+          };
+          if (onComplete) {
+            u.onend = finish;
+            u.onerror = finish;
+            setTimeout(finish, 1800);
+          }
+          window.speechSynthesis.speak(u);
         };
-        if (onComplete) {
-          u.onend = finish;
-          u.onerror = finish;
-          setTimeout(finish, 1800);
+
+        if (wasBusy) {
+          speakTimer = setTimeout(runSpeak, 50);
+        } else {
+          runSpeak();
         }
-        window.speechSynthesis.speak(u);
       } catch (e) {
         if (expectedToken === null || expectedToken === wordToken) {
           if (onComplete) onComplete();
@@ -1127,7 +1252,7 @@
     }
 
     // =========================================================
-    // SOVICA I KONFETI
+    // SOVICA, KONFETI I BUĐENJE ZVUKA NA DODIR
     // =========================================================
     const owlCompanion = document.getElementById('owlCompanion');
     let owlTimer;
@@ -1143,7 +1268,22 @@
       }, 12000);
     }
 
-    window.addEventListener('pointerdown', resetOwl, { passive: true });
+    window.addEventListener('pointerdown', () => {
+      resetOwl();
+      if (!isMicActive && audioCtx && audioCtx.state !== 'running') {
+        setAudioSessionType('playback');
+        audioCtx.resume().catch(() => {});
+      }
+    }, { passive: true });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !isMicActive) {
+        setAudioSessionType('playback');
+        if (audioCtx && audioCtx.state !== 'running') {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+    });
 
     function triggerOwlDance() {
       if (!owlCompanion) return;
@@ -1360,6 +1500,7 @@
       }
 
       wordToken++;
+      restorePlaybackAudio();
       initAllAudio();
       document.getElementById('map-overlay').style.display = 'none';
       document.getElementById('gameCard').style.display = 'flex';
@@ -1399,14 +1540,21 @@
     }
 
     function abortMicSafely() {
-      if (!recognition) return;
-      isAbortingMic = true;
-      try { recognition.abort(); } catch (e) { isAbortingMic = false; }
+      if (!recognition) {
+        if (isMicActive) restorePlaybackAudio();
+        return;
+      }
+      if (isMicActive) {
+        isAbortingMic = true;
+        try { recognition.abort(); } catch (e) { isAbortingMic = false; }
+      }
+      restorePlaybackAudio();
     }
 
     function openMapFromGame() {
       wordToken++;
       stopCurrentPhoneme();
+      clearTimeout(speakTimer);
       try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
       abortMicSafely();
       document.getElementById('gameCard').style.display = 'none';
@@ -1468,13 +1616,15 @@
     }
 
     // =========================================================
-    // ZAGONETKA U ŠKRINJI (4 SLIKE -> PROČITAJ I ODABERI RIJEČ)
+    // ZAGONETKA U ŠKRINJI
     // =========================================================
     function openRiddle() {
       riddleToken++;
       riddleSolved = false;
       stopCurrentPhoneme();
+      clearTimeout(speakTimer);
       try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      restorePlaybackAudio();
 
       document.getElementById('map-overlay').style.display = 'none';
       document.getElementById('victory-overlay').style.display = 'none';
@@ -1496,7 +1646,6 @@
         grid.appendChild(c);
       });
 
-      // Odaberi 2 nasumične krive riječi iz ostalih zagonetki
       const distractors = PUZZLES
         .filter(p => p.id !== puzzle.id)
         .sort(() => Math.random() - 0.5)
@@ -1576,13 +1725,11 @@
         document.getElementById('riddleReveal').style.display = 'flex';
         document.getElementById('riddleBackBtn').style.display = 'none';
 
-        // Spremi riješenu zagonetku i pripremi sljedeću
         if (!solvedPuzzles.includes(puzzle.id)) {
           solvedPuzzles.push(puzzle.id);
           safeSave('jakovSolvedPuzzles', solvedPuzzles);
         }
 
-        // Pronađi sljedeću neriješenu zagonetku
         let nextIdx = (currentPuzzleIdx + 1) % PUZZLES.length;
         for (let step = 1; step <= PUZZLES.length; step++) {
           const cand = (currentPuzzleIdx + step) % PUZZLES.length;
@@ -1656,6 +1803,7 @@
     function loadWord() {
       wordToken++;
       stopCurrentPhoneme();
+      clearTimeout(speakTimer);
       try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
       abortMicSafely();
 
@@ -1855,6 +2003,7 @@
 
     function showPictureFallback() {
       if (micBtn.classList.contains("success")) return;
+      abortMicSafely();
       const targetItem = currentLevelWords[wordIndex];
       const others = ALL_WORDS
         .filter(item => item.word !== targetItem.word && item.icon !== targetItem.icon)
@@ -1872,6 +2021,7 @@
         btn.className = "pic-option";
         btn.innerText = opt.icon;
         btn.onclick = () => {
+          wakeAudioContext();
           if (opt.word === targetItem.word) {
             onSpeechSuccess();
           } else {
@@ -1900,11 +2050,11 @@
             return;
           }
           isAbortingMic = false;
+          isMicActive = true;
           micBtn.className = "mic-button listening";
           micBtn.innerText = "🎤";
           micStatus.innerText = "Sada reci riječ!";
           heardText.innerText = "";
-          playTone(880, 0.07, 0.12);
         };
 
         recognition.onresult = (event) => {
@@ -1928,11 +2078,13 @@
         };
 
         recognition.onerror = () => {
+          restorePlaybackAudio();
           if (isAbortingMic || micToken !== wordToken || micBtn.classList.contains("success")) return;
           micStatus.innerText = "Nisam dobro čuo. Pokušaj ponovno!";
         };
 
         recognition.onend = () => {
+          restorePlaybackAudio();
           if (isAbortingMic) {
             isAbortingMic = false;
             return;
@@ -1957,8 +2109,8 @@
       if (micBtn.classList.contains("success")) return;
       const myToken = wordToken;
       micToken = myToken;
-      initAllAudio();
       stopCurrentPhoneme();
+      clearTimeout(speakTimer);
       try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
 
       if (!recognition) {
@@ -1966,6 +2118,8 @@
         return;
       }
 
+      isMicActive = true;
+      setAudioSessionType('play-and-record');
       micBtn.className = "mic-button preparing";
       micBtn.innerText = "⏳";
       micStatus.innerText = "Palim mikrofon...";
@@ -1979,27 +2133,42 @@
           abortMicSafely();
           setTimeout(() => {
             if (myToken !== wordToken) return;
+            isMicActive = true;
+            setAudioSessionType('play-and-record');
             isAbortingMic = false;
             try { recognition.start(); } catch (e) { showPictureFallback(); }
           }, 200);
         }
-      }, 150);
+      }, 160);
     };
 
     function onSpeechSuccess() {
       if (micBtn.classList.contains("success")) return;
+      const myToken = wordToken;
+      restorePlaybackAudio();
+
       micBtn.className = "mic-button success";
       micBtn.innerText = "✓";
       micStatus.innerText = "Točno! Bravo!";
       micMysteryImage.className = "result-display";
       picFallbackContainer.style.display = "none";
       showPicFallbackBtn.style.display = "none";
-      playTone(659.25, 0.2);
-      speakText(currentLevelWords[wordIndex].word, 0.85, null, wordToken);
       goToSpellBtn.style.display = "block";
+
+      wakeAudioContext().then(() => {
+        if (myToken !== wordToken) return;
+        playTone(659.25, 0.2);
+        setTimeout(() => {
+          if (myToken !== wordToken) return;
+          speakText(currentLevelWords[wordIndex].word, 0.85, null, myToken);
+        }, 120);
+      });
     }
 
-    goToSpellBtn.onclick = () => showStage("stageSpelling");
+    goToSpellBtn.onclick = () => {
+      wakeAudioContext();
+      showStage("stageSpelling");
+    };
 
     // =========================================================
     // 3. FAZA: SLAGANJE SLOVA
