@@ -198,7 +198,7 @@
       <div class="stats-pill" id="startStatsPill">⭐ 0 &nbsp;•&nbsp; 🧰 0 / 12 &nbsp;•&nbsp; 🔥 1</div>
       <button class="main-btn" onclick="initApp()">IGRAJ ▶️</button>
       <button class="main-btn secondary-btn" onclick="openAlbum('start')">ALBUM I ORMAR 🦉</button>
-      <div class="version-tag">v12</div>
+      <div class="version-tag">v13</div>
     </div>
   </div>
 
@@ -480,16 +480,32 @@
       }
     }
 
-    // AUDIO SPRITE ENGINE (v11/v12)
+    // =========================================================
+    // AUDIO MOTOR v13: WEB AUDIO IZ RAM-A + TIHI SIDRENI <audio>
+    // (0 ms kašnjenja u oba smjera slajdera + radi i na tihom prekidaču)
+    // =========================================================
     const ALL_PHONEMES=['a','b','c','č','ć','d','dž','đ','e','f','g','h','i','j','k','l','lj','m','n','nj','o','p','r','s','š','t','u','v','z','ž'];
     const FILE_NAME_MAP={'č':'ch','ć':'cc','dž':'dz','đ':'dj','š':'sh','ž':'zh'};
-    const SPRITE_SR=22050;
-    const phonemeAudio=new Audio();phonemeAudio.playsInline=true;phonemeAudio.preload='auto';
-    const sfxAudio=new Audio();sfxAudio.playsInline=true;sfxAudio.preload='auto';
-    const decodedPcmMap={},fallbackWavUrls={},fallbackDurMs={},spriteMap={},sfxMap={};
-    let spriteUrl=null,spriteReady=false,spritePrimed=false,sfxSpriteUrl=null,sfxPrimed=false,loadedVoiceCount=0,preloadStarted=false,phonemePlayId=0,sfxPlayId=0,phonemeEndTimer=null,sfxEndTimer=null,speakTimer=null,tempDecodeCtx=null;
+    const AUDIO_SR=22050;
 
-    function setAudioSessionType(t){try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}}
+    let audioCtx=null,audioCtxId=0,currentVoiceNode=null,currentVoiceGain=null;
+    const pcmBank={},sfxPcmBank={},bufCache={},sfxBufCache={};
+    let loadedVoiceCount=0,preloadStarted=false,needsCtxReset=false,needsSessionPing=true;
+    let phonemePlayId=0,phonemeEndTimer=null,speakTimer=null;
+
+    // Tihi nemutirani WAV element prisiljava iOS u Media Playback (radi i kad je tihi prekidač uključen)
+    const silentAnchor=new Audio();silentAnchor.playsInline=true;silentAnchor.preload='auto';
+    let silentAnchorUrl=null;
+
+    function forcePlaybackSession(){
+      try{
+        if(navigator.audioSession){
+          navigator.audioSession.type='auto';
+          navigator.audioSession.type='playback';
+        }
+      }catch(e){}
+    }
+
     function writeAscii(v,o,s){for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}
     function encodeWavBlobUrl(pcm,sr){
       const ds=pcm.length*2,buf=new ArrayBuffer(44+ds),v=new DataView(buf);
@@ -499,6 +515,21 @@
       for(let i=0,off=44;i<pcm.length;i++,off+=2){const s=Math.max(-1,Math.min(1,pcm[i]));v.setInt16(off,s<0?s*0x8000:s*0x7FFF,true)}
       return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
     }
+    silentAnchorUrl=encodeWavBlobUrl(new Float32Array(2205),AUDIO_SR);
+    silentAnchor.src=silentAnchorUrl;silentAnchor.load();
+
+    function pingSilentAnchor(){
+      if(isMicActive||!silentAnchorUrl)return;
+      try{
+        silentAnchor.muted=false;silentAnchor.volume=1;
+        if(silentAnchor.src!==silentAnchorUrl)silentAnchor.src=silentAnchorUrl;
+        try{silentAnchor.currentTime=0}catch(e){}
+        const p=silentAnchor.play();
+        if(p&&p.then)p.then(()=>{needsSessionPing=false}).catch(()=>{});
+        else needsSessionPing=false;
+      }catch(e){}
+    }
+
     function resampleLinear(pcm,from,to){
       if(from===to)return pcm;const ratio=from/to,len=Math.max(1,Math.round(pcm.length/ratio)),out=new Float32Array(len);
       for(let i=0;i<len;i++){const x=i*ratio,i0=Math.floor(x),i1=Math.min(pcm.length-1,i0+1);out[i]=pcm[i0]+(pcm[i1]-pcm[i0])*(x-i0)}
@@ -509,11 +540,11 @@
       for(let i=0;i<n;i++){const g=i/n;pcm[i]*=g;pcm[pcm.length-1-i]*=g}
       return pcm;
     }
-    function synthPcm(segs,sr=SPRITE_SR){
+    function synthPcm(segs,sr=AUDIO_SR){
       let tot=.05;segs.forEach(s=>{if(s.start+s.dur+.02>tot)tot=s.start+s.dur+.02});
       const pcm=new Float32Array(Math.ceil(tot*sr));
       segs.forEach(sg=>{
-        const st=Math.floor(sg.start*sr),len=Math.floor(sg.dur*sr),f1=sg.f1,f2=sg.f2||f1,vol=sg.vol||.25,w=sg.wave||'triangle';
+        const st=Math.floor(sg.start*sr),len=Math.floor(sg.dur*sr),f1=sg.f1,f2=sg.f2||f1,vol=sg.vol||.24,w=sg.wave||'triangle';
         let ph=0;
         for(let i=0;i<len&&(st+i)<pcm.length;i++){
           const t=i/len;ph+=(2*Math.PI*(f1+(f2-f1)*t))/sr;
@@ -525,67 +556,82 @@
       return applyShortFade(pcm,sr,.004);
     }
 
-    (function buildSfxSprite(){
-      const defs={
-        pop:synthPcm([{start:0,dur:.10,f1:620,f2:760,vol:.24}]),
-        wrong:synthPcm([{start:0,dur:.12,f1:220,f2:195,vol:.26},{start:.09,dur:.16,f1:180,f2:150,vol:.24}]),
-        hoot:synthPcm([{start:0,dur:.15,f1:490,f2:410,vol:.30,wave:'sine'},{start:.19,dur:.28,f1:440,f2:340,vol:.32,wave:'sine'}]),
-        sparkle:synthPcm([{start:0,dur:.20,f1:523.25,vol:.22},{start:.06,dur:.20,f1:659.25,vol:.22},{start:.12,dur:.20,f1:783.99,vol:.22},{start:.18,dur:.24,f1:1046.5,vol:.24},{start:.24,dur:.30,f1:1318.51,vol:.22}]),
-        fanfare:synthPcm([{start:0,dur:.26,f1:523.25,vol:.26},{start:.12,dur:.26,f1:659.25,vol:.26},{start:.24,dur:.26,f1:783.99,vol:.26},{start:.36,dur:.45,f1:1046.5,vol:.30}])
-      };
-      const lead=Math.floor(.20*SPRITE_SR),gap=Math.floor(.35*SPRITE_SR);let tot=lead;
-      const ks=Object.keys(defs);ks.forEach(k=>tot+=defs[k].length+gap);
-      const big=new Float32Array(tot);let pos=lead;
-      ks.forEach(k=>{big.set(defs[k],pos);sfxMap[k]={start:pos/SPRITE_SR,durMs:Math.ceil((defs[k].length/SPRITE_SR)*1000)};pos+=defs[k].length+gap});
-      sfxSpriteUrl=encodeWavBlobUrl(big,SPRITE_SR);sfxAudio.src=sfxSpriteUrl;sfxAudio.load();
-    })();
+    sfxPcmBank.pop=synthPcm([{start:0,dur:.10,f1:620,f2:760,vol:.22}]);
+    sfxPcmBank.wrong=synthPcm([{start:0,dur:.12,f1:220,f2:195,vol:.24},{start:.09,dur:.16,f1:180,f2:150,vol:.22}]);
+    sfxPcmBank.hoot=synthPcm([{start:0,dur:.15,f1:490,f2:410,vol:.28,wave:'sine'},{start:.19,dur:.28,f1:440,f2:340,vol:.30,wave:'sine'}]);
+    sfxPcmBank.sparkle=synthPcm([{start:0,dur:.20,f1:523.25,vol:.20},{start:.06,dur:.20,f1:659.25,vol:.20},{start:.12,dur:.20,f1:783.99,vol:.20},{start:.18,dur:.24,f1:1046.5,vol:.22},{start:.24,dur:.30,f1:1318.51,vol:.20}]);
+    sfxPcmBank.fanfare=synthPcm([{start:0,dur:.26,f1:523.25,vol:.24},{start:.12,dur:.26,f1:659.25,vol:.24},{start:.24,dur:.26,f1:783.99,vol:.24},{start:.36,dur:.45,f1:1046.5,vol:.28}]);
 
-    function buildPhonemeSprite(){
-      const ks=Object.keys(decodedPcmMap);if(!ks.length)return;
-      const lead=Math.floor(.20*SPRITE_SR),gap=Math.floor(.42*SPRITE_SR);let tot=lead;
-      ks.forEach(g=>tot+=decodedPcmMap[g].length+gap);
-      const big=new Float32Array(tot);let pos=lead;
-      ks.forEach(g=>{big.set(decodedPcmMap[g],pos);spriteMap[g]={start:pos/SPRITE_SR,durMs:Math.ceil((decodedPcmMap[g].length/SPRITE_SR)*1000)};pos+=decodedPcmMap[g].length+gap});
-      spriteUrl=encodeWavBlobUrl(big,SPRITE_SR);spriteReady=true;spritePrimed=false;
-      if(phonemeAudio.paused){phonemeAudio.src=spriteUrl;phonemeAudio.load()}
-    }
-
-    function primeElementSilently(el,url,getPlayId,onPrimed){
-      if(!el||!url||!el.paused)return;const sid=getPlayId();
+    function recreateAudioContextSync(){
+      stopCurrentPhoneme();
+      const old=audioCtx;audioCtx=null;audioCtxId++;
+      Object.keys(bufCache).forEach(k=>delete bufCache[k]);
+      Object.keys(sfxBufCache).forEach(k=>delete sfxBufCache[k]);
+      if(old){try{old.onstatechange=null}catch(e){}try{old.close().catch(()=>{})}catch(e){}}
+      forcePlaybackSession();
+      const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
       try{
-        if(el.src!==url)el.src=url;el.muted=true;try{el.currentTime=0}catch(e){}
-        const done=()=>{if(getPlayId()===sid){try{el.pause()}catch(e){}try{el.currentTime=0}catch(e){}}el.muted=false;if(onPrimed)onPrimed()};
-        const p=el.play();if(p&&p.then)p.then(done).catch(()=>{el.muted=false});else done();
-      }catch(e){el.muted=false}
+        const ctx=new AC();audioCtx=ctx;needsCtxReset=false;
+        ctx.onstatechange=()=>{if(ctx!==audioCtx)return;if(ctx.state==='interrupted'||ctx.state==='closed')needsCtxReset=true};
+        ctx.resume().catch(()=>{});
+        const sb=ctx.createBuffer(1,1,AUDIO_SR),src=ctx.createBufferSource();
+        src.buffer=sb;src.connect(ctx.destination);src.start(0);
+      }catch(e){}
     }
-    function ensureMediaUnlocked(){
-      if(isMicActive)return;setAudioSessionType('playback');
-      if(!sfxPrimed&&sfxSpriteUrl)primeElementSilently(sfxAudio,sfxSpriteUrl,()=>sfxPlayId,()=>{sfxPrimed=true});
-      if(spriteReady&&!spritePrimed&&spriteUrl)primeElementSilently(phonemeAudio,spriteUrl,()=>phonemePlayId,()=>{spritePrimed=true});
+
+    // Pozivati s fromGesture=true ISKLJUČIVO iz touchstart / touchend / click / mousedown!
+    function ensureAudioReady(fromGesture=false){
+      if(isMicActive)return;
+      if(fromGesture){
+        if(needsSessionPing||needsCtxReset||!audioCtx||audioCtx.state!=='running'){
+          forcePlaybackSession();
+          pingSilentAnchor();
+        }
+        if(!audioCtx||needsCtxReset||audioCtx.state==='closed'||audioCtx.state==='interrupted'){
+          recreateAudioContextSync();
+        }else if(audioCtx.state!=='running'){
+          try{audioCtx.resume().catch(()=>{})}catch(e){}
+        }
+      }else if(audioCtx&&audioCtx.state==='suspended'){
+        try{audioCtx.resume().catch(()=>{})}catch(e){}
+      }
     }
-    function initAllAudio(){ensureMediaUnlocked();if(!preloadStarted){preloadStarted=true;preloadAllPhonemes()}}
+
+    function initAllAudio(){
+      ensureAudioReady(true);
+      if(!preloadStarted){preloadStarted=true;preloadAllPhonemes()}
+    }
+
+    function getBuffer(bank,cache,key){
+      if(!audioCtx||!bank[key])return null;
+      const c=cache[key];if(c&&c._id===audioCtxId)return c;
+      try{
+        const pcm=bank[key],buf=audioCtx.createBuffer(1,pcm.length,AUDIO_SR);
+        buf.getChannelData(0).set(pcm);buf._id=audioCtxId;cache[key]=buf;return buf;
+      }catch(e){return null}
+    }
+
     function cancelSpeechIfBusy(){try{if('speechSynthesis'in window&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel()}catch(e){}}
 
-    async function decodeAudioOffline(ab){
+    async function decodeAudioBytes(ab){
       const Off=window.OfflineAudioContext||window.webkitOfflineAudioContext;
-      if(Off){try{const off=new Off(1,1,SPRITE_SR);return await new Promise((res,rej)=>{const r=off.decodeAudioData(ab.slice(0),res,rej);if(r&&r.then)r.then(res,rej)})}catch(e){}}
-      const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
-      if(!tempDecodeCtx||tempDecodeCtx.state==='closed')tempDecodeCtx=new AC();
-      return await new Promise((res,rej)=>{const r=tempDecodeCtx.decodeAudioData(ab.slice(0),res,rej);if(r&&r.then)r.then(res,rej)});
+      if(Off){try{const off=new Off(1,1,AUDIO_SR);return await new Promise((res,rej)=>{const r=off.decodeAudioData(ab.slice(0),res,rej);if(r&&r.then)r.then(res,rej)})}catch(e){}}
+      if(!audioCtx)recreateAudioContextSync();if(!audioCtx)return null;
+      return await new Promise((res,rej)=>{const r=audioCtx.decodeAudioData(ab.slice(0),res,rej);if(r&&r.then)r.then(res,rej)});
     }
 
     function trimAndNormalizePcm(buf){
       const d=buf.getChannelData(0),sr=buf.sampleRate;let pk=0;
       for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>pk)pk=a}
-      if(pk<.001)return resampleLinear(d.slice(0),sr,SPRITE_SR);
+      if(pk<.001)return resampleLinear(d.slice(0),sr,AUDIO_SR);
       const thr=Math.max(.004,pk*.04);let st=0,en=d.length;
       for(let i=0;i<d.length;i++){if(Math.abs(d[i])>thr){st=Math.max(0,i-Math.floor(sr*.014));break}}
       for(let i=d.length-1;i>st;i--){if(Math.abs(d[i])>thr){en=Math.min(d.length,i+Math.floor(sr*.045));break}}
       const sl=(en-st<Math.floor(sr*.03))?d.slice(0):d.slice(st,en);
-      const rs=resampleLinear(sl,sr,SPRITE_SR);
+      const rs=resampleLinear(sl,sr,AUDIO_SR);
       let sp=0;for(let i=0;i<rs.length;i++){const a=Math.abs(rs[i]);if(a>sp)sp=a}
       if(sp>.005){const g=Math.min(4,.90/sp);for(let i=0;i<rs.length;i++)rs[i]=Math.max(-.98,Math.min(.98,rs[i]*g))}
-      return applyShortFade(rs,SPRITE_SR,.006);
+      return applyShortFade(rs,AUDIO_SR,.006);
     }
 
     async function loadSinglePhoneme(g){
@@ -595,23 +641,18 @@
         try{
           const resp=await fetch(`audio/${encodeURIComponent(name)}.m4a`);if(!resp.ok)continue;
           const ab=await resp.arrayBuffer();if(!ab||ab.byteLength<256)continue;
-          try{
-            const dec=await decodeAudioOffline(ab);
-            if(dec&&dec.length>0){
-              const pcm=trimAndNormalizePcm(dec);decodedPcmMap[g]=pcm;
-              fallbackWavUrls[g]=encodeWavBlobUrl(pcm,SPRITE_SR);fallbackDurMs[g]=Math.ceil((pcm.length/SPRITE_SR)*1000);
-              loadedVoiceCount++;updateAudioBadge();return true;
-            }
-          }catch(de){fallbackWavUrls[g]=URL.createObjectURL(new Blob([ab],{type:'audio/mp4'}));fallbackDurMs[g]=750;return false}
+          const dec=await decodeAudioBytes(ab);
+          if(dec&&dec.length>0){
+            pcmBank[g]=trimAndNormalizePcm(dec);
+            loadedVoiceCount++;updateAudioBadge();return true;
+          }
         }catch(e){}
       }
       return false;
     }
 
     async function preloadAllPhonemes(){
-      updateAudioBadge();await Promise.all(ALL_PHONEMES.map(g=>loadSinglePhoneme(g)));
-      if(tempDecodeCtx){try{tempDecodeCtx.close().catch(()=>{})}catch(e){}tempDecodeCtx=null}
-      buildPhonemeSprite();updateAudioBadge(true);
+      updateAudioBadge();await Promise.all(ALL_PHONEMES.map(g=>loadSinglePhoneme(g)));updateAudioBadge(true);
     }
 
     function updateAudioBadge(fin=false){
@@ -621,82 +662,85 @@
       if($('settingsAudioInfo')){$('settingsAudioInfo').innerText=msg;$('settingsAudioInfo').style.color=col}
     }
 
-    function stopCurrentPhoneme(){phonemePlayId++;clearTimeout(phonemeEndTimer);try{phonemeAudio.onended=null;phonemeAudio.onerror=null;if(!phonemeAudio.paused)phonemeAudio.pause()}catch(e){}}
-    function stopSfx(){sfxPlayId++;clearTimeout(sfxEndTimer);try{if(!sfxAudio.paused)sfxAudio.pause()}catch(e){}}
-
-    function playPhoneme(grapheme,onComplete=null,expectedToken=null,allowTts=true){
-      const g=grapheme.toLowerCase(),myId=++phonemePlayId;
-      clearTimeout(phonemeEndTimer);clearTimeout(speakTimer);cancelSpeechIfBusy();
-      if(!isMicActive)setAudioSessionType('playback');
-
-      if(spriteReady&&spriteUrl&&spriteMap[g]){
-        const seg=spriteMap[g];let done=false;
-        const finish=()=>{if(done||myId!==phonemePlayId)return;done=true;clearTimeout(phonemeEndTimer);try{phonemeAudio.pause()}catch(e){}if(expectedToken!==null&&expectedToken!==wordToken)return;if(onComplete)onComplete()};
-        const seekPlay=()=>{
-          if(myId!==phonemePlayId)return;phonemeAudio.muted=false;phonemeAudio.volume=1;
-          try{phonemeAudio.currentTime=seg.start}catch(e){}
-          if(phonemeAudio.paused){
-            phonemeEndTimer=setTimeout(finish,seg.durMs+650);
-            const p=phonemeAudio.play();
-            if(p&&p.then){
-              p.then(()=>{if(myId!==phonemePlayId)return;spritePrimed=true;clearTimeout(phonemeEndTimer);phonemeEndTimer=setTimeout(finish,seg.durMs+90)})
-               .catch(err=>{if(myId!==phonemePlayId||(err&&err.name==='AbortError'))return;spritePrimed=false;clearTimeout(phonemeEndTimer);done=true;if(allowTts)speakText(g,.85,onComplete,expectedToken);else if(onComplete&&(expectedToken===null||expectedToken===wordToken))onComplete()});
-            }else{clearTimeout(phonemeEndTimer);phonemeEndTimer=setTimeout(finish,seg.durMs+95)}
-          }else{phonemeEndTimer=setTimeout(finish,seg.durMs+95)}
-        };
-        if(phonemeAudio.src!==spriteUrl){phonemeAudio.src=spriteUrl;phonemeAudio.load()}
-        if(phonemeAudio.readyState>=2)seekPlay();
-        else{
-          phonemeAudio.muted=true;
-          const onR=()=>{phonemeAudio.removeEventListener('loadedmetadata',onR);phonemeAudio.removeEventListener('canplay',onR);if(myId!==phonemePlayId){phonemeAudio.muted=false;return}seekPlay()};
-          phonemeAudio.addEventListener('loadedmetadata',onR);phonemeAudio.addEventListener('canplay',onR);
-          try{const p=phonemeAudio.play();if(p&&p.catch)p.catch(()=>{phonemeAudio.muted=false})}catch(e){phonemeAudio.muted=false}
-        }
-        return;
-      }
-
-      const url=fallbackWavUrls[g];
-      if(url){
-        let done=false;
-        const finish=()=>{if(done||myId!==phonemePlayId)return;done=true;clearTimeout(phonemeEndTimer);phonemeAudio.onended=null;if(expectedToken!==null&&expectedToken!==wordToken)return;if(onComplete)onComplete()};
+    function stopCurrentPhoneme(){
+      phonemePlayId++;clearTimeout(phonemeEndTimer);
+      const node=currentVoiceNode,gain=currentVoiceGain;
+      currentVoiceNode=null;currentVoiceGain=null;
+      if(node){
+        try{node.onended=null}catch(e){}
         try{
-          phonemeAudio.muted=false;phonemeAudio.volume=1;phonemeAudio.onended=finish;
-          if(phonemeAudio.src!==url)phonemeAudio.src=url;else try{phonemeAudio.currentTime=0}catch(e){}
-          const p=phonemeAudio.play();if(p&&p.catch)p.catch(err=>{if(done||myId!==phonemePlayId||(err&&err.name==='AbortError'))return;done=true;clearTimeout(phonemeEndTimer);if(allowTts)speakText(g,.85,onComplete,expectedToken)});
-          phonemeEndTimer=setTimeout(finish,(fallbackDurMs[g]||650)+320);return;
+          if(gain&&audioCtx&&audioCtx.state==='running'){
+            const t=audioCtx.currentTime;
+            gain.gain.cancelScheduledValues(t);
+            gain.gain.setValueAtTime(Math.max(.001,gain.gain.value),t);
+            gain.gain.exponentialRampToValueAtTime(.0001,t+.012);
+            node.stop(t+.015);
+          }else node.stop();
+        }catch(e){try{node.stop()}catch(x){}}
+      }
+    }
+
+    function playPhoneme(grapheme,onComplete=null,expectedToken=null,allowTts=true,fromGesture=false){
+      const g=grapheme.toLowerCase();
+      stopCurrentPhoneme();
+      const myId=++phonemePlayId;
+      clearTimeout(speakTimer);cancelSpeechIfBusy();
+      ensureAudioReady(fromGesture);
+
+      const buf=getBuffer(pcmBank,bufCache,g);
+      if(buf&&audioCtx&&audioCtx.state!=='closed'){
+        try{
+          if(audioCtx.state==='suspended')audioCtx.resume().catch(()=>{});
+          const src=audioCtx.createBufferSource(),gain=audioCtx.createGain();
+          src.buffer=buf;gain.gain.setValueAtTime(1,audioCtx.currentTime);
+          src.connect(gain);gain.connect(audioCtx.destination);
+          currentVoiceNode=src;currentVoiceGain=gain;
+          let done=false;
+          const finish=()=>{
+            if(done||myId!==phonemePlayId)return;done=true;clearTimeout(phonemeEndTimer);
+            if(currentVoiceNode===src){currentVoiceNode=null;currentVoiceGain=null}
+            if(expectedToken!==null&&expectedToken!==wordToken)return;
+            if(onComplete)onComplete();
+          };
+          src.onended=finish;
+          src.start(0);
+          phonemeEndTimer=setTimeout(finish,Math.ceil(buf.duration*1000)+120);
+          return;
         }catch(e){}
       }
       if(allowTts)speakText(g,.85,onComplete,expectedToken);else if(onComplete)onComplete();
     }
 
     function playSfx(name){
-      if(isMicActive||!sfxSpriteUrl||!sfxMap[name])return;
-      const seg=sfxMap[name],myId=++sfxPlayId;clearTimeout(sfxEndTimer);setAudioSessionType('playback');
-      const stopLater=ms=>{clearTimeout(sfxEndTimer);sfxEndTimer=setTimeout(()=>{if(myId!==sfxPlayId)return;try{sfxAudio.pause()}catch(e){}},ms)};
-      const seekPlay=()=>{
-        if(myId!==sfxPlayId)return;sfxAudio.muted=false;sfxAudio.volume=1;try{sfxAudio.currentTime=seg.start}catch(e){}
-        if(sfxAudio.paused){stopLater(seg.durMs+500);const p=sfxAudio.play();if(p&&p.then)p.then(()=>{if(myId!==sfxPlayId)return;sfxPrimed=true;stopLater(seg.durMs+80)}).catch(()=>{});else stopLater(seg.durMs+80)}
-        else stopLater(seg.durMs+80);
-      };
-      if(sfxAudio.src!==sfxSpriteUrl){sfxAudio.src=sfxSpriteUrl;sfxAudio.load()}
-      if(sfxAudio.readyState>=2)seekPlay();
-      else{const onR=()=>{sfxAudio.removeEventListener('loadedmetadata',onR);sfxAudio.removeEventListener('canplay',onR);if(myId===sfxPlayId)seekPlay()};sfxAudio.addEventListener('loadedmetadata',onR);sfxAudio.addEventListener('canplay',onR);try{const p=sfxAudio.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
+      if(isMicActive)return;
+      if(audioCtx&&audioCtx.state==='suspended')try{audioCtx.resume().catch(()=>{})}catch(e){}
+      const buf=getBuffer(sfxPcmBank,sfxBufCache,name);
+      if(!buf||!audioCtx||audioCtx.state==='closed')return;
+      try{
+        const src=audioCtx.createBufferSource();src.buffer=buf;src.connect(audioCtx.destination);src.start(0);
+      }catch(e){}
     }
     const playOwlHoot=()=>playSfx('hoot'),playSparkle=()=>playSfx('sparkle'),playFanfare=()=>playSfx('fanfare'),playSoftWrong=()=>playSfx('wrong'),playPop=()=>playSfx('pop');
+
     function clearMicWatchdog(){clearTimeout(micWatchdogTimer);micWatchdogTimer=null}
-    function restorePlaybackAudio(){clearMicWatchdog();isMicActive=false;setAudioSessionType('playback')}
+    function restorePlaybackAudio(afterMic=true){
+      clearMicWatchdog();isMicActive=false;
+      if(afterMic){needsCtxReset=true;needsSessionPing=true}
+      forcePlaybackSession();
+    }
 
     const phonemeMap={'š':'š.','č':'č.','ć':'ć.','ž':'ž.','đ':'đ.','c':'c.','lj':'lj','nj':'nj','dž':'dž'};
     function speakText(text,rate=.85,onComplete=null,expectedToken=null){
       try{
         clearTimeout(speakTimer);
         if(!('speechSynthesis'in window)){if((expectedToken===null||expectedToken===wordToken)&&onComplete)onComplete();return}
-        if(!isMicActive)setAudioSessionType('playback');
+        if(!isMicActive)forcePlaybackSession();
         const busy=speechSynthesis.speaking||speechSynthesis.pending;if(busy)speechSynthesis.cancel();
         const run=()=>{
           if(expectedToken!==null&&expectedToken!==wordToken)return;
           const u=new SpeechSynthesisUtterance(phonemeMap[text.toLowerCase()]||text);u.lang='hr-HR';u.rate=rate;
-          let done=false;const fin=()=>{if(done)return;done=true;if(!isMicActive)setAudioSessionType('playback');if(expectedToken!==null&&expectedToken!==wordToken)return;if(onComplete)onComplete()};
+          let done=false;
+          const fin=()=>{if(done)return;done=true;if(!isMicActive)forcePlaybackSession();if(expectedToken!==null&&expectedToken!==wordToken)return;if(onComplete)onComplete()};
           if(onComplete){u.onend=fin;u.onerror=fin;setTimeout(fin,1800)}
           speechSynthesis.speak(u);
         };
@@ -711,10 +755,11 @@
     function petOwl(fromHero=false){initAllAudio();resetOwl();playOwlHoot();if(!fromHero){owlCompanion.classList.remove("owl-pop");void owlCompanion.offsetWidth;owlCompanion.classList.add("owl-pop");showOwlBubble(OWL_PHRASES[Math.floor(Math.random()*OWL_PHRASES.length)])}else burstStarsAtElement($('heroOwlBox'))}
     function triggerOwlDance(){if(!owlCompanion)return;owlCompanion.classList.remove("owl-sleep");refreshAllOwls(false);owlCompanion.classList.add("owl-dance");showOwlBubble("Bravo! ⭐");setTimeout(resetOwl,2600)}
 
-    window.addEventListener('touchend',()=>{if(!isMicActive&&(!spritePrimed||!sfxPrimed))ensureMediaUnlocked()},{passive:true});
-    window.addEventListener('click',()=>{if(!isMicActive&&(!spritePrimed||!sfxPrimed))ensureMediaUnlocked()},{passive:true});
+    // Oporavak zvuka isključivo na pouzdanim iOS gestama (touchend / click)
+    window.addEventListener('touchend',()=>{if(!isMicActive&&(needsCtxReset||needsSessionPing||(audioCtx&&audioCtx.state!=='running')))ensureAudioReady(true)},{passive:true});
+    window.addEventListener('click',()=>{if(!isMicActive&&(needsCtxReset||needsSessionPing||(audioCtx&&audioCtx.state!=='running')))ensureAudioReady(true)},{passive:true});
     window.addEventListener('pointerdown',()=>{if(owlCompanion&&owlCompanion.classList.contains("owl-sleep"))resetOwl();else{clearTimeout(owlTimer);owlTimer=setTimeout(()=>{if(owlCompanion){owlCompanion.classList.add("owl-sleep");refreshAllOwls(true)}},14000)}},{passive:true});
-    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!isMicActive){spritePrimed=false;sfxPrimed=false;setAudioSessionType('playback')}});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!isMicActive){needsCtxReset=true;needsSessionPing=true;forcePlaybackSession()}});
 
     function shootConfetti(cnt=65){
       const cols=['#ef4444','#3b82f6','#22c55e','#facc15','#a855f7','#fb923c'];
@@ -764,7 +809,7 @@
     function toggleMicSetting(){micEnabled=!micEnabled;safeSave('jakovMicEnabled',micEnabled);updateMicToggleUI();playPop()}
     function updateVowelToggleUI(){const b=$('vowelToggleBtn');b.className='toggle-pill '+(colorVowels?'on':'off');b.innerText=colorVowels?'UKLJUČENO':'ISKLJUČENO'}
     function toggleVowelSetting(){colorVowels=!colorVowels;safeSave('jakovColorVowels',colorVowels);updateVowelToggleUI();playPop()}
-    function testSettingsAudio(){initAllAudio();playPhoneme('a');$('settingsMsg').style.color='#4ade80';$('settingsMsg').innerText='Pušteno slovo A!'}
+    function testSettingsAudio(){initAllAudio();playPhoneme('a',null,null,true,true);$('settingsMsg').style.color='#4ade80';$('settingsMsg').innerText='Pušteno slovo A! ('+(audioCtx?audioCtx.state:'n/a')+')'}
     function buildTransferCode(){try{return'SOVA1-'+btoa(unescape(encodeURIComponent(JSON.stringify({d:difficulty,s:solvedPuzzles,p:currentPuzzleIdx,c:currentClues,h:equippedHat,st:totalStars,w:wordsReadCount,m:micEnabled?1:0,v:colorVowels?1:0}))))}catch(e){return''}}
     function copyTransferCode(){
       const code=buildTransferCode(),inp=$('transferCodeInput'),msg=$('settingsMsg');inp.value=code;
@@ -827,7 +872,7 @@
     // OTOK
     function startLevel(){
       if(selectedLevel>=4)pickNextDefaultLevel();if(allCluesCollected()&&selectedLevel>=4){openRiddle();return}
-      wordToken++;blendToken++;restorePlaybackAudio();initAllAudio();
+      wordToken++;blendToken++;restorePlaybackAudio(false);initAllAudio();
       $('map-overlay').style.display='none';$('gameCard').style.display='flex';setCornerOwlVisible(true);
       solvedWords=new Set();perfectWords=new Set();
       const tr=$("progress-tracker");tr.innerHTML="";for(let i=0;i<WORDS_PER_ISLAND;i++){const d=document.createElement("div");d.className="progress-dot";d.id=`pdot-${i}`;tr.appendChild(d)}
@@ -845,8 +890,8 @@
     function updateTracker(){
       currentLevelWords.forEach((it,i)=>{const d=$(`pdot-${i}`);if(!d)return;d.className='progress-dot';if(solvedWords.has(it.word)){if(perfectWords.has(it.word)){d.classList.add('perfect');d.innerText='★'}else{d.classList.add('active');d.innerText='✓'}}else d.innerText=''});
     }
-    function abortMicSafely(){const w=isMicActive;clearMicWatchdog();if(recognition&&w){isAbortingMic=true;try{recognition.abort()}catch(e){isAbortingMic=false}}if(w)restorePlaybackAudio()}
-    function openMapFromGame(){wordToken++;blendToken++;isDragging=false;stopCurrentPhoneme();stopSfx();clearTimeout(speakTimer);cancelSpeechIfBusy();abortMicSafely();$('gameCard').style.display='none';$('progress-tracker').innerHTML='';renderMap();$('map-overlay').style.display='flex';setCornerOwlVisible(true)}
+    function abortMicSafely(){const w=isMicActive;clearMicWatchdog();if(recognition&&w){isAbortingMic=true;try{recognition.abort()}catch(e){isAbortingMic=false}}if(w)restorePlaybackAudio(true)}
+    function openMapFromGame(){wordToken++;blendToken++;isDragging=false;stopCurrentPhoneme();clearTimeout(speakTimer);cancelSpeechIfBusy();abortMicSafely();$('gameCard').style.display='none';$('progress-tracker').innerHTML='';renderMap();$('map-overlay').style.display='flex';setCornerOwlVisible(true)}
 
     function showIslandVictory(){
       const p=getActivePuzzle(),idx=Math.min(selectedLevel,3),isNew=!currentClues.includes(idx);
@@ -857,11 +902,11 @@
       else{const r=4-currentClues.length;t.innerText=isNew?`OTKRIVEN TRAG: ${cl.word.toUpperCase()}!`:"ODLIČNA VJEŽBA!";s.innerText=`Još ${r} ${r===1?'trag':'traga'} do tajne škrinje!`;b.className="main-btn";b.innerText="NASTAVI NA KARTU 🗺️"}
       $('victory-overlay').style.display='flex';shootConfetti(70);playFanfare();
     }
-    function afterIslandVictory(){ensureMediaUnlocked();$('victory-overlay').style.display='none';$('gameCard').style.display='none';$('progress-tracker').innerHTML='';if(allCluesCollected())openRiddle();else{pickNextDefaultLevel();renderMap();$('map-overlay').style.display='flex'}}
+    function afterIslandVictory(){ensureAudioReady(true);$('victory-overlay').style.display='none';$('gameCard').style.display='none';$('progress-tracker').innerHTML='';if(allCluesCollected())openRiddle();else{pickNextDefaultLevel();renderMap();$('map-overlay').style.display='flex'}}
 
     // ŠKRINJA / ZAGONETKA
     function openRiddle(){
-      riddleToken++;blendToken++;riddleSolved=false;stopCurrentPhoneme();stopSfx();clearTimeout(speakTimer);cancelSpeechIfBusy();restorePlaybackAudio();ensureMediaUnlocked();
+      riddleToken++;blendToken++;riddleSolved=false;stopCurrentPhoneme();clearTimeout(speakTimer);cancelSpeechIfBusy();restorePlaybackAudio(false);ensureAudioReady(true);
       $('map-overlay').style.display='none';$('victory-overlay').style.display='none';$('riddle-overlay').style.display='flex';setCornerOwlVisible(true);
       const p=getActivePuzzle();$('riddleStatus').innerText="Što spaja ove 4 slike? Pročitaj i odaberi!";
       $('riddleReveal').style.display='none';$('nextPuzzleBtn').style.display='none';$('riddleToAlbumBtn').style.display='none';$('riddleBackBtn').style.display='inline-block';
@@ -881,11 +926,11 @@
     }
     function spellRiddleWord(ci,w){
       if(riddleSolved)return;initAllAudio();const mt=++riddleToken,parts=splitGraphemes(w);
-      (function step(i){
+      (function step(i,fg){
         if(mt!==riddleToken||riddleSolved)return;document.querySelectorAll('.riddle-char').forEach(e=>e.classList.remove('speaking'));
         if(i>=parts.length)return;const e=$(`rchar-${ci}-${i}`);if(e)e.classList.add('speaking');
-        playPhoneme(parts[i],()=>setTimeout(()=>step(i+1),130));
-      })(0);
+        playPhoneme(parts[i],()=>setTimeout(()=>step(i+1,false),130),null,true,fg);
+      })(0,true);
     }
     function onRiddleChoice(btn,ch){
       if(riddleSolved)return;initAllAudio();const p=getActivePuzzle();
@@ -909,16 +954,16 @@
 
     // RIJEČI I FAZE
     $("backToMapBtn").onclick=openMapFromGame;
-    $("prevWordBtn").onclick=()=>{ensureMediaUnlocked();if(!currentLevelWords.length)return;wordIndex=(wordIndex-1+currentLevelWords.length)%currentLevelWords.length;loadWord()};
-    $("nextWordBtn").onclick=()=>{ensureMediaUnlocked();if(!currentLevelWords.length)return;wordIndex=(wordIndex+1)%currentLevelWords.length;loadWord()};
+    $("prevWordBtn").onclick=()=>{ensureAudioReady(true);if(!currentLevelWords.length)return;wordIndex=(wordIndex-1+currentLevelWords.length)%currentLevelWords.length;loadWord()};
+    $("nextWordBtn").onclick=()=>{ensureAudioReady(true);if(!currentLevelWords.length)return;wordIndex=(wordIndex+1)%currentLevelWords.length;loadWord()};
     function showStage(id){document.querySelectorAll(".stage").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
 
     function loadWord(){
-      wordToken++;blendToken++;isDragging=false;stopCurrentPhoneme();stopSfx();clearTimeout(speakTimer);cancelSpeechIfBusy();abortMicSafely();
+      wordToken++;blendToken++;isDragging=false;stopCurrentPhoneme();clearTimeout(speakTimer);cancelSpeechIfBusy();abortMicSafely();
       const it=currentLevelWords[wordIndex];graphemes=splitGraphemes(it.word);placedLetters=[];visitedLetters=new Set();micAttempts=0;wordHadMistake=false;
       $('clueWordBanner').style.display=it.isClue?'inline-flex':'none';showStage("stageSlider");
       const sb=$("sliderWordBox");sb.innerHTML="";
-      graphemes.forEach((g,i)=>{const n=document.createElement("div");n.className="letter-node";applyVowelStyle(n,g);n.id=`letter-${i}`;n.innerText=g.toUpperCase();n.onclick=()=>{blendToken++;activateLetter(i,true)};sb.appendChild(n)});
+      graphemes.forEach((g,i)=>{const n=document.createElement("div");n.className="letter-node";applyVowelStyle(n,g);n.id=`letter-${i}`;n.innerText=g.toUpperCase();n.onclick=()=>{blendToken++;activateLetter(i,true,true)};sb.appendChild(n)});
       $("sliderStatus").innerText="Povuci zvjezdicu ispod svakog slova!";
       const gtm=$("goToMicBtn");gtm.style.display="none";gtm.innerText=(micEnabled&&recognition)?"Pročitaj naglas 🎤":"Pronađi sliku 🖼️";
       resetSliderHandle(false);
@@ -929,44 +974,50 @@
       $("spellImage").innerText=it.icon;setupSpellingStage();
     }
 
-    // 1. FAZA: GPU SLAJDER
+    // 1. FAZA: GPU SLAJDER (0 ms NAPRIJED I NATRAG)
     const track=$("track"),trackFill=$("trackFill"),handle=$("sliderHandle");
     let isDragging=false,trackRect=null,lastActiveIndex=-1,lastTouchTs=0;
     function applyHandleVisual(pos,w){const sw=Math.max(68,w||300);handle.style.transform=`translate3d(${pos}px,0,0)`;trackFill.style.transform=`scaleX(${Math.min(1,Math.max(.12,(pos+34)/sw))})`}
     function resetSliderHandle(anim=true){handle.classList.toggle("snapping",anim);trackFill.classList.toggle("snapping",anim);applyHandleVisual(0,track.offsetWidth||300);lastActiveIndex=-1;document.querySelectorAll(".letter-node").forEach(n=>n.classList.remove("active"))}
     function positionSliderAtIndex(idx){const w=track.offsetWidth||300,mp=Math.max(0,w-68),pos=Math.round((graphemes.length>1?idx/(graphemes.length-1):0)*mp);handle.classList.add("snapping");trackFill.classList.add("snapping");applyHandleVisual(pos,w)}
-    function activateLetter(idx,allowTts=false){
+    function activateLetter(idx,allowTts=false,fromGesture=false){
       if(idx<0||idx>=graphemes.length)return;visitedLetters.add(idx);
       document.querySelectorAll(".letter-node").forEach((n,i)=>{if(i===idx){n.classList.add("active","visited")}else n.classList.remove("active")});
-      playPhoneme(graphemes[idx],null,wordToken,allowTts||loadedVoiceCount===0);
+      playPhoneme(graphemes[idx],null,wordToken,allowTts||loadedVoiceCount===0,fromGesture);
       if(visitedLetters.size>=graphemes.length){$("sliderStatus").innerText="Super! Možeš opet klizati ili dalje!";$("goToMicBtn").style.display="block"}
     }
     function playAutoBlend(){
       initAllAudio();const mb=++blendToken,mw=wordToken;$("sliderStatus").innerText="Slušaj kako se glasovi spajaju...";
-      (function step(i){
+      (function step(i,fg){
         if(mb!==blendToken||mw!==wordToken)return;
         if(i>=graphemes.length){resetSliderHandle(true);$("sliderStatus").innerText="Super! Možeš opet klizati ili dalje!";$("goToMicBtn").style.display="block";return}
         visitedLetters.add(i);positionSliderAtIndex(i);
         document.querySelectorAll(".letter-node").forEach((n,ix)=>{n.classList.toggle("active",ix===i);if(ix===i)n.classList.add("visited")});
-        playPhoneme(graphemes[i],()=>setTimeout(()=>step(i+1),85),mw,true);
-      })(0);
+        playPhoneme(graphemes[i],()=>setTimeout(()=>step(i+1,false),85),mw,true,fg);
+      })(0,true);
     }
-    function updateSliderFromX(cx){
+    function updateSliderFromX(cx,fromStart=false){
       const r=trackRect||track.getBoundingClientRect(),mp=Math.max(1,r.width-68);let pos=cx-r.left-34;if(pos<0)pos=0;if(pos>mp)pos=mp;
       applyHandleVisual(pos,r.width);
       const idx=Math.min(graphemes.length-1,Math.floor((pos/mp)*graphemes.length));
-      if(idx!==lastActiveIndex){lastActiveIndex=idx;activateLetter(idx,false)}
+      if(idx!==lastActiveIndex){lastActiveIndex=idx;activateLetter(idx,false,fromStart)}
     }
-    function startSliderDrag(cx){blendToken++;if(!preloadStarted)initAllAudio();trackRect=track.getBoundingClientRect();isDragging=true;lastActiveIndex=-1;handle.classList.remove("snapping");trackFill.classList.remove("snapping");updateSliderFromX(cx)}
+    function startSliderDrag(cx){
+      blendToken++;
+      initAllAudio(); // Sinkroni oporavak zvuka na stvarni touchstart / mousedown
+      trackRect=track.getBoundingClientRect();isDragging=true;lastActiveIndex=-1;
+      handle.classList.remove("snapping");trackFill.classList.remove("snapping");
+      updateSliderFromX(cx,true);
+    }
     function endSliderDrag(){if(!isDragging)return;isDragging=false;trackRect=null;resetSliderHandle(true)}
     track.addEventListener("touchstart",e=>{if(!e.touches||!e.touches.length)return;lastTouchTs=performance.now();e.preventDefault();startSliderDrag(e.touches[0].clientX)},{passive:false});
-    window.addEventListener("touchmove",e=>{if(!isDragging||!e.touches||!e.touches.length)return;lastTouchTs=performance.now();e.preventDefault();updateSliderFromX(e.touches[0].clientX)},{passive:false});
+    window.addEventListener("touchmove",e=>{if(!isDragging||!e.touches||!e.touches.length)return;lastTouchTs=performance.now();e.preventDefault();updateSliderFromX(e.touches[0].clientX,false)},{passive:false});
     window.addEventListener("touchend",()=>{if(!isDragging)return;lastTouchTs=performance.now();endSliderDrag()});
     window.addEventListener("touchcancel",()=>{if(!isDragging)return;lastTouchTs=performance.now();endSliderDrag()});
     track.addEventListener("mousedown",e=>{if(performance.now()-lastTouchTs<600)return;e.preventDefault();startSliderDrag(e.clientX)});
-    window.addEventListener("mousemove",e=>{if(!isDragging||performance.now()-lastTouchTs<600)return;updateSliderFromX(e.clientX)});
+    window.addEventListener("mousemove",e=>{if(!isDragging||performance.now()-lastTouchTs<600)return;updateSliderFromX(e.clientX,false)});
     window.addEventListener("mouseup",()=>{if(!isDragging||performance.now()-lastTouchTs<600)return;endSliderDrag()});
-    $("goToMicBtn").onclick=()=>{blendToken++;stopCurrentPhoneme();playPop();showStage("stageMic");if(!micEnabled||!recognition)showPictureFallback();else $("showPicFallbackBtn").style.display="block"};
+    $("goToMicBtn").onclick=()=>{blendToken++;stopCurrentPhoneme();ensureAudioReady(true);playPop();showStage("stageMic");if(!micEnabled||!recognition)showPictureFallback();else $("showPicFallbackBtn").style.display="block"};
 
     // 2. FAZA: MIKROFON + WATCHDOG + SLIKE
     const micBtn=$("micBtn"),micStatus=$("micStatusText"),heardText=$("heardText"),micMysteryImage=$("micMysteryImage"),goToSpellBtn=$("goToSpellBtn"),showPicFallbackBtn=$("showPicFallbackBtn"),picFallbackContainer=$("picFallbackContainer");
@@ -986,39 +1037,40 @@
       const opts=[ti,...oth].sort(()=>Math.random()-.5);
       picFallbackContainer.innerHTML="";picFallbackContainer.style.display="flex";showPicFallbackBtn.style.display="none";micBtn.style.display="none";
       micStatus.innerText="Koju si riječ pročitao? Dodirni sliku!";
-      opts.forEach(o=>{const b=document.createElement("button");b.className="pic-option";b.innerText=o.icon;b.onclick=()=>{ensureMediaUnlocked();if(o.word===ti.word){burstStarsAtElement(b);onSpeechSuccess()}else{playSoftWrong();b.classList.remove("wrong");void b.offsetWidth;b.classList.add("wrong")}};picFallbackContainer.appendChild(b)});
+      opts.forEach(o=>{const b=document.createElement("button");b.className="pic-option";b.innerText=o.icon;b.onclick=()=>{ensureAudioReady(true);if(o.word===ti.word){burstStarsAtElement(b);onSpeechSuccess(true)}else{playSoftWrong();b.classList.remove("wrong");void b.offsetWidth;b.classList.add("wrong")}};picFallbackContainer.appendChild(b)});
     }
-    showPicFallbackBtn.onclick=()=>{ensureMediaUnlocked();showPictureFallback()};
+    showPicFallbackBtn.onclick=()=>{ensureAudioReady(true);showPictureFallback()};
     if(SR){
       try{
         recognition=new SR();recognition.lang='hr-HR';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=5;
         recognition.onstart=()=>{if(micToken!==wordToken){abortMicSafely();return}isAbortingMic=false;isMicActive=true;armMicWatchdog(micToken);micBtn.className="mic-button listening";micBtn.innerText="🎤";micStatus.innerText="Sada reci riječ!";heardText.innerText=""};
         recognition.onresult=e=>{
           if(micToken!==wordToken||isAbortingMic)return;const t=currentLevelWords[wordIndex].word;let ft="";
-          for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r[0])ft+=r[0].transcript+" ";for(let j=0;j<r.length;j++)if(isPhoneticMatch(r[j].transcript,t)){heardText.innerText=`Čujem: "${r[j].transcript.trim()}"`;try{recognition.stop()}catch(x){}onSpeechSuccess();return}}
+          for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r[0])ft+=r[0].transcript+" ";for(let j=0;j<r.length;j++)if(isPhoneticMatch(r[j].transcript,t)){heardText.innerText=`Čujem: "${r[j].transcript.trim()}"`;try{recognition.stop()}catch(x){}onSpeechSuccess(false);return}}
           heardText.innerText=`Čujem: "${ft.trim()}"`;
         };
-        recognition.onerror=()=>{restorePlaybackAudio();if(isAbortingMic||micToken!==wordToken||micBtn.classList.contains("success"))return;micStatus.innerText="Nisam dobro čuo. Pokušaj ponovno!"};
-        recognition.onend=()=>{restorePlaybackAudio();if(isAbortingMic){isAbortingMic=false;return}if(micToken!==wordToken||micBtn.classList.contains("success"))return;micBtn.className="mic-button";micBtn.innerText="🎤";if(++micAttempts>=2)showPictureFallback();else{micStatus.innerText="Pokušaj ponovno ili odaberi sliku!";showPicFallbackBtn.style.display="block"}};
+        recognition.onerror=()=>{restorePlaybackAudio(true);if(isAbortingMic||micToken!==wordToken||micBtn.classList.contains("success"))return;micStatus.innerText="Nisam dobro čuo. Pokušaj ponovno!"};
+        recognition.onend=()=>{restorePlaybackAudio(true);if(isAbortingMic){isAbortingMic=false;return}if(micToken!==wordToken||micBtn.classList.contains("success"))return;micBtn.className="mic-button";micBtn.innerText="🎤";if(++micAttempts>=2)showPictureFallback();else{micStatus.innerText="Pokušaj ponovno ili odaberi sliku!";showPicFallbackBtn.style.display="block"}};
       }catch(e){recognition=null}
     }
     micBtn.onclick=()=>{
-      if(micBtn.classList.contains("success"))return;const mt=wordToken;micToken=mt;stopCurrentPhoneme();stopSfx();clearTimeout(speakTimer);cancelSpeechIfBusy();
+      if(micBtn.classList.contains("success"))return;const mt=wordToken;micToken=mt;stopCurrentPhoneme();clearTimeout(speakTimer);cancelSpeechIfBusy();
       if(!micEnabled||!recognition){showPictureFallback();return}
       isMicActive=true;armMicWatchdog(mt);micBtn.className="mic-button preparing";micBtn.innerText="⏳";micStatus.innerText="Palim mikrofon...";
       setTimeout(()=>{if(mt!==wordToken)return;isAbortingMic=false;try{recognition.start()}catch(err){abortMicSafely();setTimeout(()=>{if(mt!==wordToken)return;isMicActive=true;armMicWatchdog(mt);isAbortingMic=false;try{recognition.start()}catch(e){showPictureFallback()}},200)}},150);
     };
-    function onSpeechSuccess(){
-      if(micBtn.classList.contains("success"))return;const mt=wordToken;restorePlaybackAudio();
+    function onSpeechSuccess(fromGesture=false){
+      if(micBtn.classList.contains("success"))return;const mt=wordToken;restorePlaybackAudio(!fromGesture);
+      if(fromGesture)ensureAudioReady(true);
       micBtn.style.display="flex";micBtn.className="mic-button success";micBtn.innerText="✓";micStatus.innerText="Točno! Bravo!";
       micMysteryImage.className="result-display";picFallbackContainer.style.display="none";showPicFallbackBtn.style.display="none";
       const it=currentLevelWords[wordIndex];goToSpellBtn.innerText=it.mode==='missing'?"Dopuni slovo ➔":"Složi slova ➔";goToSpellBtn.style.display="block";
       playPop();setTimeout(()=>{if(mt===wordToken)speakText(it.word,.85,null,mt)},160);
     }
-    goToSpellBtn.onclick=()=>{ensureMediaUnlocked();showStage("stageSpelling")};
+    goToSpellBtn.onclick=()=>{ensureAudioReady(true);showStage("stageSpelling")};
 
     // 3. FAZA: SLAGANJE / DOPUNA / ULJEZ
-    function replayCurrentSpellWord(){const it=currentLevelWords[wordIndex];if(!it)return;ensureMediaUnlocked();speakText(it.word,.85,null,wordToken)}
+    function replayCurrentSpellWord(){const it=currentLevelWords[wordIndex];if(!it)return;ensureAudioReady(true);speakText(it.word,.85,null,wordToken)}
     function pickDistractorLetter(ex,pv=false){const c=(pv?VOWELS:CONSONANTS).filter(x=>!ex.includes(x));return c.length?c[Math.floor(Math.random()*c.length)]:'m'}
     function highlightNextSlot(){
       document.querySelectorAll('.char-box').forEach(b=>b.classList.remove('next-target'));
@@ -1033,7 +1085,7 @@
         const vi=[];graphemes.forEach((g,i)=>{if(VOWELS.includes(g))vi.push(i)});
         missingIndex=vi.length?vi[Math.floor(Math.random()*vi.length)]:Math.floor(Math.random()*graphemes.length);
         const mc=graphemes[missingIndex];
-        graphemes.forEach((g,i)=>{const s=document.createElement("div");s.id=`slot-${i}`;if(i===missingIndex){s.className="char-box next-target";s.innerText="?"}else{s.className="char-box prefilled";applyVowelStyle(s,g);s.innerText=g.toUpperCase();s.onclick=()=>playPhoneme(g,null,wordToken)}sc.appendChild(s)});
+        graphemes.forEach((g,i)=>{const s=document.createElement("div");s.id=`slot-${i}`;if(i===missingIndex){s.className="char-box next-target";s.innerText="?"}else{s.className="char-box prefilled";applyVowelStyle(s,g);s.innerText=g.toUpperCase();s.onclick=()=>playPhoneme(g,null,wordToken,true,true)}sc.appendChild(s)});
         const ch=[mc];while(ch.length<4)ch.push(pickDistractorLetter(ch,VOWELS.includes(mc)));ch.sort(()=>Math.random()-.5);
         ch.forEach((g,i)=>{const t=document.createElement("div");t.className="char-tile";applyVowelStyle(t,g);t.innerText=g.toUpperCase();t.id=`tile-${i}`;t.onclick=()=>onMissingTileClick(t,g);tc.appendChild(t)});
         return;
@@ -1050,18 +1102,18 @@
       if(l===graphemes[missingIndex]){
         isSpellingLocked=true;tile.style.visibility="hidden";const s=$(`slot-${missingIndex}`);s.innerText=l.toUpperCase();s.className="char-box filled";burstStarsAtElement(s);
         document.querySelectorAll('.char-tile').forEach(t=>{if(t!==tile)t.classList.add('faded')});
-        playPhoneme(l,()=>setTimeout(()=>completeCurrentWord(mt),260),mt);
-      }else{wordHadMistake=true;playSoftWrong();tile.classList.remove("wrong-shake");void tile.offsetWidth;tile.classList.add("wrong-shake");$("spellStatus").innerText="Skoro! Pokušaj drugo slovo."}
+        playPhoneme(l,()=>setTimeout(()=>completeCurrentWord(mt),240),mt,true,true);
+      }else{wordHadMistake=true;ensureAudioReady(true);playSoftWrong();tile.classList.remove("wrong-shake");void tile.offsetWidth;tile.classList.add("wrong-shake");$("spellStatus").innerText="Skoro! Pokušaj drugo slovo."}
     }
     function onScrambleTileClick(tile,l){
       if(isSpellingLocked||tile.style.visibility==="hidden")return;const ni=placedLetters.length;if(ni>=graphemes.length)return;const mt=wordToken;
       if(l===graphemes[ni]){
-        placedLetters.push(l);tile.style.visibility="hidden";const s=$(`slot-${ni}`);s.innerText=l.toUpperCase();s.className="char-box filled";s.onclick=()=>playPhoneme(l,null,wordToken);
+        placedLetters.push(l);tile.style.visibility="hidden";const s=$(`slot-${ni}`);s.innerText=l.toUpperCase();s.className="char-box filled";s.onclick=()=>playPhoneme(l,null,wordToken,true,true);
         if(placedLetters.length===graphemes.length){
           isSpellingLocked=true;burstStarsAtElement(s);document.querySelectorAll('.char-tile').forEach(t=>{if(t.style.visibility!=='hidden')t.classList.add('faded')});
-          playPhoneme(l,()=>setTimeout(()=>completeCurrentWord(mt),280),mt);
-        }else{highlightNextSlot();playPhoneme(l,null,mt)}
-      }else{wordHadMistake=true;playSoftWrong();tile.classList.remove("wrong-shake");void tile.offsetWidth;tile.classList.add("wrong-shake");$("spellStatus").innerText="Skoro! Potraži sljedeće slovo."}
+          playPhoneme(l,()=>setTimeout(()=>completeCurrentWord(mt),260),mt,true,true);
+        }else{highlightNextSlot();playPhoneme(l,null,mt,true,true)}
+      }else{wordHadMistake=true;ensureAudioReady(true);playSoftWrong();tile.classList.remove("wrong-shake");void tile.offsetWidth;tile.classList.add("wrong-shake");$("spellStatus").innerText="Skoro! Potraži sljedeće slovo."}
     }
     function completeCurrentWord(mt){
       if(mt!==wordToken)return;const w=currentLevelWords[wordIndex].word,wasSolved=solvedWords.has(w),perf=!wordHadMistake;
@@ -1077,7 +1129,7 @@
       else $("restartBtn").style.display="block";
     }
     $("restartBtn").onclick=()=>{
-      ensureMediaUnlocked();if(!currentLevelWords.length)return;
+      ensureAudioReady(true);if(!currentLevelWords.length)return;
       for(let s=1;s<=currentLevelWords.length;s++){const c=(wordIndex+s)%currentLevelWords.length;if(!solvedWords.has(currentLevelWords[c].word)){wordIndex=c;loadWord();return}}
       wordIndex=(wordIndex+1)%currentLevelWords.length;loadWord();
     };
