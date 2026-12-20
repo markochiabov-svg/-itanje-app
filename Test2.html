@@ -1277,7 +1277,7 @@
 
   <div id="error-banner"></div>
 
-  <!-- INTERAKTIVNA SOVICA U KUTU (VIDLJIVA NA KARTI I U IGRI) -->
+  <!-- INTERAKTIVNA SOVICA U KUTU -->
   <div id="owlCompanion" class="owl-companion" onclick="petOwl()" aria-label="Sovica">
     <div class="owl-bubble" id="owlBubble">Hu-hu!</div>
     <div id="owlCornerSvg"></div>
@@ -1297,7 +1297,7 @@
       <div class="stats-pill" id="startStatsPill">⭐ 0 &nbsp;•&nbsp; 🧰 0 / 12 &nbsp;•&nbsp; 🔥 1</div>
       <button class="main-btn" onclick="initApp()">IGRAJ ▶️</button>
       <button class="main-btn secondary-btn" onclick="openAlbum('start')">ALBUM I ORMAR 🦉</button>
-      <div class="version-tag">v8</div>
+      <div class="version-tag">v9</div>
     </div>
   </div>
 
@@ -1365,7 +1365,7 @@
     </div>
   </div>
 
-  <!-- POBJEDA NA OTOKU (OTKRIVANJE TRAGA) -->
+  <!-- POBJEDA NA OTOKU -->
   <div id="victory-overlay" class="overlay">
     <div class="overlay-inner">
       <div id="rewardEmoji" style="font-size: 94px; animation: owlBounce 0.5s infinite alternate;">🎁</div>
@@ -1549,7 +1549,7 @@
     }
 
     // =========================================================
-    // 12 TEMATSKIH ZAGONETKI (SVAKI TRAG JE KLJUČNA RIJEČ + KAPA)
+    // 12 TEMATSKIH ZAGONETKI
     // =========================================================
     const PUZZLES = [
       {
@@ -1743,7 +1743,7 @@
     const WORDS_PER_ISLAND = 3;
 
     // =========================================================
-    // SPREMLJENO STANJE (100% KOMPATIBILNO S v4–v7)
+    // SPREMLJENO STANJE (KOMPATIBILNO S v4–v8)
     // =========================================================
     let difficulty = parseInt(safeLoad('jakovDifficulty', 0), 10);
     if (isNaN(difficulty) || difficulty < 0 || difficulty > 2) difficulty = 0;
@@ -1778,7 +1778,6 @@
     let mistakeWords = safeLoad('jakovMistakeWords', []);
     if (!Array.isArray(mistakeWords)) mistakeWords = [];
 
-    // Dnevni niz (streak)
     function updateDailyStreak() {
       const today = new Date();
       const todayKey = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
@@ -1848,7 +1847,7 @@
     pickNextDefaultLevel();
 
     // =========================================================
-    // CRTANA SVG SOVICA S 12 DODATAKA + TREPTANJE
+    // CRTANA SVG SOVICA S 12 DODATAKA
     // =========================================================
     function getHatSvg(hatId) {
       switch (hatId) {
@@ -2017,7 +2016,7 @@
     }
 
     // =========================================================
-    // AUDIO SUSTAV (SINKRONI iOS OPORAVAK + WAV REZERVA + SFX)
+    // AUDIO SUSTAV v9: 100% HTML <audio> WAV (BEZ ŽIVOG AudioContexta!)
     // =========================================================
     const ALL_PHONEMES = [
       'a','b','c','č','ć','d','dž','đ','e','f','g','h','i','j','k','l','lj',
@@ -2027,25 +2026,26 @@
       'č': 'ch', 'ć': 'cc', 'dž': 'dz', 'đ': 'dj', 'š': 'sh', 'ž': 'zh'
     };
 
-    let audioCtx = null;
-    let audioCtxId = 0;
-    let currentAudioSource = null;
-    const trimmedPcm = {};
+    const phonemeAudio = new Audio();
+    phonemeAudio.playsInline = true;
+    phonemeAudio.preload = 'auto';
+
+    const sfxAudio = new Audio();
+    sfxAudio.playsInline = true;
+    sfxAudio.preload = 'auto';
+
     const wavUrls = {};
-    const audioBuffers = {};
+    const phonemeDurMs = {};
+    const sfxUrls = {};
     let loadedVoiceCount = 0;
     let preloadStarted = false;
-    let needsFreshAudio = false;
-    let ctxJustCreatedTs = 0;
-    let lastCtxTime = 0;
-    let lastCtxCheckTs = 0;
+    let mediaUnlocked = false;
+    let audioNeedsUnlock = true;
+    let phonemePlayId = 0;
+    let sfxPlayId = 0;
+    let phonemeEndTimer = null;
     let speakTimer = null;
-
-    const fallbackAudio = new Audio();
-    fallbackAudio.playsInline = true;
-    fallbackAudio.preload = 'auto';
-    let fallbackUnlocked = false;
-    let silentWavUrl = null;
+    let tempDecodeCtx = null;
 
     function setAudioSessionType(type) {
       try {
@@ -2085,138 +2085,139 @@
       return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
     }
 
-    function unlockFallbackAudioSync() {
-      if (fallbackUnlocked) return;
+    // Generiranje kratkih WAV zvučnih efekata u čistom JS-u (bez AudioContexta)
+    function synthWav(segments, sr = 22050) {
+      let totalSec = 0.05;
+      segments.forEach(s => {
+        if (s.start + s.dur + 0.02 > totalSec) totalSec = s.start + s.dur + 0.02;
+      });
+      const pcm = new Float32Array(Math.ceil(totalSec * sr));
+
+      segments.forEach(seg => {
+        const startIdx = Math.floor(seg.start * sr);
+        const len = Math.floor(seg.dur * sr);
+        const f1 = seg.f1;
+        const f2 = seg.f2 || seg.f1;
+        const vol = seg.vol || 0.25;
+        const wave = seg.wave || 'triangle';
+        let phase = 0;
+
+        for (let i = 0; i < len && (startIdx + i) < pcm.length; i++) {
+          const t = i / len;
+          const freq = f1 + (f2 - f1) * t;
+          phase += (2 * Math.PI * freq) / sr;
+
+          const attack = Math.min(1, i / (sr * 0.012));
+          const release = Math.pow(1 - t, 1.35);
+          const env = attack * release;
+
+          let sample = Math.sin(phase);
+          if (wave === 'triangle') {
+            sample = (2 / Math.PI) * Math.asin(Math.sin(phase));
+          }
+          pcm[startIdx + i] += sample * vol * env;
+        }
+      });
+
+      return encodeWavBlobUrl(pcm, sr);
+    }
+
+    function buildSfxLibrary() {
+      if (sfxUrls.silent) return;
+      sfxUrls.silent = encodeWavBlobUrl(new Float32Array(220), 22050);
+      sfxUrls.pop = synthWav([{ start: 0, dur: 0.11, f1: 620, f2: 760, vol: 0.26, wave: 'triangle' }]);
+      sfxUrls.wrong = synthWav([
+        { start: 0, dur: 0.13, f1: 220, f2: 195, vol: 0.28, wave: 'triangle' },
+        { start: 0.09, dur: 0.17, f1: 180, f2: 150, vol: 0.26, wave: 'triangle' }
+      ]);
+      sfxUrls.hoot = synthWav([
+        { start: 0, dur: 0.15, f1: 490, f2: 410, vol: 0.32, wave: 'sine' },
+        { start: 0.19, dur: 0.28, f1: 440, f2: 340, vol: 0.34, wave: 'sine' }
+      ]);
+      sfxUrls.sparkle = synthWav([
+        { start: 0.00, dur: 0.20, f1: 523.25, vol: 0.22, wave: 'triangle' },
+        { start: 0.06, dur: 0.20, f1: 659.25, vol: 0.22, wave: 'triangle' },
+        { start: 0.12, dur: 0.20, f1: 783.99, vol: 0.22, wave: 'triangle' },
+        { start: 0.18, dur: 0.24, f1: 1046.50, vol: 0.24, wave: 'triangle' },
+        { start: 0.24, dur: 0.30, f1: 1318.51, vol: 0.22, wave: 'triangle' }
+      ]);
+      sfxUrls.fanfare = synthWav([
+        { start: 0.00, dur: 0.26, f1: 523.25, vol: 0.26, wave: 'triangle' },
+        { start: 0.12, dur: 0.26, f1: 659.25, vol: 0.26, wave: 'triangle' },
+        { start: 0.24, dur: 0.26, f1: 783.99, vol: 0.26, wave: 'triangle' },
+        { start: 0.36, dur: 0.45, f1: 1046.50, vol: 0.30, wave: 'triangle' }
+      ]);
+    }
+
+    buildSfxLibrary();
+
+    function unlockAudioElement(el) {
+      if (!el || !el.paused) return;
       try {
-        if (!silentWavUrl) silentWavUrl = encodeWavBlobUrl(new Float32Array(220), 22050);
-        fallbackAudio.muted = true;
-        fallbackAudio.src = silentWavUrl;
-        const p = fallbackAudio.play();
+        el.muted = true;
+        el.src = sfxUrls.silent;
+        const p = el.play();
         if (p && typeof p.then === 'function') {
           p.then(() => {
-            fallbackAudio.pause();
-            fallbackAudio.currentTime = 0;
-            fallbackAudio.muted = false;
-            fallbackUnlocked = true;
-          }).catch(() => { fallbackAudio.muted = false; });
+            if (el.src === sfxUrls.silent) {
+              el.pause();
+              try { el.currentTime = 0; } catch (e) {}
+            }
+            el.muted = false;
+          }).catch(() => { el.muted = false; });
         } else {
-          fallbackAudio.muted = false;
-          fallbackUnlocked = true;
+          el.muted = false;
         }
       } catch (e) {
-        fallbackAudio.muted = false;
+        el.muted = false;
       }
     }
 
-    function resetAudioContextSync() {
-      stopCurrentPhoneme();
-      const oldCtx = audioCtx;
-      audioCtx = null;
-      audioCtxId++;
-      Object.keys(audioBuffers).forEach(k => delete audioBuffers[k]);
-
-      if (oldCtx) {
-        try { oldCtx.onstatechange = null; } catch (e) {}
-        try { oldCtx.close().catch(() => {}); } catch (e) {}
-      }
-
-      setAudioSessionType('playback');
-      const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtxClass) return;
-
-      try {
-        const freshCtx = new AudioCtxClass();
-        audioCtx = freshCtx;
-        const now = performance.now();
-        ctxJustCreatedTs = now;
-        lastCtxTime = freshCtx.currentTime;
-        lastCtxCheckTs = now;
-        needsFreshAudio = false;
-
-        freshCtx.onstatechange = () => {
-          if (freshCtx !== audioCtx) return;
-          if (freshCtx.state === 'interrupted' || freshCtx.state === 'closed') {
-            needsFreshAudio = true;
-          }
-        };
-
-        freshCtx.resume().catch(() => {});
-        const silentBuf = freshCtx.createBuffer(1, 1, 22050);
-        const src = freshCtx.createBufferSource();
-        src.buffer = silentBuf;
-        src.connect(freshCtx.destination);
-        src.start(0);
-      } catch (e) {}
-    }
-
-    function isAudioClockFrozen() {
-      if (!audioCtx) return false;
-      const now = performance.now();
-      if (now - ctxJustCreatedTs < 650) return false;
-      if (audioCtx.state !== 'running') return false;
-      if (now - lastCtxCheckTs < 350) return false;
-
-      const cur = audioCtx.currentTime;
-      const frozen = (cur - lastCtxTime) < 0.005;
-      lastCtxTime = cur;
-      lastCtxCheckTs = now;
-      return frozen;
-    }
-
-    function ensureAudioReadySync(fromGesture = false) {
+    function ensureMediaUnlocked() {
       if (isMicActive) return;
       setAudioSessionType('playback');
-
-      if (!audioCtx) {
-        if (fromGesture) {
-          resetAudioContextSync();
-          unlockFallbackAudioSync();
-        }
-        return;
-      }
-
-      if (fromGesture) {
-        unlockFallbackAudioSync();
-        const recentlyCreated = (performance.now() - ctxJustCreatedTs) < 400;
-        const stateBroken = audioCtx.state === 'closed' || audioCtx.state === 'interrupted';
-        const stuckSuspended = !recentlyCreated && audioCtx.state === 'suspended';
-
-        if (needsFreshAudio || stateBroken || stuckSuspended || isAudioClockFrozen()) {
-          resetAudioContextSync();
-          return;
-        }
-        if (audioCtx.state !== 'running') {
-          try { audioCtx.resume().catch(() => {}); } catch (e) {}
-        }
-      } else {
-        if (audioCtx.state !== 'running') {
-          try { audioCtx.resume().catch(() => {}); } catch (e) {}
-        }
-      }
+      if (mediaUnlocked && !audioNeedsUnlock) return;
+      unlockAudioElement(phonemeAudio);
+      unlockAudioElement(sfxAudio);
+      mediaUnlocked = true;
+      audioNeedsUnlock = false;
     }
 
     function initAllAudio() {
-      ensureAudioReadySync(true);
+      ensureMediaUnlocked();
       if (!preloadStarted) {
         preloadStarted = true;
         preloadAllPhonemes();
       }
     }
 
-    function restorePlaybackAudio(markForReset = true) {
-      isMicActive = false;
-      if (markForReset) needsFreshAudio = true;
-      setAudioSessionType('playback');
+    function cancelSpeechIfBusy() {
+      try {
+        if ('speechSynthesis' in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (e) {}
     }
 
-    function decodeAudio(ctx, arrayBuf) {
-      return new Promise((resolve, reject) => {
+    async function decodeAudioOffline(arrayBuf) {
+      const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      if (OfflineCtx) {
         try {
-          const res = ctx.decodeAudioData(arrayBuf, resolve, reject);
-          if (res && typeof res.then === 'function') res.then(resolve, reject);
-        } catch (e) {
-          reject(e);
-        }
+          const off = new OfflineCtx(1, 1, 22050);
+          return await new Promise((resolve, reject) => {
+            const res = off.decodeAudioData(arrayBuf.slice(0), resolve, reject);
+            if (res && typeof res.then === 'function') res.then(resolve, reject);
+          });
+        } catch (e) {}
+      }
+      const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtxClass) return null;
+      if (!tempDecodeCtx || tempDecodeCtx.state === 'closed') {
+        tempDecodeCtx = new AudioCtxClass();
+      }
+      return await new Promise((resolve, reject) => {
+        const res = tempDecodeCtx.decodeAudioData(arrayBuf.slice(0), resolve, reject);
+        if (res && typeof res.then === 'function') res.then(resolve, reject);
       });
     }
 
@@ -2243,25 +2244,7 @@
       return { pcm, sampleRate: sr };
     }
 
-    function getBufferForCurrentCtx(g) {
-      if (!audioCtx || !trimmedPcm[g]) return null;
-      const cached = audioBuffers[g];
-      if (cached && cached._ctxId === audioCtxId) return cached;
-
-      try {
-        const { pcm, sampleRate } = trimmedPcm[g];
-        const buf = audioCtx.createBuffer(1, pcm.length, sampleRate);
-        buf.getChannelData(0).set(pcm);
-        buf._ctxId = audioCtxId;
-        audioBuffers[g] = buf;
-        return buf;
-      } catch (e) {
-        return null;
-      }
-    }
-
     async function loadSinglePhoneme(g) {
-      if (!audioCtx) return false;
       const base = FILE_NAME_MAP[g] || g;
       const capBase = base.charAt(0).toUpperCase() + base.slice(1);
       const capG = g.charAt(0).toUpperCase() + g.slice(1);
@@ -2272,13 +2255,20 @@
           const resp = await fetch(`audio/${encodeURIComponent(name)}.m4a`);
           if (!resp.ok) continue;
           const arrayBuf = await resp.arrayBuffer();
-          const ctxForDecode = audioCtx;
-          if (!ctxForDecode) return false;
-          const decoded = await decodeAudio(ctxForDecode, arrayBuf);
-          const trimmed = trimPcmData(decoded);
-          trimmedPcm[g] = trimmed;
-          wavUrls[g] = encodeWavBlobUrl(trimmed.pcm, trimmed.sampleRate);
-          getBufferForCurrentCtx(g);
+          try {
+            const decoded = await decodeAudioOffline(arrayBuf);
+            if (decoded) {
+              const trimmed = trimPcmData(decoded);
+              wavUrls[g] = encodeWavBlobUrl(trimmed.pcm, trimmed.sampleRate);
+              phonemeDurMs[g] = Math.ceil((trimmed.pcm.length / trimmed.sampleRate) * 1000);
+            } else {
+              wavUrls[g] = URL.createObjectURL(new Blob([arrayBuf], { type: 'audio/mp4' }));
+              phonemeDurMs[g] = 750;
+            }
+          } catch (decodeErr) {
+            wavUrls[g] = URL.createObjectURL(new Blob([arrayBuf], { type: 'audio/mp4' }));
+            phonemeDurMs[g] = 750;
+          }
           loadedVoiceCount++;
           updateAudioBadge();
           return true;
@@ -2290,6 +2280,11 @@
     async function preloadAllPhonemes() {
       updateAudioBadge();
       await Promise.all(ALL_PHONEMES.map(g => loadSinglePhoneme(g)));
+      // Ako je korišten pomoćni AudioContext za dekodiranje, odmah ga trajno zatvori
+      if (tempDecodeCtx) {
+        try { tempDecodeCtx.close().catch(() => {}); } catch (e) {}
+        tempDecodeCtx = null;
+      }
       updateAudioBadge(true);
     }
 
@@ -2307,171 +2302,118 @@
     }
 
     function stopCurrentPhoneme() {
-      if (currentAudioSource) {
-        try { currentAudioSource.onended = null; currentAudioSource.stop(); } catch (e) {}
-        currentAudioSource = null;
-      }
+      clearTimeout(phonemeEndTimer);
       try {
-        fallbackAudio.onended = null;
-        fallbackAudio.onerror = null;
-        if (!fallbackAudio.paused) fallbackAudio.pause();
+        phonemeAudio.onended = null;
+        phonemeAudio.onerror = null;
+        if (!phonemeAudio.paused) phonemeAudio.pause();
       } catch (e) {}
     }
 
-    function playWithFallbackAudio(g, onComplete, expectedToken) {
-      const url = wavUrls[g];
-      if (!url) {
-        speakText(g, 0.85, onComplete, expectedToken);
-        return;
-      }
-
-      let done = false;
-      const finish = () => {
-        if (done) return;
-        done = true;
-        fallbackAudio.onended = null;
-        fallbackAudio.onerror = null;
-        if (expectedToken !== null && expectedToken !== wordToken) return;
-        if (onComplete) onComplete();
-      };
-
+    function stopSfx() {
       try {
-        fallbackAudio.muted = false;
-        fallbackAudio.onended = finish;
-        fallbackAudio.onerror = finish;
-        fallbackAudio.src = url;
-        fallbackAudio.currentTime = 0;
-        const p = fallbackAudio.play();
-        if (p && typeof p.catch === 'function') {
-          p.catch(() => {
-            if (done) return;
-            done = true;
-            fallbackAudio.onended = null;
-            fallbackAudio.onerror = null;
-            speakText(g, 0.85, onComplete, expectedToken);
-          });
-        }
-        const durMs = trimmedPcm[g]
-          ? Math.ceil((trimmedPcm[g].pcm.length / trimmedPcm[g].sampleRate) * 1000) + 350
-          : 900;
-        setTimeout(finish, durMs);
-      } catch (e) {
-        speakText(g, 0.85, onComplete, expectedToken);
-      }
+        if (!sfxAudio.paused) sfxAudio.pause();
+      } catch (e) {}
     }
 
-    function playPhoneme(grapheme, onComplete = null, expectedToken = null, fromGesture = true) {
+    function playPhoneme(grapheme, onComplete = null, expectedToken = null) {
       const g = grapheme.toLowerCase();
+      const myPlayId = ++phonemePlayId;
       stopCurrentPhoneme();
       clearTimeout(speakTimer);
-      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      cancelSpeechIfBusy();
 
-      ensureAudioReadySync(fromGesture);
+      if (!isMicActive) setAudioSessionType('playback');
 
-      const recentlyCreated = (performance.now() - ctxJustCreatedTs) < 400;
-      const webAudioUsable = audioCtx &&
-        !needsFreshAudio &&
-        audioCtx.state !== 'closed' &&
-        audioCtx.state !== 'interrupted' &&
-        (audioCtx.state === 'running' || recentlyCreated);
+      const url = wavUrls[g];
+      if (url) {
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          clearTimeout(phonemeEndTimer);
+          if (myPlayId !== phonemePlayId) return;
+          phonemeAudio.onended = null;
+          phonemeAudio.onerror = null;
+          if (expectedToken !== null && expectedToken !== wordToken) return;
+          if (onComplete) onComplete();
+        };
 
-      if (webAudioUsable) {
-        const buf = getBufferForCurrentCtx(g);
-        if (buf) {
-          try {
-            if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
-            const source = audioCtx.createBufferSource();
-            source.buffer = buf;
-            source.connect(audioCtx.destination);
-            currentAudioSource = source;
+        try {
+          phonemeAudio.muted = false;
+          phonemeAudio.volume = 1;
+          phonemeAudio.onended = finish;
+          phonemeAudio.onerror = () => {
+            if (myPlayId !== phonemePlayId || done) return;
+            done = true;
+            clearTimeout(phonemeEndTimer);
+            phonemeAudio.onended = null;
+            phonemeAudio.onerror = null;
+            speakText(g, 0.85, onComplete, expectedToken);
+          };
 
-            let done = false;
-            const finish = () => {
-              if (done) return;
+          if (phonemeAudio.src !== url) {
+            phonemeAudio.src = url;
+          } else {
+            try { phonemeAudio.currentTime = 0; } catch (e) {}
+          }
+
+          const p = phonemeAudio.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch((err) => {
+              if (myPlayId !== phonemePlayId || done) return;
+              if (err && err.name === 'AbortError') return;
               done = true;
-              if (expectedToken !== null && expectedToken !== wordToken) return;
-              if (onComplete) onComplete();
-            };
-            source.onended = finish;
-            source.start(0);
-            setTimeout(finish, Math.ceil(buf.duration * 1000) + 250);
-            return;
-          } catch (e) {}
-        }
-      }
+              clearTimeout(phonemeEndTimer);
+              audioNeedsUnlock = true;
+              phonemeAudio.onended = null;
+              phonemeAudio.onerror = null;
+              speakText(g, 0.85, onComplete, expectedToken);
+            });
+          }
 
-      if (wavUrls[g]) {
-        playWithFallbackAudio(g, onComplete, expectedToken);
-        return;
+          const durMs = (phonemeDurMs[g] || 650) + 340;
+          phonemeEndTimer = setTimeout(finish, durMs);
+          return;
+        } catch (e) {}
       }
 
       speakText(g, 0.85, onComplete, expectedToken);
     }
 
-    function playTone(freq, dur, vol = 0.14, type = 'sine', delay = 0) {
-      if (isMicActive || !audioCtx) return;
-      if (audioCtx.state === 'closed' || audioCtx.state === 'interrupted') return;
+    function playSfx(name) {
+      if (isMicActive) return;
+      const url = sfxUrls[name];
+      if (!url) return;
+      const myId = ++sfxPlayId;
+      setAudioSessionType('playback');
       try {
-        if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
-        const t = audioCtx.currentTime + delay;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, t);
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.linearRampToValueAtTime(vol, t + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start(t);
-        osc.stop(t + dur + 0.02);
+        sfxAudio.muted = false;
+        sfxAudio.volume = 1;
+        if (sfxAudio.src !== url) {
+          sfxAudio.src = url;
+        } else {
+          try { sfxAudio.currentTime = 0; } catch (e) {}
+        }
+        const p = sfxAudio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch((err) => {
+            if (myId !== sfxPlayId) return;
+            if (err && err.name !== 'AbortError') audioNeedsUnlock = true;
+          });
+        }
       } catch (e) {}
     }
 
-    function playOwlHoot() {
-      ensureAudioReadySync(true);
-      if (isMicActive || !audioCtx) return;
-      try {
-        const now = audioCtx.currentTime;
-        const makeHoot = (start, f1, f2, dur) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.setValueAtTime(f1, start);
-          osc.frequency.exponentialRampToValueAtTime(f2, start + dur);
-          gain.gain.setValueAtTime(0.001, start);
-          gain.gain.linearRampToValueAtTime(0.16, start + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(start);
-          osc.stop(start + dur + 0.02);
-        };
-        makeHoot(now, 490, 410, 0.14);
-        makeHoot(now + 0.18, 440, 340, 0.28);
-      } catch (e) {}
-    }
+    function playOwlHoot() { playSfx('hoot'); }
+    function playSparkle() { playSfx('sparkle'); }
+    function playFanfare() { playSfx('fanfare'); }
+    function playSoftWrong() { playSfx('wrong'); }
+    function playPop() { playSfx('pop'); }
 
-    function playScaleStep(stepIdx) {
-      const notes = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
-      playTone(notes[Math.min(stepIdx, notes.length - 1)], 0.12, 0.09, 'triangle');
-    }
-
-    function playSparkle() {
-      [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, i) => {
-        playTone(f, 0.22, 0.13, 'triangle', i * 0.065);
-      });
-    }
-
-    function playFanfare() {
-      [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
-        playTone(f, 0.3, 0.16, 'triangle', i * 0.12);
-      });
-    }
-
-    function playSoftWrong() {
-      playTone(210, 0.14, 0.13, 'triangle');
-      playTone(170, 0.18, 0.12, 'triangle', 0.09);
+    function restorePlaybackAudio() {
+      isMicActive = false;
+      setAudioSessionType('playback');
     }
 
     const phonemeMap = {
@@ -2489,12 +2431,8 @@
           return;
         }
         if (!isMicActive) setAudioSessionType('playback');
-        if (audioCtx) {
-          lastCtxTime = audioCtx.currentTime;
-          lastCtxCheckTs = performance.now();
-        }
         const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
-        window.speechSynthesis.cancel();
+        if (wasBusy) window.speechSynthesis.cancel();
 
         const runSpeak = () => {
           if (expectedToken !== null && expectedToken !== wordToken) return;
@@ -2520,7 +2458,7 @@
         };
 
         if (wasBusy) {
-          speakTimer = setTimeout(runSpeak, 50);
+          speakTimer = setTimeout(runSpeak, 60);
         } else {
           runSpeak();
         }
@@ -2582,6 +2520,15 @@
       setTimeout(resetOwl, 2600);
     }
 
+    // Otključavanje na pouzdanim iOS gestama (touchend / click)
+    window.addEventListener('touchend', () => {
+      if (!isMicActive && audioNeedsUnlock) ensureMediaUnlocked();
+    }, { passive: true });
+
+    window.addEventListener('click', () => {
+      if (!isMicActive && audioNeedsUnlock) ensureMediaUnlocked();
+    }, { passive: true });
+
     window.addEventListener('pointerdown', () => {
       if (owlCompanion.classList.contains("owl-sleep")) resetOwl();
       else {
@@ -2591,12 +2538,11 @@
           refreshAllOwls(true);
         }, 14000);
       }
-      if (!isMicActive && audioCtx) ensureAudioReadySync(true);
     }, { passive: true });
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && !isMicActive) {
-        needsFreshAudio = true;
+        audioNeedsUnlock = true;
         setAudioSessionType('playback');
       }
     });
@@ -2684,7 +2630,6 @@
           `;
           card.onclick = () => {
             initAllAudio();
-            playTone(659.25, 0.12, 0.14, 'triangle');
             speakText(p.answer, 0.85);
           };
         } else {
@@ -2793,7 +2738,7 @@
       micEnabled = !micEnabled;
       safeSave('jakovMicEnabled', micEnabled);
       updateMicToggleUI();
-      playTone(micEnabled ? 660 : 420, 0.12, 0.12, 'triangle');
+      playPop();
     }
 
     function updateVowelToggleUI() {
@@ -2807,12 +2752,12 @@
       colorVowels = !colorVowels;
       safeSave('jakovColorVowels', colorVowels);
       updateVowelToggleUI();
-      playTone(colorVowels ? 660 : 420, 0.12, 0.12, 'triangle');
+      playPop();
     }
 
     function testSettingsAudio() {
       initAllAudio();
-      playPhoneme('a', null, null, true);
+      playPhoneme('a');
       document.getElementById('settingsMsg').style.color = '#4ade80';
       document.getElementById('settingsMsg').innerText = 'Pušteno slovo A!';
     }
@@ -2961,7 +2906,7 @@
       setCornerOwlVisible(true);
       try { initAllAudio(); } catch (e) {}
       try { resetOwl(); } catch (e) {}
-      try { playTone(523.25, 0.14, 0.14, 'triangle'); } catch (e) {}
+      try { playPop(); } catch (e) {}
     }
 
     function returnToMain() {
@@ -2974,13 +2919,13 @@
     function setDifficulty(level) {
       difficulty = level;
       safeSave('jakovDifficulty', difficulty);
-      playTone(540 + level * 90, 0.08, 0.1, 'triangle');
+      playPop();
       renderMap();
     }
 
     function selectLevel(level) {
       selectedLevel = level;
-      playTone(580, 0.07, 0.09, 'triangle');
+      playPop();
       renderMap();
     }
 
@@ -3073,7 +3018,7 @@
     }
 
     // =========================================================
-    // POKRETANJE OTOKA (ADAPTIVNI IZBOR + KLJUČNA RIJEČ ZA TRAG)
+    // POKRETANJE OTOKA
     // =========================================================
     function startLevel() {
       if (selectedLevel >= 4) pickNextDefaultLevel();
@@ -3084,7 +3029,7 @@
 
       wordToken++;
       blendToken++;
-      restorePlaybackAudio(false);
+      restorePlaybackAudio();
       initAllAudio();
       document.getElementById('map-overlay').style.display = 'none';
       document.getElementById('gameCard').style.display = 'flex';
@@ -3121,7 +3066,6 @@
       }
       freshPool.sort(() => Math.random() - 0.5);
 
-      // Adaptivno ponavljanje: ubaci 1 riječ koja je ranije zapela ako odgovara težini
       const reviewCandidates = freshPool.filter(item => mistakeWords.includes(item.word));
       let pick1 = freshPool[0];
       let pick2 = freshPool[1];
@@ -3172,15 +3116,16 @@
         isAbortingMic = true;
         try { recognition.abort(); } catch (e) { isAbortingMic = false; }
       }
-      if (wasActive) restorePlaybackAudio(true);
+      if (wasActive) restorePlaybackAudio();
     }
 
     function openMapFromGame() {
       wordToken++;
       blendToken++;
       stopCurrentPhoneme();
+      stopSfx();
       clearTimeout(speakTimer);
-      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      cancelSpeechIfBusy();
       abortMicSafely();
       document.getElementById('gameCard').style.display = 'none';
       document.getElementById('progress-tracker').innerHTML = '';
@@ -3228,7 +3173,7 @@
     }
 
     function afterIslandVictory() {
-      ensureAudioReadySync(true);
+      ensureMediaUnlocked();
       document.getElementById('victory-overlay').style.display = 'none';
       document.getElementById('gameCard').style.display = 'none';
       document.getElementById('progress-tracker').innerHTML = '';
@@ -3250,10 +3195,11 @@
       blendToken++;
       riddleSolved = false;
       stopCurrentPhoneme();
+      stopSfx();
       clearTimeout(speakTimer);
-      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
-      restorePlaybackAudio(false);
-      ensureAudioReadySync(true);
+      cancelSpeechIfBusy();
+      restorePlaybackAudio();
+      ensureMediaUnlocked();
 
       document.getElementById('map-overlay').style.display = 'none';
       document.getElementById('victory-overlay').style.display = 'none';
@@ -3275,7 +3221,6 @@
         c.innerText = cObj.icon;
         c.onclick = () => {
           initAllAudio();
-          playTone(620, 0.09, 0.1, 'triangle');
           speakText(cObj.word, 0.88);
         };
         grid.appendChild(c);
@@ -3327,7 +3272,7 @@
       const myToken = riddleToken;
       const parts = splitGraphemes(word);
 
-      function step(i, fromGesture) {
+      function step(i) {
         if (myToken !== riddleToken || riddleSolved) return;
         document.querySelectorAll('.riddle-char').forEach(el => el.classList.remove('speaking'));
         if (i >= parts.length) return;
@@ -3336,11 +3281,11 @@
         if (el) el.classList.add('speaking');
 
         playPhoneme(parts[i], () => {
-          setTimeout(() => step(i + 1, false), 150);
-        }, null, fromGesture);
+          setTimeout(() => step(i + 1), 150);
+        });
       }
 
-      step(0, true);
+      step(0);
     }
 
     function onRiddleChoice(btn, choice) {
@@ -3391,7 +3336,7 @@
         shootConfetti(90);
         playFanfare();
         triggerOwlDance();
-        speakText("Bravo! " + puzzle.answer, 0.85);
+        setTimeout(() => speakText("Bravo! " + puzzle.answer, 0.85), 450);
 
         document.getElementById('nextPuzzleBtn').style.display = 'block';
         document.getElementById('riddleToAlbumBtn').style.display = 'block';
@@ -3404,7 +3349,6 @@
         void btn.offsetWidth;
         btn.classList.add('wrong');
         document.getElementById('riddleStatus').innerText = "Nije ta riječ! Pokušaj drugu.";
-        speakText("Pokušaj drugu riječ", 0.9);
       }
     }
 
@@ -3429,13 +3373,13 @@
     // =========================================================
     document.getElementById("backToMapBtn").onclick = openMapFromGame;
     document.getElementById("prevWordBtn").onclick = () => {
-      ensureAudioReadySync(true);
+      ensureMediaUnlocked();
       if (!currentLevelWords.length) return;
       wordIndex = (wordIndex - 1 + currentLevelWords.length) % currentLevelWords.length;
       loadWord();
     };
     document.getElementById("nextWordBtn").onclick = () => {
-      ensureAudioReadySync(true);
+      ensureMediaUnlocked();
       if (!currentLevelWords.length) return;
       wordIndex = (wordIndex + 1) % currentLevelWords.length;
       loadWord();
@@ -3450,8 +3394,9 @@
       wordToken++;
       blendToken++;
       stopCurrentPhoneme();
+      stopSfx();
       clearTimeout(speakTimer);
-      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      cancelSpeechIfBusy();
       abortMicSafely();
 
       const item = currentLevelWords[wordIndex];
@@ -3475,7 +3420,7 @@
         node.innerText = g.toUpperCase();
         node.onclick = () => {
           blendToken++;
-          activateLetter(idx, true);
+          activateLetter(idx);
         };
         sliderBox.appendChild(node);
       });
@@ -3531,9 +3476,8 @@
       trackFill.style.width = `${pos + 33}px`;
     }
 
-    function activateLetter(index, fromGesture = true) {
+    function activateLetter(index) {
       if (index < 0 || index >= graphemes.length) return;
-      const wasComplete = visitedLetters.size >= graphemes.length;
       visitedLetters.add(index);
 
       document.querySelectorAll(".letter-node").forEach((n, i) => {
@@ -3545,14 +3489,11 @@
         }
       });
 
-      playPhoneme(graphemes[index], null, wordToken, fromGesture);
+      playPhoneme(graphemes[index], null, wordToken);
 
       if (visitedLetters.size >= graphemes.length) {
         document.getElementById("sliderStatus").innerText = "Super! Možeš opet klizati ili dalje!";
         document.getElementById("goToMicBtn").style.display = "block";
-        if (!wasComplete) {
-          setTimeout(() => playTone(880, 0.12, 0.08, 'triangle'), 240);
-        }
       }
     }
 
@@ -3563,7 +3504,7 @@
       const myWord = wordToken;
       document.getElementById("sliderStatus").innerText = "Slušaj kako se glasovi spajaju...";
 
-      function step(i, fromGesture) {
+      function step(i) {
         if (myBlend !== blendToken || myWord !== wordToken) return;
         if (i >= graphemes.length) {
           resetSliderHandle();
@@ -3578,11 +3519,11 @@
           if (idx === i) n.classList.add("visited");
         });
         playPhoneme(graphemes[i], () => {
-          setTimeout(() => step(i + 1, false), 110);
-        }, myWord, fromGesture);
+          setTimeout(() => step(i + 1), 110);
+        }, myWord);
       }
 
-      step(0, true);
+      step(0);
     }
 
     function updateSliderFromX(clientX) {
@@ -3603,7 +3544,7 @@
 
       if (index !== lastActiveIndex) {
         lastActiveIndex = index;
-        activateLetter(index, true);
+        activateLetter(index);
       }
     }
 
@@ -3637,7 +3578,7 @@
     document.getElementById("goToMicBtn").onclick = () => {
       blendToken++;
       stopCurrentPhoneme();
-      playTone(587.33, 0.12, 0.12, 'triangle');
+      playPop();
       showStage("stageMic");
       if (!micEnabled || !recognition) {
         showPictureFallback();
@@ -3728,10 +3669,10 @@
         btn.className = "pic-option";
         btn.innerText = opt.icon;
         btn.onclick = () => {
-          ensureAudioReadySync(true);
+          ensureMediaUnlocked();
           if (opt.word === targetItem.word) {
             burstStarsAtElement(btn);
-            onSpeechSuccess(true);
+            onSpeechSuccess();
           } else {
             playSoftWrong();
             btn.classList.remove("wrong");
@@ -3744,7 +3685,7 @@
     }
 
     showPicFallbackBtn.onclick = () => {
-      ensureAudioReadySync(true);
+      ensureMediaUnlocked();
       showPictureFallback();
     };
 
@@ -3781,7 +3722,7 @@
               if (isPhoneticMatch(res[j].transcript, target)) {
                 heardText.innerText = `Čujem: "${res[j].transcript.trim()}"`;
                 try { recognition.stop(); } catch (e) {}
-                onSpeechSuccess(false);
+                onSpeechSuccess();
                 return;
               }
             }
@@ -3790,13 +3731,13 @@
         };
 
         recognition.onerror = () => {
-          restorePlaybackAudio(true);
+          restorePlaybackAudio();
           if (isAbortingMic || micToken !== wordToken || micBtn.classList.contains("success")) return;
           micStatus.innerText = "Nisam dobro čuo. Pokušaj ponovno!";
         };
 
         recognition.onend = () => {
-          restorePlaybackAudio(true);
+          restorePlaybackAudio();
           if (isAbortingMic) {
             isAbortingMic = false;
             return;
@@ -3822,8 +3763,9 @@
       const myToken = wordToken;
       micToken = myToken;
       stopCurrentPhoneme();
+      stopSfx();
       clearTimeout(speakTimer);
-      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      cancelSpeechIfBusy();
 
       if (!micEnabled || !recognition) {
         showPictureFallback();
@@ -3852,11 +3794,10 @@
       }, 150);
     };
 
-    function onSpeechSuccess(fromGesture = false) {
+    function onSpeechSuccess() {
       if (micBtn.classList.contains("success")) return;
       const myToken = wordToken;
-      restorePlaybackAudio(!fromGesture);
-      if (fromGesture) ensureAudioReadySync(true);
+      restorePlaybackAudio();
 
       micBtn.style.display = "flex";
       micBtn.className = "mic-button success";
@@ -3870,15 +3811,15 @@
       goToSpellBtn.innerText = item.mode === 'missing' ? "Dopuni slovo ➔" : "Složi slova ➔";
       goToSpellBtn.style.display = "block";
 
-      playTone(659.25, 0.16, 0.14, 'triangle');
+      playPop();
       setTimeout(() => {
         if (myToken !== wordToken) return;
         speakText(item.word, 0.85, null, myToken);
-      }, 120);
+      }, 160);
     }
 
     goToSpellBtn.onclick = () => {
-      ensureAudioReadySync(true);
+      ensureMediaUnlocked();
       showStage("stageSpelling");
     };
 
@@ -3888,8 +3829,7 @@
     function replayCurrentSpellWord() {
       const item = currentLevelWords[wordIndex];
       if (!item) return;
-      ensureAudioReadySync(true);
-      playTone(580, 0.08, 0.08, 'triangle');
+      ensureMediaUnlocked();
       speakText(item.word, 0.85, null, wordToken);
     }
 
@@ -3954,7 +3894,7 @@
             slot.className = "char-box prefilled";
             applyVowelStyle(slot, g);
             slot.innerText = g.toUpperCase();
-            slot.onclick = () => playPhoneme(g, null, wordToken, true);
+            slot.onclick = () => playPhoneme(g, null, wordToken);
           }
           slotContainer.appendChild(slot);
         });
@@ -4035,10 +3975,9 @@
 
         playPhoneme(letter, () => {
           setTimeout(() => completeCurrentWord(myToken), 260);
-        }, myToken, true);
+        }, myToken);
       } else {
         wordHadMistake = true;
-        ensureAudioReadySync(true);
         playSoftWrong();
         tile.classList.remove("wrong-shake");
         void tile.offsetWidth;
@@ -4062,7 +4001,7 @@
         const slot = document.getElementById(`slot-${nextSlotIndex}`);
         slot.innerText = letter.toUpperCase();
         slot.className = "char-box filled";
-        slot.onclick = () => playPhoneme(letter, null, wordToken, true);
+        slot.onclick = () => playPhoneme(letter, null, wordToken);
 
         const isLastLetter = placedLetters.length === graphemes.length;
 
@@ -4074,15 +4013,13 @@
           });
           playPhoneme(letter, () => {
             setTimeout(() => completeCurrentWord(myToken), 280);
-          }, myToken, true);
+          }, myToken);
         } else {
           highlightNextSlot();
-          playScaleStep(nextSlotIndex);
-          playPhoneme(letter, null, myToken, true);
+          playPhoneme(letter, null, myToken);
         }
       } else {
         wordHadMistake = true;
-        ensureAudioReadySync(true);
         playSoftWrong();
         tile.classList.remove("wrong-shake");
         void tile.offsetWidth;
@@ -4104,13 +4041,11 @@
 
       if (isPerfect) {
         playSparkle();
-        // Ukloni iz liste za ponavljanje ako je napokon riješeno savršeno
         if (mistakeWords.includes(fullWord)) {
           mistakeWords = mistakeWords.filter(w => w !== fullWord);
           safeSave('jakovMistakeWords', mistakeWords);
         }
       } else {
-        // Zapamti za blago ponavljanje kasnije
         if (!mistakeWords.includes(fullWord)) {
           mistakeWords.push(fullWord);
           if (mistakeWords.length > 15) mistakeWords.shift();
@@ -4119,15 +4054,18 @@
       }
 
       const reaction = SOUND_REACTIONS[fullWord.toLowerCase()];
-      speakText(fullWord, 0.85, () => {
+      setTimeout(() => {
         if (myToken !== wordToken) return;
-        if (reaction) {
-          setTimeout(() => {
-            if (myToken !== wordToken) return;
-            speakText(reaction, 0.95, null, myToken);
-          }, 180);
-        }
-      }, myToken);
+        speakText(fullWord, 0.85, () => {
+          if (myToken !== wordToken) return;
+          if (reaction) {
+            setTimeout(() => {
+              if (myToken !== wordToken) return;
+              speakText(reaction, 0.95, null, myToken);
+            }, 180);
+          }
+        }, myToken);
+      }, isPerfect ? 320 : 80);
 
       triggerOwlDance();
       solvedWords.add(fullWord);
@@ -4146,14 +4084,14 @@
         setTimeout(() => {
           if (myToken !== wordToken) return;
           showIslandVictory();
-        }, 1350);
+        }, 1450);
       } else {
         document.getElementById("restartBtn").style.display = "block";
       }
     }
 
     document.getElementById("restartBtn").onclick = () => {
-      ensureAudioReadySync(true);
+      ensureMediaUnlocked();
       if (!currentLevelWords.length) return;
       for (let step = 1; step <= currentLevelWords.length; step++) {
         const candidate = (wordIndex + step) % currentLevelWords.length;
