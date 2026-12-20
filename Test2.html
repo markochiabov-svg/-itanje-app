@@ -4,691 +4,1084 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Nauči čitati</title>
-
   <link rel="apple-touch-icon" href="https://img.icons8.com/fluency/180/owl.png">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="theme-color" content="#0f172a">
-
   <style>
-    :root {
-      --bg: #fffbf2;
-      --card-bg: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --success: #22c55e;
-      --success-dark: #15803d;
-      --gold: #f59e0b;
-      --gold-dark: #b45309;
-      --danger: #ef4444;
-      --vowel: #e11d48;
-      --consonant: #1e3a8a;
-      --radius: 28px;
+    :root{--card:#fff;--text:#1e293b;--primary:#2563eb;--primary-d:#1d4ed8;--success:#22c55e;--gold:#f59e0b;--danger:#ef4444;--vowel:#e11d48;--cons:#1e3a8a;--r:28px}
+    *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;font-family:"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+    body{margin:0;padding:max(12px,env(safe-area-inset-top)) 16px max(18px,env(safe-area-inset-bottom));background:radial-gradient(circle at top,#fffef9 0%,#fef3c7 100%);color:var(--text);display:flex;flex-direction:column;align-items:center;min-height:100vh;min-height:100dvh;overflow-x:hidden}
+    #error-banner{display:none;position:fixed;bottom:12px;left:12px;right:12px;background:#991b1b;color:#fff;padding:10px 14px;border-radius:14px;font-size:13px;z-index:9999;word-break:break-word}
+    .owl-companion{position:fixed;top:max(10px,env(safe-area-inset-top));right:14px;width:68px;height:68px;z-index:95;cursor:pointer;transition:transform .25s cubic-bezier(.34,1.56,.64,1),opacity .25s ease;filter:drop-shadow(0 6px 10px rgba(15,23,42,.22));display:none;align-items:center;justify-content:center}
+    .owl-companion.visible{display:flex}
+    .owl-companion:active{transform:scale(.9) rotate(-6deg)}
+    .owl-companion.owl-sleep{opacity:.78;transform:scale(.92) rotate(-10deg)}
+    .owl-companion.owl-dance{animation:owlBounce .36s infinite alternate}
+    .owl-companion.owl-pop{animation:owlPop .45s cubic-bezier(.34,1.56,.64,1)}
+    .owl-zzz{position:absolute;top:-5px;right:-2px;font-size:14px;font-weight:900;color:#60a5fa;opacity:0;pointer-events:none}
+    .owl-companion.owl-sleep .owl-zzz{opacity:1;animation:floatZzz 1.8s infinite ease-in-out}
+    .owl-bubble{position:absolute;top:50%;right:74px;transform:translateY(-50%) scale(.8);background:#fff;color:#1e293b;border:2px solid #fde68a;padding:6px 12px;border-radius:16px;font-size:14px;font-weight:800;white-space:nowrap;box-shadow:0 6px 16px rgba(15,23,42,.16);opacity:0;pointer-events:none;transition:all .22s cubic-bezier(.34,1.56,.64,1)}
+    .owl-bubble.show{opacity:1;transform:translateY(-50%) scale(1)}
+    .owl-eyes-open{transform-origin:60px 53px;animation:owlBlink 4.6s infinite}
+    @keyframes owlBlink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.08)}}
+    @keyframes owlBounce{from{transform:translateY(0) rotate(-4deg)}to{transform:translateY(-11px) scale(1.08) rotate(4deg)}}
+    @keyframes owlPop{0%{transform:scale(1)}40%{transform:scale(1.22) rotate(8deg)}75%{transform:scale(.95) rotate(-5deg)}100%{transform:scale(1)}}
+    @keyframes floatZzz{0%,100%{transform:translateY(0);opacity:.45}50%{transform:translateY(-6px);opacity:1}}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.65);transform:scale(1)}70%{box-shadow:0 0 0 18px rgba(239,68,68,0);transform:scale(1.06)}100%{box-shadow:0 0 0 0 rgba(239,68,68,0);transform:scale(1)}}
+    @keyframes wobble{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+    @keyframes popIn{0%{transform:scale(.65);opacity:0}70%{transform:scale(1.06);opacity:1}100%{transform:scale(1);opacity:1}}
+    @keyframes gentleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+    @keyframes glowSlot{0%,100%{box-shadow:0 0 0 0 rgba(245,158,11,.55)}50%{box-shadow:0 0 0 8px rgba(245,158,11,0)}}
+    @keyframes twinkle{0%,100%{opacity:.25;transform:scale(.85)}50%{opacity:.85;transform:scale(1.15)}}
+    @keyframes floatBurst{0%{transform:translate(-50%,-50%) scale(.6);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.25);opacity:0}}
+    @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+    @keyframes pulseNode{0%{box-shadow:0 0 0 0 rgba(74,222,128,.78)}70%{box-shadow:0 0 0 16px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+    @keyframes shakeChest{0%,100%{transform:translateX(-50%) scale(1.16) rotate(0)}10%,30%{transform:translateX(-50%) scale(1.16) rotate(-10deg)}20%,40%{transform:translateX(-50%) scale(1.16) rotate(10deg)}50%{transform:translateX(-50%) scale(1.16) rotate(0)}}
+    .confetti{position:fixed;top:-12px;width:11px;height:11px;z-index:400;animation:fall linear forwards;border-radius:3px;pointer-events:none}
+    .spark-star{position:fixed;font-size:20px;z-index:350;pointer-events:none;animation:floatBurst .65s ease-out forwards}
+    .overlay{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;z-index:100;padding:max(20px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))}
+    .overlay-inner{margin:auto 0;width:100%;max-width:460px;display:flex;flex-direction:column;align-items:center;gap:13px;position:relative;z-index:2}
+    #start-overlay{display:flex;background:radial-gradient(circle at 50% 18%,#fff 0%,#fef3c7 52%,#fde68a 100%);text-align:center}
+    #map-overlay{background:linear-gradient(180deg,#0f172a 0%,#1e293b 100%);color:#fff;transition:background .45s ease}
+    #victory-overlay{background:rgba(255,251,242,.98);text-align:center;z-index:105}
+    #riddle-overlay{background:radial-gradient(circle at top,#1e1b4b 0%,#0f172a 100%);color:#fff;z-index:108;text-align:center}
+    #album-overlay{background:linear-gradient(180deg,#fffbeb 0%,#fef3c7 100%);z-index:110;text-align:center}
+    #settings-overlay{background:rgba(15,23,42,.96);color:#fff;z-index:120}
+    .gear-btn{position:fixed;top:max(14px,env(safe-area-inset-top));left:14px;width:46px;height:46px;border-radius:15px;background:rgba(255,255,255,.88);border:2px solid #fde68a;color:#78350f;font-size:21px;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 12px rgba(180,83,9,.12);z-index:102}
+    .gear-btn:active{transform:scale(.92)}
+    .main-btn{background:linear-gradient(180deg,#34d399 0%,#16a34a 100%);color:#fff;border:none;font-size:21px;font-weight:900;padding:15px 30px;border-radius:22px;box-shadow:0 6px 0 #15803d,0 12px 22px rgba(22,163,74,.28);cursor:pointer;margin:3px;width:100%;max-width:316px;letter-spacing:.4px;transition:transform .1s ease,box-shadow .1s ease}
+    .main-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #15803d}
+    .secondary-btn{background:linear-gradient(180deg,#fde047 0%,#f59e0b 100%);color:#78350f;box-shadow:0 6px 0 #b45309,0 10px 18px rgba(245,158,11,.24)}
+    .secondary-btn:active{box-shadow:0 2px 0 #b45309}
+    .chest-btn{background:linear-gradient(180deg,#fbbf24 0%,#ea580c 100%);color:#fff;box-shadow:0 6px 0 #9a3412,0 10px 24px rgba(234,88,12,.38)}
+    .chest-btn:active{box-shadow:0 2px 0 #9a3412}
+    .ghost-btn{background:rgba(255,255,255,.12);color:#e2e8f0;border:1.5px solid rgba(255,255,255,.22);font-size:15px;font-weight:700;padding:10px 20px;border-radius:16px;cursor:pointer}
+    .ghost-btn:active{transform:scale(.96)}
+    .hero-stage{position:relative;display:flex;align-items:center;justify-content:center;width:170px;height:170px}
+    .hero-glow{position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.9) 0%,rgba(253,224,71,0) 72%);pointer-events:none}
+    .hero-owl{width:152px;height:152px;position:relative;z-index:2;animation:gentleFloat 3.2s infinite ease-in-out;filter:drop-shadow(0 12px 18px rgba(180,83,9,.22));cursor:pointer}
+    .app-title{font-size:38px;font-weight:900;margin:-4px 0 0;color:#1e3a8a;letter-spacing:-.6px}
+    .app-subtitle{margin:-4px 0 4px;font-size:16px;font-weight:700;color:#92400e}
+    .stats-pill{display:inline-flex;align-items:center;gap:12px;background:rgba(255,255,255,.88);border:2px solid #fde68a;padding:8px 18px;border-radius:999px;font-size:15px;font-weight:800;color:#78350f;box-shadow:0 4px 12px rgba(180,83,9,.08)}
+    .version-tag{margin-top:6px;font-size:12px;font-weight:800;color:#b45309;opacity:.65}
+    .map-ambient{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+    .ambient-dot{position:absolute;border-radius:50%;background:rgba(255,255,255,.25);animation:twinkle 3.2s infinite ease-in-out}
+    .map-top-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-right:58px}
+    .map-badges-left{display:flex;gap:6px;align-items:center}
+    .map-star-badge{background:rgba(15,23,42,.42);border:1.5px solid rgba(250,204,21,.5);padding:6px 11px;border-radius:999px;font-size:14px;font-weight:800;color:#fde047;display:flex;align-items:center;gap:4px}
+    .map-album-mini{background:rgba(255,255,255,.14);border:1.5px solid rgba(255,255,255,.24);color:#fff;padding:6px 12px;border-radius:999px;font-size:14px;font-weight:800;cursor:pointer}
+    .diff-bar{display:flex;gap:6px;background:rgba(15,23,42,.52);padding:5px;border-radius:16px;border:1.5px solid rgba(255,255,255,.15)}
+    .diff-btn{background:transparent;color:#cbd5e1;border:none;padding:8px 13px;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer;transition:all .2s ease}
+    .diff-btn.active{background:#3b82f6;color:#fff;box-shadow:0 3px 10px rgba(59,130,246,.5)}
+    .clue-bar{display:flex;gap:10px;justify-content:center;margin:2px 0}
+    .clue-slot{width:56px;height:56px;border-radius:16px;background:rgba(15,23,42,.45);border:2.5px dashed rgba(255,255,255,.3);display:flex;align-items:center;justify-content:center;font-size:28px;color:rgba(255,255,255,.45);font-weight:900;transition:all .3s ease}
+    .clue-slot.unlocked{background:linear-gradient(180deg,#fef08a 0%,#fde047 100%);border:2.5px solid #f59e0b;color:#1e293b;box-shadow:0 4px 12px rgba(250,204,21,.38);animation:popIn .35s ease}
+    .clue-slot.light{background:#f1f5f9;border-color:#cbd5e1;color:#94a3b8}
+    .clue-slot.light.unlocked{background:linear-gradient(180deg,#fef08a 0%,#fde047 100%);border-color:#eab308}
+    .map-hint{font-size:15px;font-weight:700;color:#f1f5f9;min-height:22px;text-align:center;margin:0}
+    .map-container{position:relative;width:308px;height:320px;margin:2px 0;flex-shrink:0}
+    .map-node{position:absolute;width:68px;height:68px;border-radius:50%;background:rgba(30,41,59,.88);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:#e2e8f0;border:4px solid rgba(255,255,255,.28);z-index:2;transition:all .25s ease;cursor:pointer;box-shadow:0 7px 16px rgba(0,0,0,.3)}
+    .map-node.completed{background:linear-gradient(180deg,#fef08a 0%,#facc15 100%);color:#78350f;border-color:#fff;font-size:32px}
+    .map-node.active{background:linear-gradient(180deg,#4ade80 0%,#16a34a 100%);color:#fff;border-color:#fff;animation:pulseNode 1.6s infinite;transform:scale(1.14)}
+    .map-node.active.completed{background:linear-gradient(180deg,#fef08a 0%,#facc15 100%);border-color:#4ade80}
+    .map-node.chest-locked{opacity:.72}
+    .map-node.chest-ready{background:linear-gradient(180deg,#fbbf24 0%,#ea580c 100%);border-color:#fef08a;color:#fff;animation:shakeChest 1.5s infinite;box-shadow:0 0 26px rgba(250,204,21,.85)}
+    .map-node-label{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;color:rgba(255,255,255,.85);background:rgba(15,23,42,.65);padding:2px 7px;border-radius:999px;white-space:nowrap;pointer-events:none}
+    #map-node-0{bottom:6px;left:9%}#map-node-1{bottom:23%;right:9%}#map-node-2{bottom:46%;left:12%}#map-node-3{bottom:68%;right:12%}#map-node-4{top:0;left:50%;transform:translateX(-50%);font-size:34px}
+    .audio-badge{font-size:12px;font-weight:700;color:#cbd5e1;background:rgba(15,23,42,.45);padding:6px 14px;border-radius:999px;margin-top:2px}
+    .riddle-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%;max-width:236px;margin:4px 0 6px}
+    .riddle-clue-card{aspect-ratio:1;background:rgba(255,255,255,.09);border:3px solid #facc15;border-radius:22px;display:flex;align-items:center;justify-content:center;font-size:54px;box-shadow:0 8px 20px rgba(0,0,0,.25);cursor:pointer;transition:transform .15s ease}
+    .riddle-clue-card:active{transform:scale(.93)}
+    .riddle-options{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px;margin:4px 0}
+    .riddle-row{display:flex;gap:10px;align-items:stretch}
+    .riddle-word-btn{flex:1;background:#fff;color:var(--cons);border:3px solid #cbd5e1;border-radius:20px;padding:14px 16px;font-size:28px;font-weight:900;letter-spacing:3px;cursor:pointer;box-shadow:0 5px 0 #94a3b8;display:flex;align-items:center;justify-content:center;gap:2px;transition:all .15s ease}
+    .riddle-word-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #94a3b8}
+    .riddle-word-btn.correct{background:var(--success);color:#fff;border-color:#4ade80;box-shadow:0 5px 0 #15803d}
+    .riddle-word-btn.correct .vowel-char{color:#fff!important}
+    .riddle-word-btn.wrong{background:#fee2e2;border-color:var(--danger);color:#991b1b;animation:wobble .35s ease}
+    .riddle-char{display:inline-block;padding:2px 3px;border-radius:8px;transition:all .15s ease}
+    .riddle-char.speaking{background:var(--primary);color:#fff!important;transform:scale(1.22)}
+    .riddle-help-btn{width:58px;background:#334155;color:#fff;border:2px solid #475569;border-radius:20px;font-size:24px;cursor:pointer;box-shadow:0 5px 0 #1e293b;flex-shrink:0}
+    .riddle-help-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #1e293b}
+    .riddle-reveal{display:none;flex-direction:column;align-items:center;gap:8px;background:rgba(34,197,94,.16);border:2.5px solid #4ade80;border-radius:24px;padding:16px 20px;width:100%;max-width:340px;animation:popIn .35s ease}
+    .reward-hat-banner{display:flex;align-items:center;gap:12px;background:rgba(250,204,21,.16);border:1.5px solid rgba(250,204,21,.55);border-radius:16px;padding:8px 14px;margin-top:4px}
+    .tab-bar{display:flex;gap:8px;background:#fde68a;padding:5px;border-radius:18px;width:100%;max-width:340px}
+    .tab-btn{flex:1;border:none;background:transparent;color:#92400e;font-size:16px;font-weight:800;padding:10px 12px;border-radius:14px;cursor:pointer;transition:all .2s ease}
+    .tab-btn.active{background:#fff;color:#78350f;box-shadow:0 3px 10px rgba(180,83,9,.14)}
+    .album-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;width:100%;max-width:420px;margin:4px 0}
+    .puzzle-album-card{background:rgba(255,255,255,.55);border:2px dashed #d6d3d1;border-radius:20px;padding:12px 10px;display:flex;flex-direction:column;align-items:center;gap:5px;opacity:.7}
+    .puzzle-album-card.unlocked{background:#fff;border:3px solid #facc15;box-shadow:0 6px 14px rgba(180,83,9,.1);opacity:1;cursor:pointer}
+    .puzzle-album-card.unlocked:active{transform:scale(.96)}
+    .album-main-icon{font-size:40px;line-height:1.1}.album-title{font-size:17px;font-weight:900;color:#1e293b;letter-spacing:1px}.album-clues{font-size:18px;letter-spacing:3px}
+    .wardrobe-preview{width:140px;height:140px;background:#fff;border:4px solid #facc15;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 24px rgba(180,83,9,.15);cursor:pointer}
+    .hat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;width:100%;max-width:420px}
+    .hat-card{background:rgba(255,255,255,.6);border:2px dashed #cbd5e1;border-radius:18px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;opacity:.65}
+    .hat-card.unlocked{background:#fff;border:2.5px solid #e2e8f0;opacity:1;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,.05)}
+    .hat-card.equipped{border:3px solid #22c55e;background:#f0fdf4;box-shadow:0 6px 14px rgba(34,197,94,.2)}
+    .hat-label{font-size:12px;font-weight:800;color:#334155}
+    .parent-stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%}
+    .parent-stat-card{background:#0f172a;border:1px solid #334155;border-radius:14px;padding:10px 6px;text-align:center}
+    .parent-stat-num{font-size:20px;font-weight:900;color:#fde047}.parent-stat-lbl{font-size:11px;font-weight:700;color:#94a3b8;margin-top:2px}
+    .settings-box{background:#1e293b;border:1.5px solid #334155;border-radius:22px;padding:18px;width:100%;display:flex;flex-direction:column;gap:14px;text-align:left}
+    .setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    .toggle-pill{padding:8px 14px;border-radius:999px;border:none;font-weight:800;font-size:13px;cursor:pointer;min-width:96px;flex-shrink:0}
+    .toggle-pill.on{background:#22c55e;color:#fff}.toggle-pill.off{background:#475569;color:#e2e8f0}
+    .code-input{width:100%;background:#0f172a;color:#f8fafc;border:1.5px solid #475569;border-radius:12px;padding:10px 12px;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;user-select:text;-webkit-user-select:text}
+    .small-btn{background:#3b82f6;color:#fff;border:none;padding:10px 14px;border-radius:12px;font-size:14px;font-weight:800;cursor:pointer}
+    .small-btn.danger{background:#dc2626}.small-btn.neutral{background:#475569}
+    .settings-msg{font-size:13px;font-weight:700;min-height:18px;color:#4ade80}
+    .vowel-char{color:var(--vowel)!important}
+    #progress-tracker{display:flex;gap:12px;margin-top:12px;margin-bottom:12px;align-items:center;justify-content:center;min-height:32px;padding-right:52px}
+    .progress-dot{width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:transparent;transition:all .3s cubic-bezier(.34,1.56,.64,1)}
+    .progress-dot.active{background:#facc15;border-color:#eab308;color:#78350f;box-shadow:0 0 12px rgba(250,204,21,.65);transform:scale(1.15)}
+    .progress-dot.perfect{background:linear-gradient(180deg,#fde047 0%,#f59e0b 100%);border-color:#fff;color:#fff;box-shadow:0 0 16px rgba(245,158,11,.85);transform:scale(1.24)}
+    .card{background:var(--card);border-radius:var(--r);box-shadow:0 14px 36px rgba(15,23,42,.08),0 2px 6px rgba(15,23,42,.04);border:2px solid #fef3c7;width:100%;max-width:500px;padding:18px 20px 24px;display:flex;flex-direction:column;align-items:center}
+    .nav-controls{display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:8px;gap:8px}
+    .nav-arrow{background:#f8fafc;border:1.5px solid #e2e8f0;padding:7px 12px;border-radius:12px;color:#475569;font-size:14px;font-weight:700;cursor:pointer}
+    .nav-arrow:active{background:#e2e8f0}
+    .clue-word-banner{display:none;align-items:center;gap:6px;background:linear-gradient(90deg,#fef08a 0%,#fde047 100%);color:#854d0e;border:2px solid #f59e0b;padding:5px 14px;border-radius:999px;font-size:13px;font-weight:900;letter-spacing:.5px;margin-bottom:4px;animation:popIn .3s ease}
+    .stage{display:none;width:100%;flex-direction:column;align-items:center}.stage.active{display:flex}
+    .word-preview{display:flex;justify-content:space-around;width:100%;padding:0 6px;margin:18px 0 14px;min-height:78px;align-items:center;gap:4px}
+    .letter-node{font-size:40px;font-weight:900;padding:8px 11px;border-radius:16px;background:#f8fafc;color:#94a3b8;border:2px solid #f1f5f9;transition:transform .12s ease,background .12s ease,color .12s ease;cursor:pointer}
+    .letter-node.visited{color:var(--cons);background:#eff6ff;border-color:#bfdbfe}
+    .letter-node.active{background:var(--primary);border-color:var(--primary-d);color:#fff!important;transform:scale(1.24);box-shadow:0 6px 16px rgba(37,99,235,.42)}
+    .letter-node.active.vowel-char{color:#fff!important}
+    .track-container{width:100%;height:68px;background:#e2e8f0;border-radius:34px;position:relative;margin:12px 0;display:flex;align-items:center;touch-action:none;overflow:hidden;box-shadow:inset 0 3px 6px rgba(15,23,42,.1)}
+    .track-fill{position:absolute;left:0;top:0;bottom:0;width:100%;background:linear-gradient(90deg,#93c5fd 0%,#3b82f6 100%);border-radius:34px;transform-origin:left center;transform:scaleX(.12);will-change:transform;pointer-events:none}
+    .slider-handle{width:68px;height:68px;background:linear-gradient(180deg,#3b82f6 0%,#1d4ed8 100%);border:3px solid #fff;border-radius:50%;position:absolute;left:0;top:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;box-shadow:0 4px 12px rgba(29,78,216,.4);transform:translate3d(0,0,0);will-change:transform;touch-action:none;pointer-events:none}
+    .slider-handle.snapping,.track-fill.snapping{transition:transform .18s ease-out}
+    .blend-btn{background:#eff6ff;color:#1d4ed8;border:2px solid #bfdbfe;padding:8px 16px;border-radius:999px;font-size:14px;font-weight:800;cursor:pointer;margin-top:4px}
+    .blend-btn:active{transform:scale(.95);background:#dbeafe}
+    .result-display{width:138px;height:138px;border-radius:26px;background:#fffbeb;display:flex;align-items:center;justify-content:center;font-size:74px;margin:10px 0;border:3px solid #fde68a;box-shadow:0 6px 16px rgba(180,83,9,.08);transition:all .3s ease}
+    .result-display.clickable{cursor:pointer}.result-display.clickable:active{transform:scale(.94)}
+    .result-display.hidden-content{filter:blur(15px);opacity:.25;background:#f1f5f9;border-color:#e2e8f0}
+    .mic-button{width:96px;height:96px;border-radius:50%;border:4px solid #fff;background:linear-gradient(180deg,#f1f5f9 0%,#cbd5e1 100%);color:#334155;font-size:40px;display:flex;align-items:center;justify-content:center;margin:10px 0;cursor:pointer;box-shadow:0 8px 20px rgba(15,23,42,.14);transition:all .2s ease}
+    .mic-button.preparing{background:linear-gradient(180deg,#fbbf24 0%,#d97706 100%);color:#fff}
+    .mic-button.listening{background:linear-gradient(180deg,#f87171 0%,#dc2626 100%);color:#fff;animation:pulse 1.2s infinite}
+    .mic-button.success{background:linear-gradient(180deg,#4ade80 0%,#16a34a 100%);color:#fff;transform:scale(1.08)}
+    .pic-fallback{display:none;gap:14px;margin:12px 0;justify-content:center;flex-wrap:wrap}
+    .pic-option{width:94px;height:94px;border-radius:22px;background:#fff;border:3px solid #cbd5e1;box-shadow:0 5px 0 #cbd5e1;font-size:48px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .12s ease}
+    .pic-option:active{transform:translateY(3px);box-shadow:0 2px 0 #cbd5e1}
+    .pic-option.wrong{border-color:var(--danger);background:#fee2e2;animation:wobble .32s ease}
+    .status-text{font-size:18px;font-weight:700;color:#475569;margin:8px 0 4px;min-height:26px;text-align:center}
+    .heard-text{font-size:15px;color:#0284c7;font-style:italic;min-height:20px;margin-bottom:4px}
+    .mode-pill{font-size:12px;font-weight:800;color:#1d4ed8;background:#dbeafe;padding:4px 12px;border-radius:999px;margin-bottom:4px}
+    .slot-container,.tray-container{display:flex;gap:9px;margin:12px 0;min-height:64px;flex-wrap:wrap;justify-content:center}
+    .char-box{width:56px;height:58px;border-radius:15px;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:27px;font-weight:900;border:2.5px dashed #94a3b8;color:#94a3b8;transition:all .2s ease}
+    .char-box.next-target{border-color:var(--gold);background:#fffbeb;color:#d97706;animation:glowSlot 1.5s infinite}
+    .char-box.filled{border:none;background:linear-gradient(180deg,#3b82f6 0%,#2563eb 100%);color:#fff!important;box-shadow:0 4px 0 #1d4ed8;cursor:pointer}
+    .char-box.prefilled{border:2px solid #cbd5e1;background:#f8fafc;color:var(--cons);cursor:pointer}
+    .char-tile{width:62px;height:62px;border-radius:17px;background:#fff;border:2.5px solid #cbd5e1;box-shadow:0 5px 0 #cbd5e1;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;color:var(--cons);cursor:pointer;transition:transform .1s ease,opacity .25s ease}
+    .char-tile:active{transform:translateY(4px);box-shadow:0 1px 0 #cbd5e1}
+    .char-tile.wrong-shake{border-color:var(--danger);background:#fee2e2;color:#991b1b!important;animation:wobble .34s ease}
+    .char-tile.faded{opacity:.2;pointer-events:none}
+    .action-btn{background:linear-gradient(180deg,#34d399 0%,#16a34a 100%);color:#fff;border:none;padding:14px 30px;border-radius:18px;font-size:19px;font-weight:900;box-shadow:0 5px 0 #15803d;cursor:pointer;margin-top:10px;display:none;animation:popIn .25s ease}
+    .action-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #15803d}
+    .bypass-btn{background:transparent;border:none;color:#64748b;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;margin-top:8px;display:none}
+  </style>
+</head>
+<body>
+  <div id="error-banner"></div>
+  <div id="owlCompanion" class="owl-companion" onclick="petOwl()" aria-label="Sovica">
+    <div class="owl-bubble" id="owlBubble">Hu-hu!</div>
+    <div id="owlCornerSvg"></div>
+    <span class="owl-zzz">Zzz</span>
+  </div>
+
+  <div id="start-overlay" class="overlay" style="display:flex">
+    <button class="gear-btn" onclick="openSettings()" aria-label="Postavke">⚙️</button>
+    <div class="overlay-inner">
+      <div class="hero-stage"><div class="hero-glow"></div><div id="heroOwlBox" class="hero-owl" onclick="petOwl(true)"></div></div>
+      <h1 class="app-title">Nauči čitati</h1>
+      <p class="app-subtitle">Skupi tragove i otključaj tajnu škrinje!</p>
+      <div class="stats-pill" id="startStatsPill">⭐ 0 &nbsp;•&nbsp; 🧰 0 / 12 &nbsp;•&nbsp; 🔥 1</div>
+      <button class="main-btn" onclick="initApp()">IGRAJ ▶️</button>
+      <button class="main-btn secondary-btn" onclick="openAlbum('start')">ALBUM I ORMAR 🦉</button>
+      <div class="version-tag">v12</div>
+    </div>
+  </div>
+
+  <div id="album-overlay" class="overlay">
+    <div class="overlay-inner">
+      <h1 style="color:#b45309;font-size:28px;font-weight:900;margin:0">Album i ormar</h1>
+      <div class="tab-bar">
+        <button class="tab-btn active" id="tabPuzzlesBtn" onclick="switchAlbumTab('puzzles')">📖 Zagonetke</button>
+        <button class="tab-btn" id="tabWardrobeBtn" onclick="switchAlbumTab('wardrobe')">🎩 Ormar sovice</button>
+      </div>
+      <div id="albumPuzzlesPane" style="width:100%;display:flex;flex-direction:column;align-items:center;gap:10px">
+        <p id="albumProgressText" style="color:#78350f;margin:0;font-weight:700">Riješeno: 0 / 12</p>
+        <div class="album-grid" id="albumGrid"></div>
+      </div>
+      <div id="albumWardrobePane" style="width:100%;display:none;flex-direction:column;align-items:center;gap:12px">
+        <div class="wardrobe-preview" id="wardrobeOwlPreview" onclick="petOwl(true)"></div>
+        <p style="color:#78350f;margin:0;font-size:14px;font-weight:700">Rješavaj škrinje i otključavaj dodatke za sovicu!</p>
+        <div class="hat-grid" id="hatGrid"></div>
+      </div>
+      <button class="main-btn" onclick="closeAlbum()" style="margin-top:6px">NATRAG</button>
+    </div>
+  </div>
+
+  <div id="map-overlay" class="overlay">
+    <div class="map-ambient" id="mapAmbient"></div>
+    <div class="overlay-inner">
+      <div class="map-top-row">
+        <div class="map-badges-left">
+          <div class="map-star-badge" id="mapStarBadge">⭐ 0</div>
+          <div class="map-star-badge" id="mapStreakBadge">🔥 1</div>
+        </div>
+        <button class="map-album-mini" onclick="openAlbum('map','wardrobe')">🎩 Ormar</button>
+      </div>
+      <h1 id="mapTitle" style="font-size:26px;font-weight:900;margin:-2px 0 0">Zagonetka 1 / 12</h1>
+      <div class="diff-bar">
+        <button class="diff-btn" id="diff-0" onclick="setDifficulty(0)">3–4 slova</button>
+        <button class="diff-btn" id="diff-1" onclick="setDifficulty(1)">4–5 slova</button>
+        <button class="diff-btn" id="diff-2" onclick="setDifficulty(2)">5–6 slova</button>
+      </div>
+      <div class="clue-bar" id="mapClueBar"></div>
+      <p class="map-hint" id="mapHint">Skupi 4 traga i otvori škrinju!</p>
+      <div class="map-container">
+        <svg viewBox="0 0 308 320" style="position:absolute;width:100%;height:100%;z-index:1">
+          <path d="M 52 296 C 132 282, 250 266, 260 228 C 268 190, 82 178, 62 152 C 44 128, 248 106, 248 78 C 248 52, 154 38, 154 20" fill="transparent" stroke="rgba(255,255,255,0.28)" stroke-width="8" stroke-linecap="round" stroke-dasharray="10,14"/>
+        </svg>
+        <div class="map-node" id="map-node-0" onclick="selectLevel(0)">1</div>
+        <div class="map-node" id="map-node-1" onclick="selectLevel(1)">2</div>
+        <div class="map-node" id="map-node-2" onclick="selectLevel(2)">3</div>
+        <div class="map-node" id="map-node-3" onclick="selectLevel(3)">4</div>
+        <div class="map-node" id="map-node-4" onclick="onChestClick()">🧰</div>
+      </div>
+      <button class="main-btn" id="playLevelBtn" onclick="startLevel()" style="z-index:10">IGRAJ OTOK 1 ▶️</button>
+      <button class="ghost-btn" onclick="returnToMain()" style="z-index:10">🏠 Početni ekran</button>
+      <div class="audio-badge" id="audioStatusBadge">🎙️ Provjeravam snimljene glasove...</div>
+    </div>
+  </div>
+
+  <div id="victory-overlay" class="overlay">
+    <div class="overlay-inner">
+      <div id="rewardEmoji" style="font-size:94px;animation:owlBounce .5s infinite alternate">🎁</div>
+      <h1 id="victoryTitle" style="font-size:29px;font-weight:900;color:#d97706;margin:4px 0">NOVI TRAG!</h1>
+      <p id="victorySubtitle" style="font-size:17px;font-weight:600;color:#475569;max-width:310px;margin:0">Otkrio si sličicu za škrinju!</p>
+      <div class="clue-bar" id="victoryClueBar" style="margin:6px 0"></div>
+      <button class="main-btn" id="victoryNextBtn" onclick="afterIslandVictory()">NASTAVI NA KARTU 🗺️</button>
+    </div>
+  </div>
+
+  <div id="riddle-overlay" class="overlay">
+    <div class="overlay-inner">
+      <h1 style="font-size:28px;font-weight:900;color:#facc15;margin:0">🧰 TAJNA ŠKRINJE</h1>
+      <p id="riddleStatus" style="color:#cbd5e1;font-size:17px;font-weight:600;margin:0;max-width:330px">Što spaja ove 4 slike? Pročitaj i odaberi!</p>
+      <div class="riddle-grid" id="riddleGrid"></div>
+      <div class="riddle-reveal" id="riddleReveal">
+        <div id="riddleRevealIcon" style="font-size:58px">🏖️</div>
+        <div id="riddleRevealWord" style="font-size:28px;font-weight:900;color:#4ade80;letter-spacing:2px">MORE</div>
+        <div class="reward-hat-banner">
+          <div id="rewardHatOwl" style="width:58px;height:58px;flex-shrink:0"></div>
+          <div style="text-align:left">
+            <div style="font-size:12px;font-weight:800;color:#fde047">NOVI DODATAK ZA SOVICU!</div>
+            <div id="rewardHatName" style="font-size:15px;font-weight:900;color:#fff">Ronilačka maska</div>
+          </div>
+        </div>
+      </div>
+      <div class="riddle-options" id="riddleOptions"></div>
+      <button class="main-btn" id="nextPuzzleBtn" style="display:none" onclick="continueAfterRiddle()">SLJEDEĆA ZAGONETKA 🗺️</button>
+      <button class="main-btn secondary-btn" id="riddleToAlbumBtn" style="display:none;font-size:17px;padding:12px 24px" onclick="openWardrobeFromRiddle()">OBUCI SOVICU 🎩</button>
+      <button class="ghost-btn" id="riddleBackBtn" onclick="closeRiddleToMap()">Natrag na kartu</button>
+    </div>
+  </div>
+
+  <div id="settings-overlay" class="overlay">
+    <div class="overlay-inner">
+      <h1 style="font-size:26px;font-weight:900;margin:0">⚙️ Roditeljski kutak</h1>
+      <div class="parent-stats-grid">
+        <div class="parent-stat-card"><div class="parent-stat-num" id="statWordsRead">0</div><div class="parent-stat-lbl">Pročitano riječi</div></div>
+        <div class="parent-stat-card"><div class="parent-stat-num" id="statStars">0</div><div class="parent-stat-lbl">Zvjezdica ⭐</div></div>
+        <div class="parent-stat-card"><div class="parent-stat-num" id="statStreak">1</div><div class="parent-stat-lbl">Dana u nizu 🔥</div></div>
+      </div>
+      <div class="settings-box">
+        <div class="setting-row">
+          <div><div style="font-weight:800;font-size:15px">🎤 Prepoznavanje glasa</div><div style="font-size:12px;color:#94a3b8">Isključi za trenutni izbor 3 slike</div></div>
+          <button class="toggle-pill on" id="micToggleBtn" onclick="toggleMicSetting()">UKLJUČEN</button>
+        </div>
+        <hr style="border:none;border-top:1px solid #334155;margin:0">
+        <div class="setting-row">
+          <div><div style="font-weight:800;font-size:15px">🎨 Samoglasnici u boji</div><div style="font-size:12px;color:#94a3b8">A, E, I, O, U u crvenoj (lakše spajanje)</div></div>
+          <button class="toggle-pill on" id="vowelToggleBtn" onclick="toggleVowelSetting()">UKLJUČENO</button>
+        </div>
+        <hr style="border:none;border-top:1px solid #334155;margin:0">
+        <div>
+          <div style="font-weight:800;font-size:15px;margin-bottom:5px">🔊 Zvuk i tvoji glasovi</div>
+          <div id="settingsAudioInfo" style="font-size:13px;color:#cbd5e1;margin-bottom:8px">Provjeravam...</div>
+          <button class="small-btn" onclick="testSettingsAudio()">Testiraj zvuk (slovo A)</button>
+        </div>
+        <hr style="border:none;border-top:1px solid #334155;margin:0">
+        <div>
+          <div style="font-weight:800;font-size:15px;margin-bottom:4px">💾 Prijenos napretka (iPhone ↔ iPad)</div>
+          <div style="font-size:12px;color:#94a3b8;margin-bottom:8px">Kopiraj kod na jednom uređaju i zalijepi na drugom.</div>
+          <input type="text" id="transferCodeInput" class="code-input" placeholder="Zalijepi SOVA1-... kod ovdje">
+          <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap">
+            <button class="small-btn" onclick="copyTransferCode()">Kopiraj moj kod</button>
+            <button class="small-btn neutral" onclick="importTransferCode()">Učitaj kod</button>
+          </div>
+          <div id="settingsMsg" class="settings-msg" style="margin-top:6px"></div>
+        </div>
+        <hr style="border:none;border-top:1px solid #334155;margin:0">
+        <div class="setting-row">
+          <div style="font-size:13px;color:#94a3b8">Vrati igru skroz na početak</div>
+          <button class="small-btn danger" id="resetProgressBtn" onclick="handleResetClick()">Obriši napredak</button>
+        </div>
+      </div>
+      <button class="main-btn" onclick="closeSettings()">ZATVORI</button>
+    </div>
+  </div>
+
+  <div id="progress-tracker"></div>
+  <div class="card" id="gameCard" style="display:none">
+    <div class="nav-controls">
+      <button class="nav-arrow" id="prevWordBtn">← Prethodna</button>
+      <button class="nav-arrow" id="backToMapBtn">🗺️ Karta</button>
+      <button class="nav-arrow" id="nextWordBtn">Sljedeća →</button>
+    </div>
+    <div class="clue-word-banner" id="clueWordBanner">🔑 KLJUČNA RIJEČ ZA TRAG!</div>
+
+    <div class="stage active" id="stageSlider">
+      <div class="word-preview" id="sliderWordBox"></div>
+      <div class="track-container" id="track">
+        <div class="track-fill" id="trackFill"></div>
+        <div class="slider-handle" id="sliderHandle">⭐</div>
+      </div>
+      <div class="status-text" id="sliderStatus">Povuci zvjezdicu ispod svakog slova!</div>
+      <button class="blend-btn" id="autoBlendBtn" onclick="playAutoBlend()">🐢 Spoji glasove</button>
+      <button class="action-btn" id="goToMicBtn">Pročitaj naglas 🎤</button>
+    </div>
+
+    <div class="stage" id="stageMic">
+      <div class="result-display hidden-content" id="micMysteryImage">?</div>
+      <button class="mic-button" id="micBtn">🎤</button>
+      <div class="status-text" id="micStatusText">Dodirni mikrofon i reci riječ!</div>
+      <div class="heard-text" id="heardText"></div>
+      <div class="pic-fallback" id="picFallbackContainer"></div>
+      <button class="action-btn" id="goToSpellBtn">Složi slova ➔</button>
+      <button class="bypass-btn" id="showPicFallbackBtn">Odaberi sliku umjesto mikrofona 🖼️</button>
+    </div>
+
+    <div class="stage" id="stageSpelling">
+      <div class="mode-pill" id="spellModePill">SLAGANJE SLOVA</div>
+      <div class="result-display clickable" id="spellImage" onclick="replayCurrentSpellWord()">?</div>
+      <div class="slot-container" id="slotContainer"></div>
+      <div class="tray-container" id="trayContainer"></div>
+      <div class="status-text" id="spellStatus">Poredaj slova po redu!</div>
+      <button class="action-btn" id="restartBtn">Sljedeća riječ ➔</button>
+    </div>
+  </div>
+
+  <script>
+    window.onerror=function(m,s,l){var b=document.getElementById('error-banner');if(b){b.style.display='block';b.innerText='Greška ('+l+'): '+m}};
+    const $=id=>document.getElementById(id);
+    function safeLoad(k,f){try{var r=localStorage.getItem(k);return r===null?f:JSON.parse(r)}catch(e){return f}}
+    function safeSave(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+    const PUZZLES=[
+      {id:"more",answer:"more",icon:"🏖️",hatName:"Ronilačka maska",themeBg:"linear-gradient(180deg,#0c4a6e 0%,#0369a1 52%,#0f172a 100%)",clues:[{word:"sunce",icon:"☀️"},{word:"riba",icon:"🐟"},{word:"brod",icon:"⛵"},{word:"rak",icon:"🦀"}]},
+      {id:"suma",answer:"šuma",icon:"🌲",hatName:"Šumarski šešir",themeBg:"linear-gradient(180deg,#064e3b 0%,#14532d 52%,#0f172a 100%)",clues:[{word:"drvo",icon:"🌳"},{word:"vuk",icon:"🐺"},{word:"sova",icon:"🦉"},{word:"gljiva",icon:"🍄"}]},
+      {id:"farma",answer:"farma",icon:"🏡",hatName:"Slamni šešir",themeBg:"linear-gradient(180deg,#78350f 0%,#92400e 48%,#1e293b 100%)",clues:[{word:"krava",icon:"🐄"},{word:"konj",icon:"🐴"},{word:"koza",icon:"🐐"},{word:"koka",icon:"🐓"}]},
+      {id:"gusar",answer:"gusar",icon:"🏴‍☠️",hatName:"Gusarski šešir",themeBg:"linear-gradient(180deg,#1e1b4b 0%,#312e81 48%,#0f172a 100%)",clues:[{word:"brod",icon:"🚢"},{word:"karta",icon:"🗺️"},{word:"papiga",icon:"🦜"},{word:"blago",icon:"💰"}]},
+      {id:"dvorac",answer:"dvorac",icon:"🏰",hatName:"Zlatna kruna",themeBg:"linear-gradient(180deg,#4c1d95 0%,#5b21b6 48%,#1e1b4b 100%)",clues:[{word:"kruna",icon:"👑"},{word:"zmaj",icon:"🐉"},{word:"mač",icon:"⚔️"},{word:"štit",icon:"🛡️"}]},
+      {id:"svemir",answer:"svemir",icon:"🌌",hatName:"Svemirska kaciga",themeBg:"linear-gradient(180deg,#020617 0%,#1e1b4b 54%,#0f172a 100%)",clues:[{word:"raketa",icon:"🚀"},{word:"mjesec",icon:"🌙"},{word:"planet",icon:"🪐"},{word:"robot",icon:"🤖"}]},
+      {id:"zima",answer:"zima",icon:"🌨️",hatName:"Zimska kapa",themeBg:"linear-gradient(180deg,#1e3a8a 0%,#1d4ed8 48%,#0f172a 100%)",clues:[{word:"led",icon:"🧊"},{word:"šal",icon:"🧣"},{word:"snijeg",icon:"❄️"},{word:"sanjke",icon:"🛷"}]},
+      {id:"kuhar",answer:"kuhar",icon:"👨‍🍳",hatName:"Kuharska kapa",themeBg:"linear-gradient(180deg,#7c2d12 0%,#9a3412 48%,#1e293b 100%)",clues:[{word:"lonac",icon:"🍲"},{word:"jaje",icon:"🥚"},{word:"kruh",icon:"🍞"},{word:"pita",icon:"🥧"}]},
+      {id:"sport",answer:"sport",icon:"🏆",hatName:"Sportska traka",themeBg:"linear-gradient(180deg,#14532d 0%,#15803d 48%,#0f172a 100%)",clues:[{word:"lopta",icon:"⚽"},{word:"gol",icon:"🥅"},{word:"tenis",icon:"🎾"},{word:"pehar",icon:"🏆"}]},
+      {id:"cirkus",answer:"cirkus",icon:"🎪",hatName:"Čarobni cilindar",themeBg:"linear-gradient(180deg,#881337 0%,#9f1239 48%,#1e1b4b 100%)",clues:[{word:"klaun",icon:"🤡"},{word:"slon",icon:"🐘"},{word:"balon",icon:"🎈"},{word:"šator",icon:"⛺"}]},
+      {id:"dzungla",answer:"džungla",icon:"🌴",hatName:"Safari šešir",themeBg:"linear-gradient(180deg,#14532d 0%,#0f766e 50%,#0f172a 100%)",clues:[{word:"lav",icon:"🦁"},{word:"tigar",icon:"🐯"},{word:"majmun",icon:"🐒"},{word:"zmija",icon:"🐍"}]},
+      {id:"grad",answer:"grad",icon:"🏙️",hatName:"Slušalice",themeBg:"linear-gradient(180deg,#334155 0%,#1e3a8a 50%,#0f172a 100%)",clues:[{word:"auto",icon:"🚗"},{word:"vlak",icon:"🚂"},{word:"kuća",icon:"🏠"},{word:"most",icon:"🌉"}]}
+    ];
+
+    const ALL_WORDS="vuk:🐺,pas:🐶,lav:🦁,miš:🐭,rak:🦀,duh:👻,oko:👁️,uho:👂,nos:👃,zub:🦷,sir:🧀,med:🍯,sok:🧃,jež:🦔,sat:⏰,zec:🐇,zid:🧱,konj:🐴,puž:🐌,kit:🐋,bor:🌲,led:🧊,šal:🧣,mač:⚔️,gol:🥅,auto:🚗,riba:🐟,koza:🐐,sova:🦉,pauk:🕷️,kost:🦴,mrak:🌑,ruka:✋,noga:🦶,kruh:🍞,meso:🥩,jaje:🥚,voda:💧,pita:🥧,vlak:🚂,brod:🚢,zmaj:🐉,drvo:🌳,mrav:🐜,srce:❤️,ključ:🔑,žaba:🐸,slon:🐘,kapa:🧢,koka:🐓,štit:🛡️,kuća:🏠,most:🌉,krava:🐄,bager:🚜,avion:✈️,čamac:🛶,šator:⛺,torta:🎂,balon:🎈,oblak:☁️,ptica:🐦,lopta:⚽,sunce:☀️,vatra:🔥,knjiga:📖,mačka:🐱,tigar:🐯,mrkva:🥕,pismo:✉️,kruna:👑,robot:🤖,lonac:🍲,pehar:🏆,klaun:🤡,blago:💰,gljiva:🍄,sanjke:🛷,zmija:🐍,tenis:🎾,karta:🗺️,dvorac:🏰,jabuka:🍎,olovka:✏️,leptir:🦋,krevet:🛏️,prozor:🪟,majmun:🐒,cipela:👞,cvijet:🌸,banana:🍌,raketa:🚀,kamion:🚚,mjesec:🌙,planet:🪐,papiga:🦜,snijeg:❄️".split(',').map(x=>{const[word,icon]=x.split(':');return{word,icon}});
+
+    const SOUND_REACTIONS={pas:"Vau vau!",krava:"Muuu!",auto:"Bip bip!",vlak:"Ču ču!",lav:"Rrrrr!",miš:"Skvik skvik!",duh:"Buuuu!",sova:"Huu huu!",zmaj:"Rrrrr!",ptica:"Fiju fiju!",brod:"Tu tuuu!",mačka:"Mjau mjau!",žaba:"Kre kre!",vuk:"Auuuu!",koza:"Meeee!",konj:"Ihaha!",koka:"Kokoda!",slon:"Truuuu!",robot:"Bip bop!",raketa:"Fijuuuu!",zmija:"Ssssss!"};
+    const OWL_PHRASES=["Hu-hu!","Super ti ide!","Ajmo čitati!","Ti si majstor!","Još jedan trag!"];
+    const VOWELS=['a','e','i','o','u'];
+    const CONSONANTS=['b','c','č','d','g','j','k','l','m','n','p','r','s','š','t','v','z','ž'];
+    const WORDS_PER_ISLAND=3;
+
+    let difficulty=parseInt(safeLoad('jakovDifficulty',0),10);if(isNaN(difficulty)||difficulty<0||difficulty>2)difficulty=0;
+    let solvedPuzzles=safeLoad('jakovSolvedPuzzles',[]);if(!Array.isArray(solvedPuzzles))solvedPuzzles=[];
+    let currentPuzzleIdx=parseInt(safeLoad('jakovCurrentPuzzleIdx',0),10);if(isNaN(currentPuzzleIdx)||currentPuzzleIdx<0||currentPuzzleIdx>=PUZZLES.length)currentPuzzleIdx=0;
+    let currentClues=safeLoad('jakovCurrentClues',[]);if(!Array.isArray(currentClues))currentClues=[];
+    currentClues=currentClues.filter(n=>Number.isInteger(n)&&n>=0&&n<=3);
+    let equippedHat=safeLoad('jakovOwlHat','none');if(typeof equippedHat!=='string')equippedHat='none';
+    let totalStars=parseInt(safeLoad('jakovTotalStars',solvedPuzzles.length*10),10);if(isNaN(totalStars)||totalStars<0)totalStars=0;
+    let wordsReadCount=parseInt(safeLoad('jakovWordsRead',solvedPuzzles.length*12),10);if(isNaN(wordsReadCount)||wordsReadCount<0)wordsReadCount=0;
+    let micEnabled=safeLoad('jakovMicEnabled',true);if(typeof micEnabled!=='boolean')micEnabled=true;
+    let colorVowels=safeLoad('jakovColorVowels',true);if(typeof colorVowels!=='boolean')colorVowels=true;
+    let mistakeWords=safeLoad('jakovMistakeWords',[]);if(!Array.isArray(mistakeWords))mistakeWords=[];
+
+    let dailyStreak=(function(){
+      const t=new Date(),k=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
+      const last=safeLoad('jakovLastDay',null);let s=parseInt(safeLoad('jakovStreak',1),10);if(isNaN(s)||s<1)s=1;
+      if(last&&last!==k){const d=Math.round((new Date(k+'T00:00:00')-new Date(last+'T00:00:00'))/86400000);if(d===1)s++;else if(d>1)s=1}
+      safeSave('jakovLastDay',k);safeSave('jakovStreak',s);return s;
+    })();
+
+    let selectedLevel=0,currentLevelWords=[],recentSessionWords=new Set(),wordIndex=0,graphemes=[],placedLetters=[],solvedWords=new Set(),perfectWords=new Set(),wordHadMistake=false,missingIndex=-1,visitedLetters=new Set(),isSpellingLocked=false,micAttempts=0,wordToken=0,blendToken=0,micToken=0,riddleToken=0,isAbortingMic=false,isMicActive=false,micWatchdogTimer=null,riddleSolved=false,albumReturnTarget='start',resetConfirmArmed=false,bubbleTimer=null;
+
+    const getActivePuzzle=()=>PUZZLES[currentPuzzleIdx]||PUZZLES[0];
+    const allCluesCollected=()=>currentClues.length>=4;
+    function pickNextDefaultLevel(){if(allCluesCollected()){selectedLevel=4;return}for(let i=0;i<4;i++){if(!currentClues.includes(i)){selectedLevel=i;return}}selectedLevel=0}
+    pickNextDefaultLevel();
+
+    function getHatSvg(id){
+      const H={
+        more:`<rect x="26" y="42" width="68" height="22" rx="10" fill="#06b6d4" stroke="#0e7490" stroke-width="3"/><rect x="31" y="46" width="26" height="14" rx="6" fill="#cffafe" opacity=".88"/><rect x="63" y="46" width="26" height="14" rx="6" fill="#cffafe" opacity=".88"/><path d="M94 50 L104 50 L104 22" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>`,
+        suma:`<ellipse cx="60" cy="30" rx="38" ry="8" fill="#15803d" stroke="#14532d" stroke-width="2.5"/><path d="M34 30 Q60 4 86 30 Z" fill="#16a34a" stroke="#14532d" stroke-width="2.5"/><path d="M76 22 Q92 6 95 16 Q88 26 76 25 Z" fill="#ef4444"/>`,
+        farma:`<ellipse cx="60" cy="30" rx="42" ry="9" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/><path d="M36 28 Q38 10 60 10 Q82 10 84 28 Z" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/><rect x="36" y="23" width="48" height="6" rx="3" fill="#dc2626"/>`,
+        gusar:`<path d="M20 30 Q60 16 100 30 Q84 8 60 12 Q36 8 20 30 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/><circle cx="60" cy="21" r="4.5" fill="#f8fafc"/><line x1="30" y1="45" x2="90" y2="57" stroke="#0f172a" stroke-width="3"/><circle cx="75" cy="53" r="10" fill="#0f172a"/>`,
+        dvorac:`<path d="M34 32 L30 12 L47 22 L60 8 L73 22 L90 12 L86 32 Z" fill="#facc15" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/><circle cx="60" cy="23" r="4" fill="#ef4444"/><circle cx="43" cy="25" r="3" fill="#3b82f6"/><circle cx="77" cy="25" r="3" fill="#22c55e"/>`,
+        svemir:`<circle cx="60" cy="58" r="46" fill="rgba(186,230,253,.25)" stroke="#93c5fd" stroke-width="4"/><path d="M32 32 Q45 20 62 22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/><circle cx="102" cy="40" r="4" fill="#facc15"/>`,
+        zima:`<path d="M30 34 Q60 2 90 34 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2.5"/><rect x="27" y="28" width="66" height="10" rx="5" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><circle cx="60" cy="10" r="8" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>`,
+        kuhar:`<circle cx="44" cy="18" r="11" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><circle cx="60" cy="13" r="13" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><circle cx="76" cy="18" r="11" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><rect x="36" y="21" width="48" height="13" rx="4" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>`,
+        sport:`<rect x="27" y="31" width="66" height="10" rx="5" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/><rect x="28" y="34.5" width="64" height="3" fill="#fff"/><circle cx="60" cy="36" r="5" fill="#facc15"/>`,
+        cirkus:`<ellipse cx="60" cy="31" rx="36" ry="7" fill="#4c1d95" stroke="#2e1065" stroke-width="2.5"/><rect x="38" y="6" width="44" height="25" rx="4" fill="#6d28d9" stroke="#2e1065" stroke-width="2.5"/><rect x="38" y="22" width="44" height="6" fill="#facc15"/>`,
+        dzungla:`<ellipse cx="60" cy="31" rx="40" ry="8" fill="#d6b48a" stroke="#854d0e" stroke-width="2.5"/><path d="M33 30 Q60 6 87 30 Z" fill="#e7d3b3" stroke="#854d0e" stroke-width="2.5"/><rect x="35" y="24" width="50" height="5" rx="2.5" fill="#15803d"/>`,
+        grad:`<path d="M22 54 C22 18,98 18,98 54" fill="none" stroke="#3b82f6" stroke-width="6" stroke-linecap="round"/><rect x="16" y="45" width="12" height="22" rx="6" fill="#1d4ed8" stroke="#fff" stroke-width="2"/><rect x="92" y="45" width="12" height="22" rx="6" fill="#1d4ed8" stroke="#fff" stroke-width="2"/>`
+      };
+      return H[id]||'';
     }
 
-    * {
-      box-sizing: border-box;
-      user-select: none;
-      -webkit-user-select: none;
-      -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
-      font-family: "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    function renderOwlSvg(hat=equippedHat,sleep=false){
+      const eyes=sleep
+        ?`<path d="M36 53 Q45 60 54 53" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/><path d="M66 53 Q75 60 84 53" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>`
+        :`<g class="owl-eyes-open"><circle cx="45" cy="53" r="13" fill="#fff" stroke="#78350f" stroke-width="2.5"/><circle cx="75" cy="53" r="13" fill="#fff" stroke="#78350f" stroke-width="2.5"/><circle cx="47" cy="53" r="6.5" fill="#0f172a"/><circle cx="73" cy="53" r="6.5" fill="#0f172a"/><circle cx="49" cy="50" r="2.3" fill="#fff"/><circle cx="75" cy="50" r="2.3" fill="#fff"/></g>`;
+      return `<svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true"><path d="M31 40 L26 22 L45 31 Z" fill="#92400e"/><path d="M89 40 L94 22 L75 31 Z" fill="#92400e"/><ellipse cx="25" cy="74" rx="11" ry="22" transform="rotate(14 25 74)" fill="#78350f"/><ellipse cx="95" cy="74" rx="11" ry="22" transform="rotate(-14 95 74)" fill="#78350f"/><ellipse cx="60" cy="68" rx="35" ry="38" fill="#b45309"/><ellipse cx="60" cy="78" rx="22" ry="22" fill="#fde68a"/><path d="M48 74 Q52 79 56 74 M64 74 Q68 79 72 74 M56 84 Q60 89 64 84" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/><path d="M45 104 L42 111 M48 104 L48 112 M51 104 L54 111" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/><path d="M69 104 L66 111 M72 104 L72 112 M75 104 L78 111" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>${eyes}<polygon points="54,60 66,60 60,70" fill="#f59e0b" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/>${getHatSvg(hat)}</svg>`;
     }
 
-    body {
-      margin: 0;
-      padding: max(12px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
-      background: radial-gradient(circle at top, #fffef9 0%, #fef3c7 100%);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
-      min-height: 100dvh;
-      overflow-x: hidden;
+    function setCornerOwlVisible(v){const el=$('owlCompanion');if(el)el.classList.toggle('visible',v)}
+    function refreshAllOwls(sl=false){
+      if($('owlCornerSvg'))$('owlCornerSvg').innerHTML=renderOwlSvg(equippedHat,sl);
+      if($('heroOwlBox'))$('heroOwlBox').innerHTML=renderOwlSvg(equippedHat,false);
+      if($('wardrobeOwlPreview'))$('wardrobeOwlPreview').innerHTML=renderOwlSvg(equippedHat,false);
     }
 
-    #error-banner {
-      display: none;
-      position: fixed;
-      bottom: 12px;
-      left: 12px;
-      right: 12px;
-      background: #991b1b;
-      color: #ffffff;
-      padding: 10px 14px;
-      border-radius: 14px;
-      font-size: 13px;
-      z-index: 9999;
-      word-break: break-word;
+    function buildMapAmbient(){
+      const b=$('mapAmbient');if(!b||b.childElementCount>0)return;
+      for(let i=0;i<16;i++){
+        const d=document.createElement('div');d.className='ambient-dot';const sz=(Math.random()*5+3).toFixed(1);
+        d.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*96+2}%;top:${Math.random()*94+3}%;animation-delay:${(Math.random()*3).toFixed(2)}s;animation-duration:${(Math.random()*2.5+2.4).toFixed(2)}s`;
+        b.appendChild(d);
+      }
     }
 
-    /* =========================================
-       INTERAKTIVNA SOVICA + OBLAČIĆ
-    ========================================= */
-    .owl-companion {
-      position: fixed;
-      top: max(10px, env(safe-area-inset-top));
-      right: 14px;
-      width: 68px;
-      height: 68px;
-      z-index: 95;
-      cursor: pointer;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
-      filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.22));
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
-    .owl-companion.visible { display: flex; }
-    .owl-companion:active { transform: scale(0.9) rotate(-6deg); }
-    .owl-companion.owl-sleep { opacity: 0.78; transform: scale(0.92) rotate(-10deg); }
-    .owl-companion.owl-dance { animation: owlBounce 0.36s infinite alternate; }
-    .owl-companion.owl-pop { animation: owlPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
-
-    .owl-zzz {
-      position: absolute;
-      top: -5px;
-      right: -2px;
-      font-size: 14px;
-      font-weight: 900;
-      color: #60a5fa;
-      opacity: 0;
-      pointer-events: none;
-    }
-    .owl-companion.owl-sleep .owl-zzz {
-      opacity: 1;
-      animation: floatZzz 1.8s infinite ease-in-out;
+    function burstStarsAtElement(el){
+      if(!el)return;const r=el.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,ic=['⭐','✨','🌟'];
+      for(let i=0;i<6;i++){
+        const s=document.createElement('div');s.className='spark-star';s.innerText=ic[i%3];s.style.left=cx+'px';s.style.top=cy+'px';
+        const a=(Math.PI*2*i)/6+(Math.random()*.4-.2),dist=36+Math.random()*28;
+        s.style.setProperty('--dx',Math.round(Math.cos(a)*dist)+'px');s.style.setProperty('--dy',Math.round(Math.sin(a)*dist)+'px');
+        document.body.appendChild(s);setTimeout(()=>s.remove(),700);
+      }
     }
 
-    .owl-bubble {
-      position: absolute;
-      top: 50%;
-      right: 74px;
-      transform: translateY(-50%) scale(0.8);
-      background: #ffffff;
-      color: #1e293b;
-      border: 2px solid #fde68a;
-      padding: 6px 12px;
-      border-radius: 16px;
-      font-size: 14px;
-      font-weight: 800;
-      white-space: nowrap;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
-      opacity: 0;
-      pointer-events: none;
-      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    // AUDIO SPRITE ENGINE (v11/v12)
+    const ALL_PHONEMES=['a','b','c','č','ć','d','dž','đ','e','f','g','h','i','j','k','l','lj','m','n','nj','o','p','r','s','š','t','u','v','z','ž'];
+    const FILE_NAME_MAP={'č':'ch','ć':'cc','dž':'dz','đ':'dj','š':'sh','ž':'zh'};
+    const SPRITE_SR=22050;
+    const phonemeAudio=new Audio();phonemeAudio.playsInline=true;phonemeAudio.preload='auto';
+    const sfxAudio=new Audio();sfxAudio.playsInline=true;sfxAudio.preload='auto';
+    const decodedPcmMap={},fallbackWavUrls={},fallbackDurMs={},spriteMap={},sfxMap={};
+    let spriteUrl=null,spriteReady=false,spritePrimed=false,sfxSpriteUrl=null,sfxPrimed=false,loadedVoiceCount=0,preloadStarted=false,phonemePlayId=0,sfxPlayId=0,phonemeEndTimer=null,sfxEndTimer=null,speakTimer=null,tempDecodeCtx=null;
+
+    function setAudioSessionType(t){try{if(navigator.audioSession&&navigator.audioSession.type!==t)navigator.audioSession.type=t}catch(e){}}
+    function writeAscii(v,o,s){for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))}
+    function encodeWavBlobUrl(pcm,sr){
+      const ds=pcm.length*2,buf=new ArrayBuffer(44+ds),v=new DataView(buf);
+      writeAscii(v,0,'RIFF');v.setUint32(4,36+ds,true);writeAscii(v,8,'WAVE');writeAscii(v,12,'fmt ');
+      v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);
+      v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);writeAscii(v,36,'data');v.setUint32(40,ds,true);
+      for(let i=0,off=44;i<pcm.length;i++,off+=2){const s=Math.max(-1,Math.min(1,pcm[i]));v.setInt16(off,s<0?s*0x8000:s*0x7FFF,true)}
+      return URL.createObjectURL(new Blob([buf],{type:'audio/wav'}));
     }
-    .owl-bubble.show {
-      opacity: 1;
-      transform: translateY(-50%) scale(1);
+    function resampleLinear(pcm,from,to){
+      if(from===to)return pcm;const ratio=from/to,len=Math.max(1,Math.round(pcm.length/ratio)),out=new Float32Array(len);
+      for(let i=0;i<len;i++){const x=i*ratio,i0=Math.floor(x),i1=Math.min(pcm.length-1,i0+1);out[i]=pcm[i0]+(pcm[i1]-pcm[i0])*(x-i0)}
+      return out;
+    }
+    function applyShortFade(pcm,sr,sec=.006){
+      const n=Math.min(Math.floor(sr*sec),Math.floor(pcm.length/4));
+      for(let i=0;i<n;i++){const g=i/n;pcm[i]*=g;pcm[pcm.length-1-i]*=g}
+      return pcm;
+    }
+    function synthPcm(segs,sr=SPRITE_SR){
+      let tot=.05;segs.forEach(s=>{if(s.start+s.dur+.02>tot)tot=s.start+s.dur+.02});
+      const pcm=new Float32Array(Math.ceil(tot*sr));
+      segs.forEach(sg=>{
+        const st=Math.floor(sg.start*sr),len=Math.floor(sg.dur*sr),f1=sg.f1,f2=sg.f2||f1,vol=sg.vol||.25,w=sg.wave||'triangle';
+        let ph=0;
+        for(let i=0;i<len&&(st+i)<pcm.length;i++){
+          const t=i/len;ph+=(2*Math.PI*(f1+(f2-f1)*t))/sr;
+          const env=Math.min(1,i/(sr*.012))*Math.pow(1-t,1.35);
+          let sm=Math.sin(ph);if(w==='triangle')sm=(2/Math.PI)*Math.asin(sm);
+          pcm[st+i]+=sm*vol*env;
+        }
+      });
+      return applyShortFade(pcm,sr,.004);
     }
 
-    .owl-eyes-open {
-      transform-origin: 60px 53px;
-      animation: owlBlink 4.6s infinite;
-    }
-    @keyframes owlBlink {
-      0%, 94%, 100% { transform: scaleY(1); }
-      97% { transform: scaleY(0.08); }
-    }
-    @keyframes owlBounce {
-      from { transform: translateY(0) rotate(-4deg); }
-      to { transform: translateY(-11px) scale(1.08) rotate(4deg); }
-    }
-    @keyframes owlPop {
-      0% { transform: scale(1); }
-      40% { transform: scale(1.22) rotate(8deg); }
-      75% { transform: scale(0.95) rotate(-5deg); }
-      100% { transform: scale(1); }
-    }
-    @keyframes floatZzz {
-      0%, 100% { transform: translateY(0); opacity: 0.45; }
-      50% { transform: translateY(-6px); opacity: 1; }
-    }
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); transform: scale(1); }
-      70% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); transform: scale(1.06); }
-      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); transform: scale(1); }
-    }
-    @keyframes wobble {
-      0%, 100% { transform: translateX(0); }
-      20% { transform: translateX(-8px); }
-      40% { transform: translateX(8px); }
-      60% { transform: translateX(-5px); }
-      80% { transform: translateX(5px); }
-    }
-    @keyframes popIn {
-      0% { transform: scale(0.65); opacity: 0; }
-      70% { transform: scale(1.06); opacity: 1; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    @keyframes gentleFloat {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-8px); }
-    }
-    @keyframes glowSlot {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
-      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
-    }
-    @keyframes twinkle {
-      0%, 100% { opacity: 0.25; transform: scale(0.85); }
-      50% { opacity: 0.85; transform: scale(1.15); }
-    }
-    @keyframes floatBurst {
-      0% { transform: translate(-50%, -50%) scale(0.6); opacity: 1; }
-      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25); opacity: 0; }
+    (function buildSfxSprite(){
+      const defs={
+        pop:synthPcm([{start:0,dur:.10,f1:620,f2:760,vol:.24}]),
+        wrong:synthPcm([{start:0,dur:.12,f1:220,f2:195,vol:.26},{start:.09,dur:.16,f1:180,f2:150,vol:.24}]),
+        hoot:synthPcm([{start:0,dur:.15,f1:490,f2:410,vol:.30,wave:'sine'},{start:.19,dur:.28,f1:440,f2:340,vol:.32,wave:'sine'}]),
+        sparkle:synthPcm([{start:0,dur:.20,f1:523.25,vol:.22},{start:.06,dur:.20,f1:659.25,vol:.22},{start:.12,dur:.20,f1:783.99,vol:.22},{start:.18,dur:.24,f1:1046.5,vol:.24},{start:.24,dur:.30,f1:1318.51,vol:.22}]),
+        fanfare:synthPcm([{start:0,dur:.26,f1:523.25,vol:.26},{start:.12,dur:.26,f1:659.25,vol:.26},{start:.24,dur:.26,f1:783.99,vol:.26},{start:.36,dur:.45,f1:1046.5,vol:.30}])
+      };
+      const lead=Math.floor(.20*SPRITE_SR),gap=Math.floor(.35*SPRITE_SR);let tot=lead;
+      const ks=Object.keys(defs);ks.forEach(k=>tot+=defs[k].length+gap);
+      const big=new Float32Array(tot);let pos=lead;
+      ks.forEach(k=>{big.set(defs[k],pos);sfxMap[k]={start:pos/SPRITE_SR,durMs:Math.ceil((defs[k].length/SPRITE_SR)*1000)};pos+=defs[k].length+gap});
+      sfxSpriteUrl=encodeWavBlobUrl(big,SPRITE_SR);sfxAudio.src=sfxSpriteUrl;sfxAudio.load();
+    })();
+
+    function buildPhonemeSprite(){
+      const ks=Object.keys(decodedPcmMap);if(!ks.length)return;
+      const lead=Math.floor(.20*SPRITE_SR),gap=Math.floor(.42*SPRITE_SR);let tot=lead;
+      ks.forEach(g=>tot+=decodedPcmMap[g].length+gap);
+      const big=new Float32Array(tot);let pos=lead;
+      ks.forEach(g=>{big.set(decodedPcmMap[g],pos);spriteMap[g]={start:pos/SPRITE_SR,durMs:Math.ceil((decodedPcmMap[g].length/SPRITE_SR)*1000)};pos+=decodedPcmMap[g].length+gap});
+      spriteUrl=encodeWavBlobUrl(big,SPRITE_SR);spriteReady=true;spritePrimed=false;
+      if(phonemeAudio.paused){phonemeAudio.src=spriteUrl;phonemeAudio.load()}
     }
 
-    .confetti {
-      position: fixed;
-      top: -12px;
-      width: 11px;
-      height: 11px;
-      z-index: 400;
-      animation: fall linear forwards;
-      border-radius: 3px;
-      pointer-events: none;
+    function primeElementSilently(el,url,getPlayId,onPrimed){
+      if(!el||!url||!el.paused)return;const sid=getPlayId();
+      try{
+        if(el.src!==url)el.src=url;el.muted=true;try{el.currentTime=0}catch(e){}
+        const done=()=>{if(getPlayId()===sid){try{el.pause()}catch(e){}try{el.currentTime=0}catch(e){}}el.muted=false;if(onPrimed)onPrimed()};
+        const p=el.play();if(p&&p.then)p.then(done).catch(()=>{el.muted=false});else done();
+      }catch(e){el.muted=false}
     }
-    @keyframes fall {
-      to { transform: translateY(110vh) rotate(720deg); }
+    function ensureMediaUnlocked(){
+      if(isMicActive)return;setAudioSessionType('playback');
+      if(!sfxPrimed&&sfxSpriteUrl)primeElementSilently(sfxAudio,sfxSpriteUrl,()=>sfxPlayId,()=>{sfxPrimed=true});
+      if(spriteReady&&!spritePrimed&&spriteUrl)primeElementSilently(phonemeAudio,spriteUrl,()=>phonemePlayId,()=>{spritePrimed=true});
+    }
+    function initAllAudio(){ensureMediaUnlocked();if(!preloadStarted){preloadStarted=true;preloadAllPhonemes()}}
+    function cancelSpeechIfBusy(){try{if('speechSynthesis'in window&&(speechSynthesis.speaking||speechSynthesis.pending))speechSynthesis.cancel()}catch(e){}}
+
+    async function decodeAudioOffline(ab){
+      const Off=window.OfflineAudioContext||window.webkitOfflineAudioContext;
+      if(Off){try{const off=new Off(1,1,SPRITE_SR);return await new Promise((res,rej)=>{const r=off.decodeAudioData(ab.slice(0),res,rej);if(r&&r.then)r.then(res,rej)})}catch(e){}}
+      const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+      if(!tempDecodeCtx||tempDecodeCtx.state==='closed')tempDecodeCtx=new AC();
+      return await new Promise((res,rej)=>{const r=tempDecodeCtx.decodeAudioData(ab.slice(0),res,rej);if(r&&r.then)r.then(res,rej)});
     }
 
-    .spark-star {
-      position: fixed;
-      font-size: 20px;
-      z-index: 350;
-      pointer-events: none;
-      animation: floatBurst 0.65s ease-out forwards;
+    function trimAndNormalizePcm(buf){
+      const d=buf.getChannelData(0),sr=buf.sampleRate;let pk=0;
+      for(let i=0;i<d.length;i++){const a=Math.abs(d[i]);if(a>pk)pk=a}
+      if(pk<.001)return resampleLinear(d.slice(0),sr,SPRITE_SR);
+      const thr=Math.max(.004,pk*.04);let st=0,en=d.length;
+      for(let i=0;i<d.length;i++){if(Math.abs(d[i])>thr){st=Math.max(0,i-Math.floor(sr*.014));break}}
+      for(let i=d.length-1;i>st;i--){if(Math.abs(d[i])>thr){en=Math.min(d.length,i+Math.floor(sr*.045));break}}
+      const sl=(en-st<Math.floor(sr*.03))?d.slice(0):d.slice(st,en);
+      const rs=resampleLinear(sl,sr,SPRITE_SR);
+      let sp=0;for(let i=0;i<rs.length;i++){const a=Math.abs(rs[i]);if(a>sp)sp=a}
+      if(sp>.005){const g=Math.min(4,.90/sp);for(let i=0;i<rs.length;i++)rs[i]=Math.max(-.98,Math.min(.98,rs[i]*g))}
+      return applyShortFade(rs,SPRITE_SR,.006);
     }
 
-    /* =========================================
-       EKRANI (OVERLAYS)
-    ========================================= */
-    .overlay {
-      position: fixed;
-      inset: 0;
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      z-index: 100;
-      padding: max(20px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
-    }
-    .overlay-inner {
-      margin: auto 0;
-      width: 100%;
-      max-width: 460px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 13px;
-      position: relative;
-      z-index: 2;
+    async function loadSinglePhoneme(g){
+      const base=FILE_NAME_MAP[g]||g,capB=base[0].toUpperCase()+base.slice(1),capG=g[0].toUpperCase()+g.slice(1);
+      const cands=[...new Set([base,capB,g,capG,g.toUpperCase()])];
+      for(const name of cands){
+        try{
+          const resp=await fetch(`audio/${encodeURIComponent(name)}.m4a`);if(!resp.ok)continue;
+          const ab=await resp.arrayBuffer();if(!ab||ab.byteLength<256)continue;
+          try{
+            const dec=await decodeAudioOffline(ab);
+            if(dec&&dec.length>0){
+              const pcm=trimAndNormalizePcm(dec);decodedPcmMap[g]=pcm;
+              fallbackWavUrls[g]=encodeWavBlobUrl(pcm,SPRITE_SR);fallbackDurMs[g]=Math.ceil((pcm.length/SPRITE_SR)*1000);
+              loadedVoiceCount++;updateAudioBadge();return true;
+            }
+          }catch(de){fallbackWavUrls[g]=URL.createObjectURL(new Blob([ab],{type:'audio/mp4'}));fallbackDurMs[g]=750;return false}
+        }catch(e){}
+      }
+      return false;
     }
 
-    #start-overlay {
-      display: flex;
-      background: radial-gradient(circle at 50% 18%, #ffffff 0%, #fef3c7 52%, #fde68a 100%);
-      text-align: center;
-    }
-    #map-overlay {
-      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
-      color: #ffffff;
-      transition: background 0.45s ease;
-    }
-    #victory-overlay {
-      background: rgba(255, 251, 242, 0.98);
-      text-align: center;
-      z-index: 105;
-    }
-    #riddle-overlay {
-      background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 100%);
-      color: #ffffff;
-      z-index: 108;
-      text-align: center;
-    }
-    #album-overlay {
-      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
-      z-index: 110;
-      text-align: center;
-    }
-    #settings-overlay {
-      background: rgba(15, 23, 42, 0.96);
-      color: #ffffff;
-      z-index: 120;
+    async function preloadAllPhonemes(){
+      updateAudioBadge();await Promise.all(ALL_PHONEMES.map(g=>loadSinglePhoneme(g)));
+      if(tempDecodeCtx){try{tempDecodeCtx.close().catch(()=>{})}catch(e){}tempDecodeCtx=null}
+      buildPhonemeSprite();updateAudioBadge(true);
     }
 
-    .gear-btn {
-      position: fixed;
-      top: max(14px, env(safe-area-inset-top));
-      left: 14px;
-      width: 46px;
-      height: 46px;
-      border-radius: 15px;
-      background: rgba(255, 255, 255, 0.88);
-      border: 2px solid #fde68a;
-      color: #78350f;
-      font-size: 21px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.12);
-      z-index: 102;
-    }
-    .gear-btn:active { transform: scale(0.92); }
-
-    .main-btn {
-      background: linear-gradient(180deg, #34d399 0%, #16a34a 100%);
-      color: #ffffff;
-      border: none;
-      font-size: 21px;
-      font-weight: 900;
-      padding: 15px 30px;
-      border-radius: 22px;
-      box-shadow: 0 6px 0 #15803d, 0 12px 22px rgba(22, 163, 74, 0.28);
-      cursor: pointer;
-      margin: 3px;
-      width: 100%;
-      max-width: 316px;
-      letter-spacing: 0.4px;
-      transition: transform 0.1s ease, box-shadow 0.1s ease;
-    }
-    .main-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #15803d; }
-
-    .secondary-btn {
-      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
-      color: #78350f;
-      box-shadow: 0 6px 0 #b45309, 0 10px 18px rgba(245, 158, 11, 0.24);
-    }
-    .secondary-btn:active { box-shadow: 0 2px 0 #b45309; }
-
-    .chest-btn {
-      background: linear-gradient(180deg, #fbbf24 0%, #ea580c 100%);
-      color: #ffffff;
-      box-shadow: 0 6px 0 #9a3412, 0 10px 24px rgba(234, 88, 12, 0.38);
-    }
-    .chest-btn:active { box-shadow: 0 2px 0 #9a3412; }
-
-    .ghost-btn {
-      background: rgba(255, 255, 255, 0.12);
-      color: #e2e8f0;
-      border: 1.5px solid rgba(255, 255, 255, 0.22);
-      font-size: 15px;
-      font-weight: 700;
-      padding: 10px 20px;
-      border-radius: 16px;
-      cursor: pointer;
-    }
-    .ghost-btn:active { transform: scale(0.96); }
-
-    .hero-stage {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 170px;
-      height: 170px;
-    }
-    .hero-glow {
-      position: absolute;
-      inset: 8px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(253, 224, 71, 0) 72%);
-      pointer-events: none;
-    }
-    .hero-owl {
-      width: 152px;
-      height: 152px;
-      position: relative;
-      z-index: 2;
-      animation: gentleFloat 3.2s infinite ease-in-out;
-      filter: drop-shadow(0 12px 18px rgba(180, 83, 9, 0.22));
-      cursor: pointer;
-    }
-    .app-title {
-      font-size: 38px;
-      font-weight: 900;
-      margin: -4px 0 0;
-      color: #1e3a8a;
-      letter-spacing: -0.6px;
-    }
-    .app-subtitle {
-      margin: -4px 0 4px;
-      font-size: 16px;
-      font-weight: 700;
-      color: #92400e;
-    }
-    .stats-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 12px;
-      background: rgba(255, 255, 255, 0.88);
-      border: 2px solid #fde68a;
-      padding: 8px 18px;
-      border-radius: 999px;
-      font-size: 15px;
-      font-weight: 800;
-      color: #78350f;
-      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.08);
-    }
-    .version-tag {
-      margin-top: 6px;
-      font-size: 12px;
-      font-weight: 800;
-      color: #b45309;
-      opacity: 0.65;
+    function updateAudioBadge(fin=false){
+      const msg=loadedVoiceCount>0?`🎙️ Učitano tvojih glasova: ${loadedVoiceCount}/${ALL_PHONEMES.length}`:(fin?`🔊 Koristi ugrađeni glas (mapa audio/ prazna)`:`🎙️ Provjeravam snimljene glasove...`);
+      const col=loadedVoiceCount===ALL_PHONEMES.length?'#4ade80':(loadedVoiceCount>0?'#fde047':'#cbd5e1');
+      if($('audioStatusBadge')){$('audioStatusBadge').innerText=msg;$('audioStatusBadge').style.color=col}
+      if($('settingsAudioInfo')){$('settingsAudioInfo').innerText=msg;$('settingsAudioInfo').style.color=col}
     }
 
-    /* =========================================
-       KARTA I AMBIJENT
-    ========================================= */
-    .map-ambient {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 1;
-    }
-    .ambient-dot {
-      position: absolute;
-      border-radius: 50%;
-      background: rgba(255, 255, 255, 0.25);
-      animation: twinkle 3.2s infinite ease-in-out;
+    function stopCurrentPhoneme(){phonemePlayId++;clearTimeout(phonemeEndTimer);try{phonemeAudio.onended=null;phonemeAudio.onerror=null;if(!phonemeAudio.paused)phonemeAudio.pause()}catch(e){}}
+    function stopSfx(){sfxPlayId++;clearTimeout(sfxEndTimer);try{if(!sfxAudio.paused)sfxAudio.pause()}catch(e){}}
+
+    function playPhoneme(grapheme,onComplete=null,expectedToken=null,allowTts=true){
+      const g=grapheme.toLowerCase(),myId=++phonemePlayId;
+      clearTimeout(phonemeEndTimer);clearTimeout(speakTimer);cancelSpeechIfBusy();
+      if(!isMicActive)setAudioSessionType('playback');
+
+      if(spriteReady&&spriteUrl&&spriteMap[g]){
+        const seg=spriteMap[g];let done=false;
+        const finish=()=>{if(done||myId!==phonemePlayId)return;done=true;clearTimeout(phonemeEndTimer);try{phonemeAudio.pause()}catch(e){}if(expectedToken!==null&&expectedToken!==wordToken)return;if(onComplete)onComplete()};
+        const seekPlay=()=>{
+          if(myId!==phonemePlayId)return;phonemeAudio.muted=false;phonemeAudio.volume=1;
+          try{phonemeAudio.currentTime=seg.start}catch(e){}
+          if(phonemeAudio.paused){
+            phonemeEndTimer=setTimeout(finish,seg.durMs+650);
+            const p=phonemeAudio.play();
+            if(p&&p.then){
+              p.then(()=>{if(myId!==phonemePlayId)return;spritePrimed=true;clearTimeout(phonemeEndTimer);phonemeEndTimer=setTimeout(finish,seg.durMs+90)})
+               .catch(err=>{if(myId!==phonemePlayId||(err&&err.name==='AbortError'))return;spritePrimed=false;clearTimeout(phonemeEndTimer);done=true;if(allowTts)speakText(g,.85,onComplete,expectedToken);else if(onComplete&&(expectedToken===null||expectedToken===wordToken))onComplete()});
+            }else{clearTimeout(phonemeEndTimer);phonemeEndTimer=setTimeout(finish,seg.durMs+95)}
+          }else{phonemeEndTimer=setTimeout(finish,seg.durMs+95)}
+        };
+        if(phonemeAudio.src!==spriteUrl){phonemeAudio.src=spriteUrl;phonemeAudio.load()}
+        if(phonemeAudio.readyState>=2)seekPlay();
+        else{
+          phonemeAudio.muted=true;
+          const onR=()=>{phonemeAudio.removeEventListener('loadedmetadata',onR);phonemeAudio.removeEventListener('canplay',onR);if(myId!==phonemePlayId){phonemeAudio.muted=false;return}seekPlay()};
+          phonemeAudio.addEventListener('loadedmetadata',onR);phonemeAudio.addEventListener('canplay',onR);
+          try{const p=phonemeAudio.play();if(p&&p.catch)p.catch(()=>{phonemeAudio.muted=false})}catch(e){phonemeAudio.muted=false}
+        }
+        return;
+      }
+
+      const url=fallbackWavUrls[g];
+      if(url){
+        let done=false;
+        const finish=()=>{if(done||myId!==phonemePlayId)return;done=true;clearTimeout(phonemeEndTimer);phonemeAudio.onended=null;if(expectedToken!==null&&expectedToken!==wordToken)return;if(onComplete)onComplete()};
+        try{
+          phonemeAudio.muted=false;phonemeAudio.volume=1;phonemeAudio.onended=finish;
+          if(phonemeAudio.src!==url)phonemeAudio.src=url;else try{phonemeAudio.currentTime=0}catch(e){}
+          const p=phonemeAudio.play();if(p&&p.catch)p.catch(err=>{if(done||myId!==phonemePlayId||(err&&err.name==='AbortError'))return;done=true;clearTimeout(phonemeEndTimer);if(allowTts)speakText(g,.85,onComplete,expectedToken)});
+          phonemeEndTimer=setTimeout(finish,(fallbackDurMs[g]||650)+320);return;
+        }catch(e){}
+      }
+      if(allowTts)speakText(g,.85,onComplete,expectedToken);else if(onComplete)onComplete();
     }
 
-    .map-top-row {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-right: 58px;
+    function playSfx(name){
+      if(isMicActive||!sfxSpriteUrl||!sfxMap[name])return;
+      const seg=sfxMap[name],myId=++sfxPlayId;clearTimeout(sfxEndTimer);setAudioSessionType('playback');
+      const stopLater=ms=>{clearTimeout(sfxEndTimer);sfxEndTimer=setTimeout(()=>{if(myId!==sfxPlayId)return;try{sfxAudio.pause()}catch(e){}},ms)};
+      const seekPlay=()=>{
+        if(myId!==sfxPlayId)return;sfxAudio.muted=false;sfxAudio.volume=1;try{sfxAudio.currentTime=seg.start}catch(e){}
+        if(sfxAudio.paused){stopLater(seg.durMs+500);const p=sfxAudio.play();if(p&&p.then)p.then(()=>{if(myId!==sfxPlayId)return;sfxPrimed=true;stopLater(seg.durMs+80)}).catch(()=>{});else stopLater(seg.durMs+80)}
+        else stopLater(seg.durMs+80);
+      };
+      if(sfxAudio.src!==sfxSpriteUrl){sfxAudio.src=sfxSpriteUrl;sfxAudio.load()}
+      if(sfxAudio.readyState>=2)seekPlay();
+      else{const onR=()=>{sfxAudio.removeEventListener('loadedmetadata',onR);sfxAudio.removeEventListener('canplay',onR);if(myId===sfxPlayId)seekPlay()};sfxAudio.addEventListener('loadedmetadata',onR);sfxAudio.addEventListener('canplay',onR);try{const p=sfxAudio.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}}
     }
-    .map-badges-left {
-      display: flex;
-      gap: 6px;
-      align-items: center;
-    }
-    .map-star-badge {
-      background: rgba(15, 23, 42, 0.42);
-      border: 1.5px solid rgba(250, 204, 21, 0.5);
-      padding: 6px 11px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 800;
-      color: #fde047;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-    .map-album-mini {
-      background: rgba(255, 255, 255, 0.14);
-      border: 1.5px solid rgba(255, 255, 255, 0.24);
-      color: #ffffff;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
+    const playOwlHoot=()=>playSfx('hoot'),playSparkle=()=>playSfx('sparkle'),playFanfare=()=>playSfx('fanfare'),playSoftWrong=()=>playSfx('wrong'),playPop=()=>playSfx('pop');
+    function clearMicWatchdog(){clearTimeout(micWatchdogTimer);micWatchdogTimer=null}
+    function restorePlaybackAudio(){clearMicWatchdog();isMicActive=false;setAudioSessionType('playback')}
+
+    const phonemeMap={'š':'š.','č':'č.','ć':'ć.','ž':'ž.','đ':'đ.','c':'c.','lj':'lj','nj':'nj','dž':'dž'};
+    function speakText(text,rate=.85,onComplete=null,expectedToken=null){
+      try{
+        clearTimeout(speakTimer);
+        if(!('speechSynthesis'in window)){if((expectedToken===null||expectedToken===wordToken)&&onComplete)onComplete();return}
+        if(!isMicActive)setAudioSessionType('playback');
+        const busy=speechSynthesis.speaking||speechSynthesis.pending;if(busy)speechSynthesis.cancel();
+        const run=()=>{
+          if(expectedToken!==null&&expectedToken!==wordToken)return;
+          const u=new SpeechSynthesisUtterance(phonemeMap[text.toLowerCase()]||text);u.lang='hr-HR';u.rate=rate;
+          let done=false;const fin=()=>{if(done)return;done=true;if(!isMicActive)setAudioSessionType('playback');if(expectedToken!==null&&expectedToken!==wordToken)return;if(onComplete)onComplete()};
+          if(onComplete){u.onend=fin;u.onerror=fin;setTimeout(fin,1800)}
+          speechSynthesis.speak(u);
+        };
+        if(busy)speakTimer=setTimeout(run,60);else run();
+      }catch(e){if((expectedToken===null||expectedToken===wordToken)&&onComplete)onComplete()}
     }
 
-    .diff-bar {
-      display: flex;
-      gap: 6px;
-      background: rgba(15, 23, 42, 0.52);
-      padding: 5px;
-      border-radius: 16px;
-      border: 1.5px solid rgba(255, 255, 255, 0.15);
+    // SOVICA I KONFETI
+    const owlCompanion=$('owlCompanion');let owlTimer;
+    function resetOwl(){if(!owlCompanion)return;owlCompanion.classList.remove("owl-sleep","owl-dance");refreshAllOwls(false);clearTimeout(owlTimer);owlTimer=setTimeout(()=>{owlCompanion.classList.add("owl-sleep");refreshAllOwls(true)},14000)}
+    function showOwlBubble(t){const b=$('owlBubble');if(!b||!owlCompanion.classList.contains('visible'))return;b.innerText=t;b.classList.add('show');clearTimeout(bubbleTimer);bubbleTimer=setTimeout(()=>b.classList.remove('show'),1800)}
+    function petOwl(fromHero=false){initAllAudio();resetOwl();playOwlHoot();if(!fromHero){owlCompanion.classList.remove("owl-pop");void owlCompanion.offsetWidth;owlCompanion.classList.add("owl-pop");showOwlBubble(OWL_PHRASES[Math.floor(Math.random()*OWL_PHRASES.length)])}else burstStarsAtElement($('heroOwlBox'))}
+    function triggerOwlDance(){if(!owlCompanion)return;owlCompanion.classList.remove("owl-sleep");refreshAllOwls(false);owlCompanion.classList.add("owl-dance");showOwlBubble("Bravo! ⭐");setTimeout(resetOwl,2600)}
+
+    window.addEventListener('touchend',()=>{if(!isMicActive&&(!spritePrimed||!sfxPrimed))ensureMediaUnlocked()},{passive:true});
+    window.addEventListener('click',()=>{if(!isMicActive&&(!spritePrimed||!sfxPrimed))ensureMediaUnlocked()},{passive:true});
+    window.addEventListener('pointerdown',()=>{if(owlCompanion&&owlCompanion.classList.contains("owl-sleep"))resetOwl();else{clearTimeout(owlTimer);owlTimer=setTimeout(()=>{if(owlCompanion){owlCompanion.classList.add("owl-sleep");refreshAllOwls(true)}},14000)}},{passive:true});
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!isMicActive){spritePrimed=false;sfxPrimed=false;setAudioSessionType('playback')}});
+
+    function shootConfetti(cnt=65){
+      const cols=['#ef4444','#3b82f6','#22c55e','#facc15','#a855f7','#fb923c'];
+      for(let i=0;i<cnt;i++){const c=document.createElement('div');c.className='confetti';c.style.left=Math.random()*100+'vw';c.style.backgroundColor=cols[i%cols.length];c.style.animationDuration=(Math.random()*1.8+1.8)+'s';document.body.appendChild(c);setTimeout(()=>c.remove(),3800)}
     }
-    .diff-btn {
-      background: transparent;
-      color: #cbd5e1;
-      border: none;
-      padding: 8px 13px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 800;
-      cursor: pointer;
-      transition: all 0.2s ease;
+    function splitGraphemes(w){
+      const l=w.toLowerCase(),r=[];
+      for(let i=0;i<l.length;i++){if(i<l.length-1){const p=l[i]+l[i+1];if(p==="lj"||p==="nj"||p==="dž"){r.push(p);i++;continue}}r.push(l[i])}
+      return r;
     }
-    .diff-btn.active {
-      background: #3b82f6;
-      color: #ffffff;
-      box-shadow: 0 3px 10px rgba(59, 130, 246, 0.5);
+    const applyVowelStyle=(el,g)=>{if(colorVowels&&VOWELS.includes(g.toLowerCase()))el.classList.add('vowel-char')};
+    const updateStartStats=()=>{if($('startStatsPill'))$('startStatsPill').innerText=`⭐ ${totalStars}  •  🧰 ${solvedPuzzles.length} / ${PUZZLES.length}  •  🔥 ${dailyStreak}`};
+
+    // ALBUM I ORMAR
+    function openAlbum(ret='start',tab='puzzles'){albumReturnTarget=ret;setCornerOwlVisible(false);$('album-overlay').style.display='flex';switchAlbumTab(tab);renderAlbumGrid();renderWardrobeGrid()}
+    function switchAlbumTab(t){const p=t==='puzzles';$('tabPuzzlesBtn').classList.toggle('active',p);$('tabWardrobeBtn').classList.toggle('active',!p);$('albumPuzzlesPane').style.display=p?'flex':'none';$('albumWardrobePane').style.display=p?'none':'flex';if(!p)refreshAllOwls(false)}
+    function renderAlbumGrid(){
+      $('albumProgressText').innerText=`Riješeno zagonetki: ${solvedPuzzles.length} / ${PUZZLES.length}`;
+      const g=$('albumGrid');g.innerHTML="";
+      PUZZLES.forEach(p=>{
+        const c=document.createElement("div");c.className="puzzle-album-card";
+        if(solvedPuzzles.includes(p.id)){c.classList.add("unlocked");c.innerHTML=`<div class="album-main-icon">${p.icon}</div><div class="album-title">${p.answer.toUpperCase()}</div><div class="album-clues">${p.clues.map(x=>x.icon).join(' ')}</div>`;c.onclick=()=>{initAllAudio();speakText(p.answer,.85)}}
+        else c.innerHTML=`<div class="album-main-icon">🔒</div><div class="album-title">???</div><div class="album-clues">? ? ? ?</div>`;
+        g.appendChild(c);
+      });
+    }
+    function renderWardrobeGrid(){
+      const g=$('hatGrid');g.innerHTML="";
+      [{id:'none',name:'Bez kape',u:true},...PUZZLES.map(p=>({id:p.id,name:p.hatName,u:solvedPuzzles.includes(p.id)}))].forEach(it=>{
+        const c=document.createElement('div');c.className='hat-card'+(it.u?' unlocked':'')+(equippedHat===it.id?' equipped':'');
+        if(it.u){c.innerHTML=`<div style="width:54px;height:54px">${renderOwlSvg(it.id,false)}</div><div class="hat-label">${it.name}</div>`;c.onclick=()=>{initAllAudio();equippedHat=it.id;safeSave('jakovOwlHat',equippedHat);refreshAllOwls(false);renderWardrobeGrid();playSparkle();burstStarsAtElement($('wardrobeOwlPreview'))}}
+        else c.innerHTML=`<div style="width:54px;height:54px;display:flex;align-items:center;justify-content:center;font-size:28px">🔒</div><div class="hat-label">???</div>`;
+        g.appendChild(c);
+      });
+    }
+    function openWardrobeFromRiddle(){$('riddle-overlay').style.display='none';openAlbum('map','wardrobe')}
+    function closeAlbum(){$('album-overlay').style.display='none';if(albumReturnTarget==='map'){renderMap();$('map-overlay').style.display='flex';setCornerOwlVisible(true)}else{updateStartStats();setCornerOwlVisible(false)}}
+
+    // RODITELJSKI KUTAK
+    function openSettings(){
+      initAllAudio();setCornerOwlVisible(false);resetConfirmArmed=false;$('resetProgressBtn').innerText='Obriši napredak';$('settingsMsg').innerText='';
+      $('transferCodeInput').value=buildTransferCode();$('statWordsRead').innerText=wordsReadCount;$('statStars').innerText=totalStars;$('statStreak').innerText=dailyStreak;
+      updateMicToggleUI();updateVowelToggleUI();updateAudioBadge(preloadStarted);$('settings-overlay').style.display='flex';
+    }
+    function closeSettings(){$('settings-overlay').style.display='none';updateStartStats()}
+    function updateMicToggleUI(){const b=$('micToggleBtn');b.className='toggle-pill '+(micEnabled?'on':'off');b.innerText=micEnabled?'UKLJUČEN':'ISKLJUČEN'}
+    function toggleMicSetting(){micEnabled=!micEnabled;safeSave('jakovMicEnabled',micEnabled);updateMicToggleUI();playPop()}
+    function updateVowelToggleUI(){const b=$('vowelToggleBtn');b.className='toggle-pill '+(colorVowels?'on':'off');b.innerText=colorVowels?'UKLJUČENO':'ISKLJUČENO'}
+    function toggleVowelSetting(){colorVowels=!colorVowels;safeSave('jakovColorVowels',colorVowels);updateVowelToggleUI();playPop()}
+    function testSettingsAudio(){initAllAudio();playPhoneme('a');$('settingsMsg').style.color='#4ade80';$('settingsMsg').innerText='Pušteno slovo A!'}
+    function buildTransferCode(){try{return'SOVA1-'+btoa(unescape(encodeURIComponent(JSON.stringify({d:difficulty,s:solvedPuzzles,p:currentPuzzleIdx,c:currentClues,h:equippedHat,st:totalStars,w:wordsReadCount,m:micEnabled?1:0,v:colorVowels?1:0}))))}catch(e){return''}}
+    function copyTransferCode(){
+      const code=buildTransferCode(),inp=$('transferCodeInput'),msg=$('settingsMsg');inp.value=code;
+      const fallback=()=>{inp.select();msg.style.color='#fde047';msg.innerText='Kod je označen — odaberi Kopiraj.'};
+      try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(()=>{msg.style.color='#4ade80';msg.innerText='Kod kopiran! Zalijepi ga na drugom uređaju.'}).catch(fallback);else fallback()}catch(e){fallback()}
+    }
+    function importTransferCode(){
+      const raw=$('transferCodeInput').value.trim(),msg=$('settingsMsg');
+      if(!raw.startsWith('SOVA1-')){msg.style.color='#f87171';msg.innerText='Kod mora počinjati sa SOVA1-';return}
+      try{
+        const d=JSON.parse(decodeURIComponent(escape(atob(raw.slice(6)))));if(!Array.isArray(d.s)||!Array.isArray(d.c))throw 0;
+        difficulty=(d.d>=0&&d.d<=2)?d.d:0;solvedPuzzles=d.s.filter(id=>PUZZLES.some(p=>p.id===id));
+        currentPuzzleIdx=(d.p>=0&&d.p<PUZZLES.length)?d.p:0;currentClues=d.c.filter(n=>Number.isInteger(n)&&n>=0&&n<=3);
+        equippedHat=typeof d.h==='string'?d.h:'none';totalStars=Number.isInteger(d.st)&&d.st>=0?d.st:0;
+        if(Number.isInteger(d.w)&&d.w>=0)wordsReadCount=d.w;if(typeof d.m==='number')micEnabled=d.m===1;if(typeof d.v==='number')colorVowels=d.v===1;
+        safeSave('jakovDifficulty',difficulty);safeSave('jakovSolvedPuzzles',solvedPuzzles);safeSave('jakovCurrentPuzzleIdx',currentPuzzleIdx);
+        safeSave('jakovCurrentClues',currentClues);safeSave('jakovOwlHat',equippedHat);safeSave('jakovTotalStars',totalStars);
+        safeSave('jakovWordsRead',wordsReadCount);safeSave('jakovMicEnabled',micEnabled);safeSave('jakovColorVowels',colorVowels);
+        pickNextDefaultLevel();refreshAllOwls(false);updateMicToggleUI();updateVowelToggleUI();updateStartStats();
+        $('statWordsRead').innerText=wordsReadCount;$('statStars').innerText=totalStars;playSparkle();
+        msg.style.color='#4ade80';msg.innerText=`Napredak učitan! (${solvedPuzzles.length}/${PUZZLES.length} zagonetki)`;
+      }catch(e){msg.style.color='#f87171';msg.innerText='Neispravan kod — provjeri da je cijeli kopiran.'}
+    }
+    function handleResetClick(){
+      const b=$('resetProgressBtn'),m=$('settingsMsg');
+      if(!resetConfirmArmed){resetConfirmArmed=true;b.innerText='Dodirni opet za potvrdu!';m.style.color='#fde047';m.innerText='Ovo briše sve zagonetke i kape na ovom uređaju.';return}
+      resetConfirmArmed=false;solvedPuzzles=[];currentPuzzleIdx=0;currentClues=[];equippedHat='none';totalStars=0;wordsReadCount=0;mistakeWords=[];
+      ['jakovSolvedPuzzles','jakovCurrentClues','jakovMistakeWords'].forEach(k=>safeSave(k,[]));
+      safeSave('jakovCurrentPuzzleIdx',0);safeSave('jakovOwlHat','none');safeSave('jakovTotalStars',0);safeSave('jakovWordsRead',0);
+      pickNextDefaultLevel();refreshAllOwls(false);updateStartStats();$('statWordsRead').innerText=0;$('statStars').innerText=0;
+      b.innerText='Obriši napredak';$('transferCodeInput').value=buildTransferCode();m.style.color='#4ade80';m.innerText='Napredak je vraćen na početak.';
     }
 
-    .clue-bar {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      margin: 2px 0;
+    // KARTA
+    function initApp(){$('start-overlay').style.display='none';buildMapAmbient();pickNextDefaultLevel();renderMap();$('map-overlay').style.display='flex';setCornerOwlVisible(true);try{initAllAudio()}catch(e){}try{resetOwl()}catch(e){}try{playPop()}catch(e){}}
+    function returnToMain(){$('map-overlay').style.display='none';setCornerOwlVisible(false);updateStartStats();$('start-overlay').style.display='flex'}
+    function setDifficulty(l){difficulty=l;safeSave('jakovDifficulty',l);playPop();renderMap()}
+    function selectLevel(l){selectedLevel=l;playPop();renderMap()}
+    function onChestClick(){if(allCluesCollected())openRiddle();else{const r=4-currentClues.length;$('mapHint').innerText=`Skupi još ${r} ${r===1?'trag':'traga'} da otključaš škrinju!`;playSoftWrong()}}
+    function renderClueBar(id,light=false){
+      const b=$(id),p=getActivePuzzle();if(!b)return;b.innerHTML="";
+      for(let i=0;i<4;i++){const s=document.createElement("div");s.className="clue-slot"+(light?" light":"");if(currentClues.includes(i)){s.classList.add("unlocked");s.innerText=p.clues[i].icon}else s.innerText="?";b.appendChild(s)}
     }
-    .clue-slot {
-      width: 56px;
-      height: 56px;
-      border-radius: 16px;
-      background: rgba(15, 23, 42, 0.45);
-      border: 2.5px dashed rgba(255, 255, 255, 0.3);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 28px;
-      color: rgba(255, 255, 255, 0.45);
-      font-weight: 900;
-      transition: all 0.3s ease;
-    }
-    .clue-slot.unlocked {
-      background: linear-gradient(180deg, #fef08a 0%, #fde047 100%);
-      border: 2.5px solid #f59e0b;
-      color: #1e293b;
-      box-shadow: 0 4px 12px rgba(250, 204, 21, 0.38);
-      animation: popIn 0.35s ease;
-    }
-    .clue-slot.light {
-      background: #f1f5f9;
-      border-color: #cbd5e1;
-      color: #94a3b8;
-    }
-    .clue-slot.light.unlocked {
-      background: linear-gradient(180deg, #fef08a 0%, #fde047 100%);
-      border-color: #eab308;
+    function renderMap(){
+      const p=getActivePuzzle();$('map-overlay').style.background=p.themeBg;$('mapStarBadge').innerText=`⭐ ${totalStars}`;$('mapStreakBadge').innerText=`🔥 ${dailyStreak}`;
+      $('mapTitle').innerText=solvedPuzzles.length>=PUZZLES.length?`🏆 Sve zagonetke riješene!`:`Zagonetka ${currentPuzzleIdx+1} / ${PUZZLES.length}`;
+      for(let d=0;d<3;d++)$(`diff-${d}`).classList.toggle('active',d===difficulty);
+      renderClueBar('mapClueBar',false);const ready=allCluesCollected();
+      for(let i=0;i<4;i++){
+        const n=$(`map-node-${i}`);n.className="map-node";const done=currentClues.includes(i);
+        if(done){n.classList.add("completed");n.innerHTML=`${p.clues[i].icon}<span class="map-node-label">${p.clues[i].word.toUpperCase()}</span>`}else n.innerHTML=`${i+1}`;
+        if(!ready&&i===selectedLevel)n.classList.add("active");
+      }
+      const ch=$('map-node-4');ch.className="map-node "+(ready?"chest-ready":"chest-locked");ch.innerText="🧰";
+      const btn=$('playLevelBtn');
+      if(ready){$('mapHint').innerText="Sva 4 traga su skupljena! Otvori škrinju!";btn.className="main-btn chest-btn";btn.innerText="OTVORI ŠKRINJU 🧰";btn.onclick=openRiddle}
+      else{const r=4-currentClues.length;$('mapHint').innerText=`Još ${r} ${r===1?'trag':'traga'} do tajne škrinje!`;btn.className="main-btn";btn.innerText=`IGRAJ OTOK ${selectedLevel+1} ▶️`;btn.onclick=startLevel}
     }
 
-    .map-hint {
-      font-size: 15px;
-      font-weight: 700;
-      color: #f1f5f9;
-      min-height: 22px;
-      text-align: center;
-      margin: 0;
+    // OTOK
+    function startLevel(){
+      if(selectedLevel>=4)pickNextDefaultLevel();if(allCluesCollected()&&selectedLevel>=4){openRiddle();return}
+      wordToken++;blendToken++;restorePlaybackAudio();initAllAudio();
+      $('map-overlay').style.display='none';$('gameCard').style.display='flex';setCornerOwlVisible(true);
+      solvedWords=new Set();perfectWords=new Set();
+      const tr=$("progress-tracker");tr.innerHTML="";for(let i=0;i<WORDS_PER_ISLAND;i++){const d=document.createElement("div");d.className="progress-dot";d.id=`pdot-${i}`;tr.appendChild(d)}
+      const clue=getActivePuzzle().clues[Math.min(selectedLevel,3)];
+      const lens=difficulty===1?[4,5]:(difficulty===2?[5,6]:[3,4]);
+      const full=ALL_WORDS.filter(x=>x.word!==clue.word&&lens.includes(splitGraphemes(x.word).length));
+      let fresh=full.filter(x=>!recentSessionWords.has(x.word));if(fresh.length<2){recentSessionWords.clear();fresh=[...full]}
+      fresh.sort(()=>Math.random()-.5);
+      const rev=fresh.filter(x=>mistakeWords.includes(x.word));let p1=fresh[0],p2=fresh[1];
+      if(rev.length&&Math.random()<.6){p1=rev[0];p2=fresh.find(x=>x.word!==p1.word)||fresh[1]}
+      recentSessionWords.add(p1.word);recentSessionWords.add(p2.word);
+      currentLevelWords=[{word:p1.word,icon:p1.icon,isClue:false,mode:'scramble'},{word:p2.word,icon:p2.icon,isClue:false,mode:'missing'},{word:clue.word,icon:clue.icon,isClue:true,mode:difficulty>=1?'scramble-hard':'scramble'}];
+      wordIndex=0;loadWord();
+    }
+    function updateTracker(){
+      currentLevelWords.forEach((it,i)=>{const d=$(`pdot-${i}`);if(!d)return;d.className='progress-dot';if(solvedWords.has(it.word)){if(perfectWords.has(it.word)){d.classList.add('perfect');d.innerText='★'}else{d.classList.add('active');d.innerText='✓'}}else d.innerText=''});
+    }
+    function abortMicSafely(){const w=isMicActive;clearMicWatchdog();if(recognition&&w){isAbortingMic=true;try{recognition.abort()}catch(e){isAbortingMic=false}}if(w)restorePlaybackAudio()}
+    function openMapFromGame(){wordToken++;blendToken++;isDragging=false;stopCurrentPhoneme();stopSfx();clearTimeout(speakTimer);cancelSpeechIfBusy();abortMicSafely();$('gameCard').style.display='none';$('progress-tracker').innerHTML='';renderMap();$('map-overlay').style.display='flex';setCornerOwlVisible(true)}
+
+    function showIslandVictory(){
+      const p=getActivePuzzle(),idx=Math.min(selectedLevel,3),isNew=!currentClues.includes(idx);
+      if(isNew){currentClues.push(idx);currentClues.sort((a,b)=>a-b);safeSave('jakovCurrentClues',currentClues)}
+      const cl=p.clues[idx];$('rewardEmoji').innerText=cl.icon;renderClueBar('victoryClueBar',true);
+      const t=$('victoryTitle'),s=$('victorySubtitle'),b=$('victoryNextBtn');
+      if(allCluesCollected()){t.innerText="SVA 4 TRAGA SKUPLJENA!";s.innerText=`Otkrio si i zadnji trag (${cl.word.toUpperCase()})! Škrinja je spremna!`;b.className="main-btn chest-btn";b.innerText="OTVORI ŠKRINJU! 🧰"}
+      else{const r=4-currentClues.length;t.innerText=isNew?`OTKRIVEN TRAG: ${cl.word.toUpperCase()}!`:"ODLIČNA VJEŽBA!";s.innerText=`Još ${r} ${r===1?'trag':'traga'} do tajne škrinje!`;b.className="main-btn";b.innerText="NASTAVI NA KARTU 🗺️"}
+      $('victory-overlay').style.display='flex';shootConfetti(70);playFanfare();
+    }
+    function afterIslandVictory(){ensureMediaUnlocked();$('victory-overlay').style.display='none';$('gameCard').style.display='none';$('progress-tracker').innerHTML='';if(allCluesCollected())openRiddle();else{pickNextDefaultLevel();renderMap();$('map-overlay').style.display='flex'}}
+
+    // ŠKRINJA / ZAGONETKA
+    function openRiddle(){
+      riddleToken++;blendToken++;riddleSolved=false;stopCurrentPhoneme();stopSfx();clearTimeout(speakTimer);cancelSpeechIfBusy();restorePlaybackAudio();ensureMediaUnlocked();
+      $('map-overlay').style.display='none';$('victory-overlay').style.display='none';$('riddle-overlay').style.display='flex';setCornerOwlVisible(true);
+      const p=getActivePuzzle();$('riddleStatus').innerText="Što spaja ove 4 slike? Pročitaj i odaberi!";
+      $('riddleReveal').style.display='none';$('nextPuzzleBtn').style.display='none';$('riddleToAlbumBtn').style.display='none';$('riddleBackBtn').style.display='inline-block';
+      const gr=$('riddleGrid');gr.innerHTML="";
+      p.clues.forEach(co=>{const c=document.createElement('div');c.className='riddle-clue-card';c.innerText=co.icon;c.onclick=()=>{initAllAudio();speakText(co.word,.88)};gr.appendChild(c)});
+      const dist=PUZZLES.filter(x=>x.id!==p.id).sort(()=>Math.random()-.5).slice(0,2);
+      const choices=[p,...dist].sort(()=>Math.random()-.5);
+      const ob=$('riddleOptions');ob.innerHTML="";
+      choices.forEach((ch,idx)=>{
+        const row=document.createElement('div');row.className='riddle-row';
+        const wb=document.createElement('button');wb.className='riddle-word-btn';
+        splitGraphemes(ch.answer).forEach((g,gi)=>{const sp=document.createElement('span');sp.className='riddle-char';applyVowelStyle(sp,g);sp.id=`rchar-${idx}-${gi}`;sp.innerText=g.toUpperCase();wb.appendChild(sp)});
+        wb.onclick=()=>onRiddleChoice(wb,ch);
+        const hb=document.createElement('button');hb.className='riddle-help-btn';hb.innerText='🔤';hb.onclick=()=>spellRiddleWord(idx,ch.answer);
+        row.appendChild(wb);row.appendChild(hb);ob.appendChild(row);
+      });
+    }
+    function spellRiddleWord(ci,w){
+      if(riddleSolved)return;initAllAudio();const mt=++riddleToken,parts=splitGraphemes(w);
+      (function step(i){
+        if(mt!==riddleToken||riddleSolved)return;document.querySelectorAll('.riddle-char').forEach(e=>e.classList.remove('speaking'));
+        if(i>=parts.length)return;const e=$(`rchar-${ci}-${i}`);if(e)e.classList.add('speaking');
+        playPhoneme(parts[i],()=>setTimeout(()=>step(i+1),130));
+      })(0);
+    }
+    function onRiddleChoice(btn,ch){
+      if(riddleSolved)return;initAllAudio();const p=getActivePuzzle();
+      if(ch.id===p.id){
+        riddleSolved=true;riddleToken++;stopCurrentPhoneme();document.querySelectorAll('.riddle-char').forEach(e=>e.classList.remove('speaking'));
+        btn.classList.add('correct');$('riddleStatus').innerText="Bravo! Otvorio si škrinju!";$('riddleRevealIcon').innerText=p.icon;$('riddleRevealWord').innerText=p.answer.toUpperCase();
+        $('rewardHatName').innerText=p.hatName;$('rewardHatOwl').innerHTML=renderOwlSvg(p.id,false);$('riddleReveal').style.display='flex';$('riddleBackBtn').style.display='none';
+        if(!solvedPuzzles.includes(p.id)){solvedPuzzles.push(p.id);safeSave('jakovSolvedPuzzles',solvedPuzzles)}
+        equippedHat=p.id;safeSave('jakovOwlHat',equippedHat);totalStars+=5;safeSave('jakovTotalStars',totalStars);refreshAllOwls(false);
+        let nx=(currentPuzzleIdx+1)%PUZZLES.length;for(let st=1;st<=PUZZLES.length;st++){const ca=(currentPuzzleIdx+st)%PUZZLES.length;if(!solvedPuzzles.includes(PUZZLES[ca].id)){nx=ca;break}}
+        currentPuzzleIdx=nx;currentClues=[];safeSave('jakovCurrentPuzzleIdx',currentPuzzleIdx);safeSave('jakovCurrentClues',currentClues);pickNextDefaultLevel();
+        shootConfetti(90);playFanfare();triggerOwlDance();setTimeout(()=>speakText("Bravo! "+p.answer,.85),450);
+        $('nextPuzzleBtn').style.display='block';$('riddleToAlbumBtn').style.display='block';
+      }else{
+        riddleToken++;stopCurrentPhoneme();document.querySelectorAll('.riddle-char').forEach(e=>e.classList.remove('speaking'));playSoftWrong();
+        btn.classList.remove('wrong');void btn.offsetWidth;btn.classList.add('wrong');$('riddleStatus').innerText="Nije ta riječ! Pokušaj drugu.";
+      }
+    }
+    function continueAfterRiddle(){riddleToken++;stopCurrentPhoneme();$('riddle-overlay').style.display='none';renderMap();$('map-overlay').style.display='flex'}
+    function closeRiddleToMap(){continueAfterRiddle()}
+
+    // RIJEČI I FAZE
+    $("backToMapBtn").onclick=openMapFromGame;
+    $("prevWordBtn").onclick=()=>{ensureMediaUnlocked();if(!currentLevelWords.length)return;wordIndex=(wordIndex-1+currentLevelWords.length)%currentLevelWords.length;loadWord()};
+    $("nextWordBtn").onclick=()=>{ensureMediaUnlocked();if(!currentLevelWords.length)return;wordIndex=(wordIndex+1)%currentLevelWords.length;loadWord()};
+    function showStage(id){document.querySelectorAll(".stage").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
+
+    function loadWord(){
+      wordToken++;blendToken++;isDragging=false;stopCurrentPhoneme();stopSfx();clearTimeout(speakTimer);cancelSpeechIfBusy();abortMicSafely();
+      const it=currentLevelWords[wordIndex];graphemes=splitGraphemes(it.word);placedLetters=[];visitedLetters=new Set();micAttempts=0;wordHadMistake=false;
+      $('clueWordBanner').style.display=it.isClue?'inline-flex':'none';showStage("stageSlider");
+      const sb=$("sliderWordBox");sb.innerHTML="";
+      graphemes.forEach((g,i)=>{const n=document.createElement("div");n.className="letter-node";applyVowelStyle(n,g);n.id=`letter-${i}`;n.innerText=g.toUpperCase();n.onclick=()=>{blendToken++;activateLetter(i,true)};sb.appendChild(n)});
+      $("sliderStatus").innerText="Povuci zvjezdicu ispod svakog slova!";
+      const gtm=$("goToMicBtn");gtm.style.display="none";gtm.innerText=(micEnabled&&recognition)?"Pročitaj naglas 🎤":"Pronađi sliku 🖼️";
+      resetSliderHandle(false);
+      const mi=$("micMysteryImage");mi.innerText=it.icon;mi.className="result-display hidden-content";
+      const mb=$("micBtn");mb.style.display=(micEnabled&&recognition)?"flex":"none";mb.className="mic-button";mb.innerText="🎤";
+      $("micStatusText").innerText="Dodirni mikrofon i reci riječ!";$("heardText").innerText="";
+      $("picFallbackContainer").style.display="none";$("picFallbackContainer").innerHTML="";$("goToSpellBtn").style.display="none";$("showPicFallbackBtn").style.display="none";
+      $("spellImage").innerText=it.icon;setupSpellingStage();
     }
 
-    .map-container {
-      position: relative;
-      width: 308px;
-      height: 320px;
-      margin: 2px 0;
-      flex-shrink: 0;
+    // 1. FAZA: GPU SLAJDER
+    const track=$("track"),trackFill=$("trackFill"),handle=$("sliderHandle");
+    let isDragging=false,trackRect=null,lastActiveIndex=-1,lastTouchTs=0;
+    function applyHandleVisual(pos,w){const sw=Math.max(68,w||300);handle.style.transform=`translate3d(${pos}px,0,0)`;trackFill.style.transform=`scaleX(${Math.min(1,Math.max(.12,(pos+34)/sw))})`}
+    function resetSliderHandle(anim=true){handle.classList.toggle("snapping",anim);trackFill.classList.toggle("snapping",anim);applyHandleVisual(0,track.offsetWidth||300);lastActiveIndex=-1;document.querySelectorAll(".letter-node").forEach(n=>n.classList.remove("active"))}
+    function positionSliderAtIndex(idx){const w=track.offsetWidth||300,mp=Math.max(0,w-68),pos=Math.round((graphemes.length>1?idx/(graphemes.length-1):0)*mp);handle.classList.add("snapping");trackFill.classList.add("snapping");applyHandleVisual(pos,w)}
+    function activateLetter(idx,allowTts=false){
+      if(idx<0||idx>=graphemes.length)return;visitedLetters.add(idx);
+      document.querySelectorAll(".letter-node").forEach((n,i)=>{if(i===idx){n.classList.add("active","visited")}else n.classList.remove("active")});
+      playPhoneme(graphemes[idx],null,wordToken,allowTts||loadedVoiceCount===0);
+      if(visitedLetters.size>=graphemes.length){$("sliderStatus").innerText="Super! Možeš opet klizati ili dalje!";$("goToMicBtn").style.display="block"}
     }
-    .map-node {
-      position: absolute;
-      width: 68px;
-      height: 68px;
-      border-radius: 50%;
-      background: rgba(30, 41, 59, 0.88);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 28px;
-      font-weight: 900;
-      color: #e2e8f0;
-      border: 4px solid rgba(255, 255, 255, 0.28);
-      z-index: 2;
-      transition: all 0.25s ease;
-      cursor: pointer;
-      box-shadow: 0 7px 16px rgba(0, 0, 0, 0.3);
+    function playAutoBlend(){
+      initAllAudio();const mb=++blendToken,mw=wordToken;$("sliderStatus").innerText="Slušaj kako se glasovi spajaju...";
+      (function step(i){
+        if(mb!==blendToken||mw!==wordToken)return;
+        if(i>=graphemes.length){resetSliderHandle(true);$("sliderStatus").innerText="Super! Možeš opet klizati ili dalje!";$("goToMicBtn").style.display="block";return}
+        visitedLetters.add(i);positionSliderAtIndex(i);
+        document.querySelectorAll(".letter-node").forEach((n,ix)=>{n.classList.toggle("active",ix===i);if(ix===i)n.classList.add("visited")});
+        playPhoneme(graphemes[i],()=>setTimeout(()=>step(i+1),85),mw,true);
+      })(0);
     }
-    .map-node.completed {
-      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
-      color: #78350f;
-      border-color: #ffffff;
-      font-size: 32px;
+    function updateSliderFromX(cx){
+      const r=trackRect||track.getBoundingClientRect(),mp=Math.max(1,r.width-68);let pos=cx-r.left-34;if(pos<0)pos=0;if(pos>mp)pos=mp;
+      applyHandleVisual(pos,r.width);
+      const idx=Math.min(graphemes.length-1,Math.floor((pos/mp)*graphemes.length));
+      if(idx!==lastActiveIndex){lastActiveIndex=idx;activateLetter(idx,false)}
     }
-    .map-node.active {
-      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
-      color: #ffffff;
-      border-color: #ffffff;
-      animation: pulseNode 1.6s infinite;
-      transform: scale(1.14);
-    }
-    .map-node.active.completed {
-      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
-      border-color: #4ade80;
-    }
-    .map-node.chest-locked { opacity: 0.72; }
-    .map-node.chest-ready {
-      background: linear-gradient(180deg, #fbbf24 0%, #ea580c 100%);
-      border-color: #fef08a;
-      color: #ffffff;
-      animation: shakeChest 1.5s infinite;
-      box-shadow: 0 0 26px rgba(250, 204, 21, 0.85);
-    }
-    .map-node-label {
-      position: absolute;
-      bottom: -20px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-size: 11px;
-      font-weight: 800;
-      color: rgba(255, 255, 255, 0.85);
-      background: rgba(15, 23, 42, 0.65);
-      padding: 2px 7px;
-      border-radius: 999px;
-      white-space: nowrap;
-      pointer-events: none;
-    }
+    function startSliderDrag(cx){blendToken++;if(!preloadStarted)initAllAudio();trackRect=track.getBoundingClientRect();isDragging=true;lastActiveIndex=-1;handle.classList.remove("snapping");trackFill.classList.remove("snapping");updateSliderFromX(cx)}
+    function endSliderDrag(){if(!isDragging)return;isDragging=false;trackRect=null;resetSliderHandle(true)}
+    track.addEventListener("touchstart",e=>{if(!e.touches||!e.touches.length)return;lastTouchTs=performance.now();e.preventDefault();startSliderDrag(e.touches[0].clientX)},{passive:false});
+    window.addEventListener("touchmove",e=>{if(!isDragging||!e.touches||!e.touches.length)return;lastTouchTs=performance.now();e.preventDefault();updateSliderFromX(e.touches[0].clientX)},{passive:false});
+    window.addEventListener("touchend",()=>{if(!isDragging)return;lastTouchTs=performance.now();endSliderDrag()});
+    window.addEventListener("touchcancel",()=>{if(!isDragging)return;lastTouchTs=performance.now();endSliderDrag()});
+    track.addEventListener("mousedown",e=>{if(performance.now()-lastTouchTs<600)return;e.preventDefault();startSliderDrag(e.clientX)});
+    window.addEventListener("mousemove",e=>{if(!isDragging||performance.now()-lastTouchTs<600)return;updateSliderFromX(e.clientX)});
+    window.addEventListener("mouseup",()=>{if(!isDragging||performance.now()-lastTouchTs<600)return;endSliderDrag()});
+    $("goToMicBtn").onclick=()=>{blendToken++;stopCurrentPhoneme();playPop();showStage("stageMic");if(!micEnabled||!recognition)showPictureFallback();else $("showPicFallbackBtn").style.display="block"};
 
-    @keyframes pulseNode {
-      0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.78); }
-      70% { box-shadow: 0 0 0 16px rgba(74, 222, 128, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+    // 2. FAZA: MIKROFON + WATCHDOG + SLIKE
+    const micBtn=$("micBtn"),micStatus=$("micStatusText"),heardText=$("heardText"),micMysteryImage=$("micMysteryImage"),goToSpellBtn=$("goToSpellBtn"),showPicFallbackBtn=$("showPicFallbackBtn"),picFallbackContainer=$("picFallbackContainer");
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let recognition=null;
+    function armMicWatchdog(et){clearMicWatchdog();micWatchdogTimer=setTimeout(()=>{if(!isMicActive)return;abortMicSafely();if(et===wordToken&&!micBtn.classList.contains("success")){micBtn.className="mic-button";micBtn.innerText="🎤";micStatus.innerText="Pokušaj ponovno ili odaberi sliku!";showPicFallbackBtn.style.display="block"}},8000)}
+    const phoneticNorm=s=>s.toLowerCase().replace(/dž/g,'c').replace(/lj/g,'l').replace(/nj/g,'n').replace(/[čć]/g,'c').replace(/š/g,'s').replace(/ž/g,'z').replace(/đ/g,'d').replace(/b/g,'p').replace(/d/g,'t').replace(/g/g,'k').replace(/z/g,'s').replace(/v/g,'f').replace(/(.)\1+/g,'$1');
+    function levenshtein(a,b){const dp=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)dp[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return dp[a.length][b.length]}
+    function isPhoneticMatch(tr,t){
+      const ct=t.toLowerCase().trim(),ci=tr.toLowerCase().replace(/[^a-zčćžšđ\s]/g,' ').trim();if(!ci)return false;
+      const nt=phoneticNorm(ct);
+      for(const w of ci.split(/\s+/).filter(Boolean)){if(w===ct)return true;const nw=phoneticNorm(w);if(nw===nt)return true;if(nt.length>=4&&levenshtein(nw,nt)<=1)return true}
+      return false;
     }
-    @keyframes shakeChest {
-      0%, 100% { transform: translateX(-50%) scale(1.16) rotate(0); }
-      10%, 30% { transform: translateX(-50%) scale(1.16) rotate(-10deg); }
-      20%, 40% { transform: translateX(-50%) scale(1.16) rotate(10deg); }
-      50% { transform: translateX(-50%) scale(1.16) rotate(0); }
+    function showPictureFallback(){
+      if(micBtn.classList.contains("success"))return;abortMicSafely();
+      const ti=currentLevelWords[wordIndex],oth=ALL_WORDS.filter(x=>x.word!==ti.word&&x.icon!==ti.icon).sort(()=>Math.random()-.5).slice(0,2);
+      const opts=[ti,...oth].sort(()=>Math.random()-.5);
+      picFallbackContainer.innerHTML="";picFallbackContainer.style.display="flex";showPicFallbackBtn.style.display="none";micBtn.style.display="none";
+      micStatus.innerText="Koju si riječ pročitao? Dodirni sliku!";
+      opts.forEach(o=>{const b=document.createElement("button");b.className="pic-option";b.innerText=o.icon;b.onclick=()=>{ensureMediaUnlocked();if(o.word===ti.word){burstStarsAtElement(b);onSpeechSuccess()}else{playSoftWrong();b.classList.remove("wrong");void b.offsetWidth;b.classList.add("wrong")}};picFallbackContainer.appendChild(b)});
     }
+    showPicFallbackBtn.onclick=()=>{ensureMediaUnlocked();showPictureFallback()};
+    if(SR){
+      try{
+        recognition=new SR();recognition.lang='hr-HR';recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=5;
+        recognition.onstart=()=>{if(micToken!==wordToken){abortMicSafely();return}isAbortingMic=false;isMicActive=true;armMicWatchdog(micToken);micBtn.className="mic-button listening";micBtn.innerText="🎤";micStatus.innerText="Sada reci riječ!";heardText.innerText=""};
+        recognition.onresult=e=>{
+          if(micToken!==wordToken||isAbortingMic)return;const t=currentLevelWords[wordIndex].word;let ft="";
+          for(let i=0;i<e.results.length;i++){const r=e.results[i];if(r[0])ft+=r[0].transcript+" ";for(let j=0;j<r.length;j++)if(isPhoneticMatch(r[j].transcript,t)){heardText.innerText=`Čujem: "${r[j].transcript.trim()}"`;try{recognition.stop()}catch(x){}onSpeechSuccess();return}}
+          heardText.innerText=`Čujem: "${ft.trim()}"`;
+        };
+        recognition.onerror=()=>{restorePlaybackAudio();if(isAbortingMic||micToken!==wordToken||micBtn.classList.contains("success"))return;micStatus.innerText="Nisam dobro čuo. Pokušaj ponovno!"};
+        recognition.onend=()=>{restorePlaybackAudio();if(isAbortingMic){isAbortingMic=false;return}if(micToken!==wordToken||micBtn.classList.contains("success"))return;micBtn.className="mic-button";micBtn.innerText="🎤";if(++micAttempts>=2)showPictureFallback();else{micStatus.innerText="Pokušaj ponovno ili odaberi sliku!";showPicFallbackBtn.style.display="block"}};
+      }catch(e){recognition=null}
+    }
+    micBtn.onclick=()=>{
+      if(micBtn.classList.contains("success"))return;const mt=wordToken;micToken=mt;stopCurrentPhoneme();stopSfx();clearTimeout(speakTimer);cancelSpeechIfBusy();
+      if(!micEnabled||!recognition){showPictureFallback();return}
+      isMicActive=true;armMicWatchdog(mt);micBtn.className="mic-button preparing";micBtn.innerText="⏳";micStatus.innerText="Palim mikrofon...";
+      setTimeout(()=>{if(mt!==wordToken)return;isAbortingMic=false;try{recognition.start()}catch(err){abortMicSafely();setTimeout(()=>{if(mt!==wordToken)return;isMicActive=true;armMicWatchdog(mt);isAbortingMic=false;try{recognition.start()}catch(e){showPictureFallback()}},200)}},150);
+    };
+    function onSpeechSuccess(){
+      if(micBtn.classList.contains("success"))return;const mt=wordToken;restorePlaybackAudio();
+      micBtn.style.display="flex";micBtn.className="mic-button success";micBtn.innerText="✓";micStatus.innerText="Točno! Bravo!";
+      micMysteryImage.className="result-display";picFallbackContainer.style.display="none";showPicFallbackBtn.style.display="none";
+      const it=currentLevelWords[wordIndex];goToSpellBtn.innerText=it.mode==='missing'?"Dopuni slovo ➔":"Složi slova ➔";goToSpellBtn.style.display="block";
+      playPop();setTimeout(()=>{if(mt===wordToken)speakText(it.word,.85,null,mt)},160);
+    }
+    goToSpellBtn.onclick=()=>{ensureMediaUnlocked();showStage("stageSpelling")};
 
-    #map-node-0 { bottom: 6px; left: 9%; }
-    #map-node-1 { bottom: 23%; right: 9%; }
-    #map-node-2 { bottom: 46%; left: 12%; }
-    #map-node-3 { bottom: 68%; right: 12%; }
-    #map-node-4 { top: 0; left: 50%; transform: translateX(-50%); font-size: 34px; }
-
-    .audio-badge {
-      font-size: 12px;
-      font-weight: 700;
-      color: #cbd5e1;
-      background: rgba(15, 23, 42, 0.45);
-      padding: 6px 14px;
-      border-radius: 999px;
-      margin-top: 2px;
+    // 3. FAZA: SLAGANJE / DOPUNA / ULJEZ
+    function replayCurrentSpellWord(){const it=currentLevelWords[wordIndex];if(!it)return;ensureMediaUnlocked();speakText(it.word,.85,null,wordToken)}
+    function pickDistractorLetter(ex,pv=false){const c=(pv?VOWELS:CONSONANTS).filter(x=>!ex.includes(x));return c.length?c[Math.floor(Math.random()*c.length)]:'m'}
+    function highlightNextSlot(){
+      document.querySelectorAll('.char-box').forEach(b=>b.classList.remove('next-target'));
+      const it=currentLevelWords[wordIndex];if(!it)return;
+      const nb=$(`slot-${it.mode==='missing'?missingIndex:placedLetters.length}`);if(nb&&!nb.classList.contains('filled'))nb.classList.add('next-target');
     }
-
-    /* =========================================
-       ZAGONETKA U ŠKRINJI
-    ========================================= */
-    .riddle-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      width: 100%;
-      max-width: 236px;
-      margin: 4px 0 6px;
+    function setupSpellingStage(){
+      const it=currentLevelWords[wordIndex],sc=$("slotContainer"),tc=$("trayContainer"),mp=$("spellModePill"),st=$("spellStatus");
+      sc.innerHTML="";tc.innerHTML="";placedLetters=[];missingIndex=-1;isSpellingLocked=false;wordHadMistake=false;$("restartBtn").style.display="none";
+      if(it.mode==='missing'){
+        mp.innerText="🧩 DOPUNI SLOVO";st.innerText="Koje slovo nedostaje? Dodirni ga!";
+        const vi=[];graphemes.forEach((g,i)=>{if(VOWELS.includes(g))vi.push(i)});
+        missingIndex=vi.length?vi[Math.floor(Math.random()*vi.length)]:Math.floor(Math.random()*graphemes.length);
+        const mc=graphemes[missingIndex];
+        graphemes.forEach((g,i)=>{const s=document.createElement("div");s.id=`slot-${i}`;if(i===missingIndex){s.className="char-box next-target";s.innerText="?"}else{s.className="char-box prefilled";applyVowelStyle(s,g);s.innerText=g.toUpperCase();s.onclick=()=>playPhoneme(g,null,wordToken)}sc.appendChild(s)});
+        const ch=[mc];while(ch.length<4)ch.push(pickDistractorLetter(ch,VOWELS.includes(mc)));ch.sort(()=>Math.random()-.5);
+        ch.forEach((g,i)=>{const t=document.createElement("div");t.className="char-tile";applyVowelStyle(t,g);t.innerText=g.toUpperCase();t.id=`tile-${i}`;t.onclick=()=>onMissingTileClick(t,g);tc.appendChild(t)});
+        return;
+      }
+      const hard=it.mode==='scramble-hard';mp.innerText=hard?"🕵️ PAZI! JEDNO SLOVO JE ULJEZ":"🧱 SLOŽI SLOVA";
+      st.innerText=hard?"Poredaj slova — jedno slovo je viška!":"Poredaj slova po redu!";
+      graphemes.forEach((_,i)=>{const s=document.createElement("div");s.className="char-box";s.id=`slot-${i}`;sc.appendChild(s)});highlightNextSlot();
+      const pool=hard?[...graphemes,pickDistractorLetter(graphemes,false)]:[...graphemes];let sh=[...pool];
+      if(new Set(pool).size>1)for(let k=0;k<10;k++){sh=[...pool].sort(()=>Math.random()-.5);if(sh.slice(0,graphemes.length).join('')!==graphemes.join(''))break}
+      sh.forEach((g,i)=>{const t=document.createElement("div");t.className="char-tile";applyVowelStyle(t,g);t.innerText=g.toUpperCase();t.id=`tile-${i}`;t.onclick=()=>onScrambleTileClick(t,g);tc.appendChild(t)});
     }
-    .riddle-clue-card {
-      aspect-ratio: 1;
-      background: rgba(255, 255, 255, 0.09);
-      border: 3px solid #facc15;
-      border-radius: 22px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 54px;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
-      cursor: pointer;
-      transition: transform 0.15s ease;
+    function onMissingTileClick(tile,l){
+      if(isSpellingLocked)return;const mt=wordToken;
+      if(l===graphemes[missingIndex]){
+        isSpellingLocked=true;tile.style.visibility="hidden";const s=$(`slot-${missingIndex}`);s.innerText=l.toUpperCase();s.className="char-box filled";burstStarsAtElement(s);
+        document.querySelectorAll('.char-tile').forEach(t=>{if(t!==tile)t.classList.add('faded')});
+        playPhoneme(l,()=>setTimeout(()=>completeCurrentWord(mt),260),mt);
+      }else{wordHadMistake=true;playSoftWrong();tile.classList.remove("wrong-shake");void tile.offsetWidth;tile.classList.add("wrong-shake");$("spellStatus").innerText="Skoro! Pokušaj drugo slovo."}
     }
-    .riddle-clue-card:active { transform: scale(0.93); }
-    .riddle-options {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      width: 100%;
-      max-width: 340px;
-      margin: 4px 0;
+    function onScrambleTileClick(tile,l){
+      if(isSpellingLocked||tile.style.visibility==="hidden")return;const ni=placedLetters.length;if(ni>=graphemes.length)return;const mt=wordToken;
+      if(l===graphemes[ni]){
+        placedLetters.push(l);tile.style.visibility="hidden";const s=$(`slot-${ni}`);s.innerText=l.toUpperCase();s.className="char-box filled";s.onclick=()=>playPhoneme(l,null,wordToken);
+        if(placedLetters.length===graphemes.length){
+          isSpellingLocked=true;burstStarsAtElement(s);document.querySelectorAll('.char-tile').forEach(t=>{if(t.style.visibility!=='hidden')t.classList.add('faded')});
+          playPhoneme(l,()=>setTimeout(()=>completeCurrentWord(mt),280),mt);
+        }else{highlightNextSlot();playPhoneme(l,null,mt)}
+      }else{wordHadMistake=true;playSoftWrong();tile.classList.remove("wrong-shake");void tile.offsetWidth;tile.classList.add("wrong-shake");$("spellStatus").innerText="Skoro! Potraži sljedeće slovo."}
     }
-    .riddle-row {
-      display: flex;
-      gap: 10px;
-      align-items: stretch;
+    function completeCurrentWord(mt){
+      if(mt!==wordToken)return;const w=currentLevelWords[wordIndex].word,wasSolved=solvedWords.has(w),perf=!wordHadMistake;
+      $("spellStatus").innerText=perf?"Savršeno! Zlatna zvjezdica! ⭐":"Bravo! Riječ je složena!";
+      if(perf){playSparkle();if(mistakeWords.includes(w)){mistakeWords=mistakeWords.filter(x=>x!==w);safeSave('jakovMistakeWords',mistakeWords)}}
+      else if(!mistakeWords.includes(w)){mistakeWords.push(w);if(mistakeWords.length>15)mistakeWords.shift();safeSave('jakovMistakeWords',mistakeWords)}
+      const react=SOUND_REACTIONS[w.toLowerCase()];
+      setTimeout(()=>{if(mt!==wordToken)return;speakText(w,.85,()=>{if(mt===wordToken&&react)setTimeout(()=>{if(mt===wordToken)speakText(react,.95,null,mt)},180)},mt)},perf?320:80);
+      triggerOwlDance();solvedWords.add(w);if(perf)perfectWords.add(w);
+      if(!wasSolved){totalStars+=perf?2:1;wordsReadCount++;safeSave('jakovTotalStars',totalStars);safeSave('jakovWordsRead',wordsReadCount)}
+      updateTracker();
+      if(solvedWords.size>=currentLevelWords.length)setTimeout(()=>{if(mt===wordToken)showIslandVictory()},1450);
+      else $("restartBtn").style.display="block";
     }
-    .riddle-word-btn {
-      flex: 1;
-      background: #ffffff;
-      color: var(--consonant);
-      border: 3px solid #cbd5e1;
-      border-radius: 20px;
-      padding: 14px 16px;
-      font-size: 28px;
-      font-weight: 900;
-      letter-spacing: 3px;
-      cursor: pointer;
-      box-shadow: 0 5px 0 #94a3b8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      transition: all 0.15s ease;
-    }
-    .riddle-word-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #94a3b8; }
-    .riddle-word-btn.correct {
-      background: var(--success);
-      color: #ffffff;
-      border-color: #4ade80;
-      box-shadow: 0 5px 0 #15803d;
-    }
-    .riddle-word-btn.correct .vowel-char { color: #ffffff !important; }
-    .riddle-word-btn.wrong {
-      background: #fee2e2;
-      border-color: var(--danger);
-      color: #991b1b;
-      animation: wobble 0.35s ease;
-    }
-    .riddle-char {
-      display: inline-block;
-      padding: 2px 3px;
-      border-radius: 8px;
-      transition: all 0.15s ease;
-    }
-    .riddle-char.speaking {
-      background: var(--primary);
-      color: #ffffff !important;
-      transform: scale(1.22);
-    }
-    .riddle-help-btn {
-      width: 58px;
-      background: #334155;
-      color: #ffffff;
-      border: 2px solid #475569;
-      border-radius: 20px;
-      font-size: 24px;
-      cursor: pointer;
-      box-shadow: 0 5px 0 #1e293b;
+    $("restartBtn").onclick=()=>{
+      ensureMediaUnlocked();if(!currentLevelWords.length)return;
+      for(let s=1;s<=currentLevelWords.length;s++){const c=(wordIndex+s)%currentLevelWords.length;if(!solvedWords.has(currentLevelWords[c].word)){wordIndex=c;loadWord();return}}
+      wordIndex=(wordIndex+1)%currentLevelWords.length;loadWord();
+    };
+    refreshAllOwls(false);updateStartStats();
+  </script>
+</body>
+</html>
