@@ -1,0 +1,4174 @@
+<!DOCTYPE html>
+<html lang="hr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Nauči čitati</title>
+
+  <link rel="apple-touch-icon" href="https://img.icons8.com/fluency/180/owl.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0f172a">
+
+  <style>
+    :root {
+      --bg: #fffbf2;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --success: #22c55e;
+      --success-dark: #15803d;
+      --gold: #f59e0b;
+      --gold-dark: #b45309;
+      --danger: #ef4444;
+      --vowel: #e11d48;
+      --consonant: #1e3a8a;
+      --radius: 28px;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      font-family: "SF Pro Rounded", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: max(12px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+      background: radial-gradient(circle at top, #fffef9 0%, #fef3c7 100%);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    #error-banner {
+      display: none;
+      position: fixed;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      background: #991b1b;
+      color: #ffffff;
+      padding: 10px 14px;
+      border-radius: 14px;
+      font-size: 13px;
+      z-index: 9999;
+      word-break: break-word;
+    }
+
+    /* =========================================
+       INTERAKTIVNA SOVICA + OBLAČIĆ
+    ========================================= */
+    .owl-companion {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      right: 14px;
+      width: 68px;
+      height: 68px;
+      z-index: 95;
+      cursor: pointer;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+      filter: drop-shadow(0 6px 10px rgba(15, 23, 42, 0.22));
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .owl-companion.visible { display: flex; }
+    .owl-companion:active { transform: scale(0.9) rotate(-6deg); }
+    .owl-companion.owl-sleep { opacity: 0.78; transform: scale(0.92) rotate(-10deg); }
+    .owl-companion.owl-dance { animation: owlBounce 0.36s infinite alternate; }
+    .owl-companion.owl-pop { animation: owlPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    .owl-zzz {
+      position: absolute;
+      top: -5px;
+      right: -2px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #60a5fa;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .owl-companion.owl-sleep .owl-zzz {
+      opacity: 1;
+      animation: floatZzz 1.8s infinite ease-in-out;
+    }
+
+    .owl-bubble {
+      position: absolute;
+      top: 50%;
+      right: 74px;
+      transform: translateY(-50%) scale(0.8);
+      background: #ffffff;
+      color: #1e293b;
+      border: 2px solid #fde68a;
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .owl-bubble.show {
+      opacity: 1;
+      transform: translateY(-50%) scale(1);
+    }
+
+    .owl-eyes-open {
+      transform-origin: 60px 53px;
+      animation: owlBlink 4.6s infinite;
+    }
+    @keyframes owlBlink {
+      0%, 94%, 100% { transform: scaleY(1); }
+      97% { transform: scaleY(0.08); }
+    }
+    @keyframes owlBounce {
+      from { transform: translateY(0) rotate(-4deg); }
+      to { transform: translateY(-11px) scale(1.08) rotate(4deg); }
+    }
+    @keyframes owlPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.22) rotate(8deg); }
+      75% { transform: scale(0.95) rotate(-5deg); }
+      100% { transform: scale(1); }
+    }
+    @keyframes floatZzz {
+      0%, 100% { transform: translateY(0); opacity: 0.45; }
+      50% { transform: translateY(-6px); opacity: 1; }
+    }
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.65); transform: scale(1); }
+      70% { box-shadow: 0 0 0 18px rgba(239, 68, 68, 0); transform: scale(1.06); }
+      100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); transform: scale(1); }
+    }
+    @keyframes wobble {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px); }
+      40% { transform: translateX(8px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.65); opacity: 0; }
+      70% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes glowSlot {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.55); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.85); }
+      50% { opacity: 0.85; transform: scale(1.15); }
+    }
+    @keyframes floatBurst {
+      0% { transform: translate(-50%, -50%) scale(0.6); opacity: 1; }
+      100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25); opacity: 0; }
+    }
+
+    .confetti {
+      position: fixed;
+      top: -12px;
+      width: 11px;
+      height: 11px;
+      z-index: 400;
+      animation: fall linear forwards;
+      border-radius: 3px;
+      pointer-events: none;
+    }
+    @keyframes fall {
+      to { transform: translateY(110vh) rotate(720deg); }
+    }
+
+    .spark-star {
+      position: fixed;
+      font-size: 20px;
+      z-index: 350;
+      pointer-events: none;
+      animation: floatBurst 0.65s ease-out forwards;
+    }
+
+    /* =========================================
+       EKRANI (OVERLAYS)
+    ========================================= */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      z-index: 100;
+      padding: max(20px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+    }
+    .overlay-inner {
+      margin: auto 0;
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 13px;
+      position: relative;
+      z-index: 2;
+    }
+
+    #start-overlay {
+      display: flex;
+      background: radial-gradient(circle at 50% 18%, #ffffff 0%, #fef3c7 52%, #fde68a 100%);
+      text-align: center;
+    }
+    #map-overlay {
+      background: linear-gradient(180deg, #0f172a 0%, #1e293b 100%);
+      color: #ffffff;
+      transition: background 0.45s ease;
+    }
+    #victory-overlay {
+      background: rgba(255, 251, 242, 0.98);
+      text-align: center;
+      z-index: 105;
+    }
+    #riddle-overlay {
+      background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 100%);
+      color: #ffffff;
+      z-index: 108;
+      text-align: center;
+    }
+    #album-overlay {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      z-index: 110;
+      text-align: center;
+    }
+    #settings-overlay {
+      background: rgba(15, 23, 42, 0.96);
+      color: #ffffff;
+      z-index: 120;
+    }
+
+    .gear-btn {
+      position: fixed;
+      top: max(14px, env(safe-area-inset-top));
+      left: 14px;
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid #fde68a;
+      color: #78350f;
+      font-size: 21px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.12);
+      z-index: 102;
+    }
+    .gear-btn:active { transform: scale(0.92); }
+
+    /* Taktilni 3D gumbi */
+    .main-btn {
+      background: linear-gradient(180deg, #34d399 0%, #16a34a 100%);
+      color: #ffffff;
+      border: none;
+      font-size: 21px;
+      font-weight: 900;
+      padding: 15px 30px;
+      border-radius: 22px;
+      box-shadow: 0 6px 0 #15803d, 0 12px 22px rgba(22, 163, 74, 0.28);
+      cursor: pointer;
+      margin: 3px;
+      width: 100%;
+      max-width: 316px;
+      letter-spacing: 0.4px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .main-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #15803d; }
+
+    .secondary-btn {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      color: #78350f;
+      box-shadow: 0 6px 0 #b45309, 0 10px 18px rgba(245, 158, 11, 0.24);
+    }
+    .secondary-btn:active { box-shadow: 0 2px 0 #b45309; }
+
+    .chest-btn {
+      background: linear-gradient(180deg, #fbbf24 0%, #ea580c 100%);
+      color: #ffffff;
+      box-shadow: 0 6px 0 #9a3412, 0 10px 24px rgba(234, 88, 12, 0.38);
+    }
+    .chest-btn:active { box-shadow: 0 2px 0 #9a3412; }
+
+    .ghost-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      border: 1.5px solid rgba(255, 255, 255, 0.22);
+      font-size: 15px;
+      font-weight: 700;
+      padding: 10px 20px;
+      border-radius: 16px;
+      cursor: pointer;
+    }
+    .ghost-btn:active { transform: scale(0.96); }
+
+    .hero-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 170px;
+      height: 170px;
+    }
+    .hero-glow {
+      position: absolute;
+      inset: 8px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(253, 224, 71, 0) 72%);
+      pointer-events: none;
+    }
+    .hero-owl {
+      width: 152px;
+      height: 152px;
+      position: relative;
+      z-index: 2;
+      animation: gentleFloat 3.2s infinite ease-in-out;
+      filter: drop-shadow(0 12px 18px rgba(180, 83, 9, 0.22));
+      cursor: pointer;
+    }
+    .app-title {
+      font-size: 38px;
+      font-weight: 900;
+      margin: -4px 0 0;
+      color: #1e3a8a;
+      letter-spacing: -0.6px;
+    }
+    .app-subtitle {
+      margin: -4px 0 4px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #92400e;
+    }
+    .stats-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 2px solid #fde68a;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #78350f;
+      box-shadow: 0 4px 12px rgba(180, 83, 9, 0.08);
+    }
+    .version-tag {
+      margin-top: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #b45309;
+      opacity: 0.65;
+    }
+
+    /* =========================================
+       KARTA I AMBIJENT
+    ========================================= */
+    .map-ambient {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .ambient-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      animation: twinkle 3.2s infinite ease-in-out;
+    }
+
+    .map-top-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-right: 58px;
+    }
+    .map-badges-left {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .map-star-badge {
+      background: rgba(15, 23, 42, 0.42);
+      border: 1.5px solid rgba(250, 204, 21, 0.5);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #fde047;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .map-album-mini {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1.5px solid rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .diff-bar {
+      display: flex;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.52);
+      padding: 5px;
+      border-radius: 16px;
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+    }
+    .diff-btn {
+      background: transparent;
+      color: #cbd5e1;
+      border: none;
+      padding: 8px 13px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .diff-btn.active {
+      background: #3b82f6;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(59, 130, 246, 0.5);
+    }
+
+    .clue-bar {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 2px 0;
+    }
+    .clue-slot {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.45);
+      border: 2.5px dashed rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      color: rgba(255, 255, 255, 0.45);
+      font-weight: 900;
+      transition: all 0.3s ease;
+    }
+    .clue-slot.unlocked {
+      background: linear-gradient(180deg, #fef08a 0%, #fde047 100%);
+      border: 2.5px solid #f59e0b;
+      color: #1e293b;
+      box-shadow: 0 4px 12px rgba(250, 204, 21, 0.38);
+      animation: popIn 0.35s ease;
+    }
+    .clue-slot.light {
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #94a3b8;
+    }
+    .clue-slot.light.unlocked {
+      background: linear-gradient(180deg, #fef08a 0%, #fde047 100%);
+      border-color: #eab308;
+    }
+
+    .map-hint {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f1f5f9;
+      min-height: 22px;
+      text-align: center;
+      margin: 0;
+    }
+
+    .map-container {
+      position: relative;
+      width: 308px;
+      height: 320px;
+      margin: 2px 0;
+      flex-shrink: 0;
+    }
+    .map-node {
+      position: absolute;
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: rgba(30, 41, 59, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 900;
+      color: #e2e8f0;
+      border: 4px solid rgba(255, 255, 255, 0.28);
+      z-index: 2;
+      transition: all 0.25s ease;
+      cursor: pointer;
+      box-shadow: 0 7px 16px rgba(0, 0, 0, 0.3);
+    }
+    .map-node.completed {
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+      color: #78350f;
+      border-color: #ffffff;
+      font-size: 32px;
+    }
+    .map-node.active {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #ffffff;
+      border-color: #ffffff;
+      animation: pulseNode 1.6s infinite;
+      transform: scale(1.14);
+    }
+    .map-node.active.completed {
+      background: linear-gradient(180deg, #fef08a 0%, #facc15 100%);
+      border-color: #4ade80;
+    }
+    .map-node.chest-locked { opacity: 0.72; }
+    .map-node.chest-ready {
+      background: linear-gradient(180deg, #fbbf24 0%, #ea580c 100%);
+      border-color: #fef08a;
+      color: #ffffff;
+      animation: shakeChest 1.5s infinite;
+      box-shadow: 0 0 26px rgba(250, 204, 21, 0.85);
+    }
+    .map-node-label {
+      position: absolute;
+      bottom: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 800;
+      color: rgba(255, 255, 255, 0.85);
+      background: rgba(15, 23, 42, 0.65);
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    @keyframes pulseNode {
+      0% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.78); }
+      70% { box-shadow: 0 0 0 16px rgba(74, 222, 128, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+    }
+    @keyframes shakeChest {
+      0%, 100% { transform: translateX(-50%) scale(1.16) rotate(0); }
+      10%, 30% { transform: translateX(-50%) scale(1.16) rotate(-10deg); }
+      20%, 40% { transform: translateX(-50%) scale(1.16) rotate(10deg); }
+      50% { transform: translateX(-50%) scale(1.16) rotate(0); }
+    }
+
+    #map-node-0 { bottom: 6px; left: 9%; }
+    #map-node-1 { bottom: 23%; right: 9%; }
+    #map-node-2 { bottom: 46%; left: 12%; }
+    #map-node-3 { bottom: 68%; right: 12%; }
+    #map-node-4 { top: 0; left: 50%; transform: translateX(-50%); font-size: 34px; }
+
+    .audio-badge {
+      font-size: 12px;
+      font-weight: 700;
+      color: #cbd5e1;
+      background: rgba(15, 23, 42, 0.45);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-top: 2px;
+    }
+
+    /* =========================================
+       ZAGONETKA U ŠKRINJI
+    ========================================= */
+    .riddle-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 236px;
+      margin: 4px 0 6px;
+    }
+    .riddle-clue-card {
+      aspect-ratio: 1;
+      background: rgba(255, 255, 255, 0.09);
+      border: 3px solid #facc15;
+      border-radius: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 54px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .riddle-clue-card:active { transform: scale(0.93); }
+    .riddle-options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+      max-width: 340px;
+      margin: 4px 0;
+    }
+    .riddle-row {
+      display: flex;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .riddle-word-btn {
+      flex: 1;
+      background: #ffffff;
+      color: var(--consonant);
+      border: 3px solid #cbd5e1;
+      border-radius: 20px;
+      padding: 14px 16px;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #94a3b8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transition: all 0.15s ease;
+    }
+    .riddle-word-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #94a3b8; }
+    .riddle-word-btn.correct {
+      background: var(--success);
+      color: #ffffff;
+      border-color: #4ade80;
+      box-shadow: 0 5px 0 #15803d;
+    }
+    .riddle-word-btn.correct .vowel-char { color: #ffffff !important; }
+    .riddle-word-btn.wrong {
+      background: #fee2e2;
+      border-color: var(--danger);
+      color: #991b1b;
+      animation: wobble 0.35s ease;
+    }
+    .riddle-char {
+      display: inline-block;
+      padding: 2px 3px;
+      border-radius: 8px;
+      transition: all 0.15s ease;
+    }
+    .riddle-char.speaking {
+      background: var(--primary);
+      color: #ffffff !important;
+      transform: scale(1.22);
+    }
+    .riddle-help-btn {
+      width: 58px;
+      background: #334155;
+      color: #ffffff;
+      border: 2px solid #475569;
+      border-radius: 20px;
+      font-size: 24px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #1e293b;
+      flex-shrink: 0;
+    }
+    .riddle-help-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #1e293b; }
+
+    .riddle-reveal {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      background: rgba(34, 197, 94, 0.16);
+      border: 2.5px solid #4ade80;
+      border-radius: 24px;
+      padding: 16px 20px;
+      width: 100%;
+      max-width: 340px;
+      animation: popIn 0.35s ease;
+    }
+    .reward-hat-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(250, 204, 21, 0.16);
+      border: 1.5px solid rgba(250, 204, 21, 0.55);
+      border-radius: 16px;
+      padding: 8px 14px;
+      margin-top: 4px;
+    }
+
+    /* =========================================
+       ALBUM I ORMAR SOVICE
+    ========================================= */
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      background: #fde68a;
+      padding: 5px;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 340px;
+    }
+    .tab-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: #92400e;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 10px 12px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: #78350f;
+      box-shadow: 0 3px 10px rgba(180, 83, 9, 0.14);
+    }
+
+    .album-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      width: 100%;
+      max-width: 420px;
+      margin: 4px 0;
+    }
+    .puzzle-album-card {
+      background: rgba(255, 255, 255, 0.55);
+      border: 2px dashed #d6d3d1;
+      border-radius: 20px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      opacity: 0.7;
+    }
+    .puzzle-album-card.unlocked {
+      background: #ffffff;
+      border: 3px solid #facc15;
+      box-shadow: 0 6px 14px rgba(180, 83, 9, 0.1);
+      opacity: 1;
+      cursor: pointer;
+    }
+    .puzzle-album-card.unlocked:active { transform: scale(0.96); }
+    .album-main-icon { font-size: 40px; line-height: 1.1; }
+    .album-title { font-size: 17px; font-weight: 900; color: #1e293b; letter-spacing: 1px; }
+    .album-clues { font-size: 18px; letter-spacing: 3px; }
+
+    .wardrobe-preview {
+      width: 140px;
+      height: 140px;
+      background: #ffffff;
+      border: 4px solid #facc15;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(180, 83, 9, 0.15);
+      cursor: pointer;
+    }
+    .hat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      width: 100%;
+      max-width: 420px;
+    }
+    .hat-card {
+      background: rgba(255, 255, 255, 0.6);
+      border: 2px dashed #cbd5e1;
+      border-radius: 18px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      opacity: 0.65;
+    }
+    .hat-card.unlocked {
+      background: #ffffff;
+      border: 2.5px solid #e2e8f0;
+      opacity: 1;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    }
+    .hat-card.equipped {
+      border: 3px solid #22c55e;
+      background: #f0fdf4;
+      box-shadow: 0 6px 14px rgba(34, 197, 94, 0.2);
+    }
+    .hat-label { font-size: 12px; font-weight: 800; color: #334155; }
+
+    /* =========================================
+       RODITELJSKI KUTAK
+    ========================================= */
+    .parent-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+    .parent-stat-card {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .parent-stat-num { font-size: 20px; font-weight: 900; color: #fde047; }
+    .parent-stat-lbl { font-size: 11px; font-weight: 700; color: #94a3b8; margin-top: 2px; }
+
+    .settings-box {
+      background: #1e293b;
+      border: 1.5px solid #334155;
+      border-radius: 22px;
+      padding: 18px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: left;
+    }
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .toggle-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      min-width: 96px;
+      flex-shrink: 0;
+    }
+    .toggle-pill.on { background: #22c55e; color: #ffffff; }
+    .toggle-pill.off { background: #475569; color: #e2e8f0; }
+
+    .code-input {
+      width: 100%;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1.5px solid #475569;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .small-btn {
+      background: #3b82f6;
+      color: #ffffff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .small-btn.danger { background: #dc2626; }
+    .small-btn.neutral { background: #475569; }
+    .settings-msg { font-size: 13px; font-weight: 700; min-height: 18px; color: #4ade80; }
+
+    /* =========================================
+       KARTICA ZA ČITANJE
+    ========================================= */
+    .vowel-char { color: var(--vowel) !important; }
+
+    #progress-tracker {
+      display: flex;
+      gap: 12px;
+      margin-top: 12px;
+      margin-bottom: 12px;
+      align-items: center;
+      justify-content: center;
+      min-height: 32px;
+      padding-right: 52px;
+    }
+    .progress-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 900;
+      color: transparent;
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .progress-dot.active {
+      background: #facc15;
+      border-color: #eab308;
+      color: #78350f;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.65);
+      transform: scale(1.15);
+    }
+    .progress-dot.perfect {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      border-color: #ffffff;
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.85);
+      transform: scale(1.24);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+      border: 2px solid #fef3c7;
+      width: 100%;
+      max-width: 500px;
+      padding: 18px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .nav-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      margin-bottom: 8px;
+      gap: 8px;
+    }
+    .nav-arrow {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      padding: 7px 12px;
+      border-radius: 12px;
+      color: #475569;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-arrow:active { background: #e2e8f0; }
+
+    .clue-word-banner {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: linear-gradient(90deg, #fef08a 0%, #fde047 100%);
+      color: #854d0e;
+      border: 2px solid #f59e0b;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+      animation: popIn 0.3s ease;
+    }
+
+    .stage { display: none; width: 100%; flex-direction: column; align-items: center; }
+    .stage.active { display: flex; }
+
+    .word-preview {
+      display: flex;
+      justify-content: space-evenly;
+      width: 100%;
+      padding: 0 6px;
+      margin: 18px 0 14px;
+      min-height: 78px;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .letter-node {
+      font-size: 40px;
+      font-weight: 900;
+      padding: 8px 11px;
+      border-radius: 16px;
+      background: #f8fafc;
+      color: #94a3b8;
+      border: 2px solid #f1f5f9;
+      transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+      cursor: pointer;
+    }
+    .letter-node.visited {
+      color: var(--consonant);
+      background: #eff6ff;
+      border-color: #bfdbfe;
+    }
+    .letter-node.active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #ffffff !important;
+      transform: scale(1.25);
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.42);
+    }
+    .letter-node.active.vowel-char { color: #ffffff !important; }
+
+    .track-container {
+      width: 100%;
+      height: 66px;
+      background: #e2e8f0;
+      border-radius: 33px;
+      position: relative;
+      margin: 12px 0 12px;
+      display: flex;
+      align-items: center;
+      touch-action: none;
+      overflow: hidden;
+      box-shadow: inset 0 3px 6px rgba(15, 23, 42, 0.1);
+    }
+    .track-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 33px;
+      background: linear-gradient(90deg, #93c5fd 0%, #3b82f6 100%);
+      border-radius: 33px;
+      pointer-events: none;
+    }
+    .slider-handle {
+      width: 66px;
+      height: 66px;
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      border: 3px solid #ffffff;
+      border-radius: 50%;
+      position: absolute;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 28px;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.4);
+      touch-action: none;
+      pointer-events: none;
+    }
+
+    .blend-btn {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 2px solid #bfdbfe;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .blend-btn:active { transform: scale(0.95); background: #dbeafe; }
+
+    .result-display {
+      width: 138px;
+      height: 138px;
+      border-radius: 26px;
+      background: #fffbeb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 74px;
+      margin: 10px 0;
+      border: 3px solid #fde68a;
+      box-shadow: 0 6px 16px rgba(180, 83, 9, 0.08);
+      transition: all 0.3s ease;
+    }
+    .result-display.clickable { cursor: pointer; }
+    .result-display.clickable:active { transform: scale(0.94); }
+    .result-display.hidden-content {
+      filter: blur(15px);
+      opacity: 0.25;
+      background: #f1f5f9;
+      border-color: #e2e8f0;
+    }
+
+    .mic-button {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      border: 4px solid #ffffff;
+      background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
+      color: #334155;
+      font-size: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 10px 0;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+      transition: all 0.2s ease;
+    }
+    .mic-button.preparing { background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%); color: #ffffff; }
+    .mic-button.listening { background: linear-gradient(180deg, #f87171 0%, #dc2626 100%); color: #ffffff; animation: pulse 1.2s infinite; }
+    .mic-button.success { background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%); color: #ffffff; transform: scale(1.08); }
+
+    .pic-fallback {
+      display: none;
+      gap: 14px;
+      margin: 12px 0;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .pic-option {
+      width: 94px;
+      height: 94px;
+      border-radius: 22px;
+      background: #ffffff;
+      border: 3px solid #cbd5e1;
+      box-shadow: 0 5px 0 #cbd5e1;
+      font-size: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .pic-option:active { transform: translateY(3px); box-shadow: 0 2px 0 #cbd5e1; }
+    .pic-option.wrong { border-color: var(--danger); background: #fee2e2; animation: wobble 0.32s ease; }
+
+    .status-text {
+      font-size: 18px;
+      font-weight: 700;
+      color: #475569;
+      margin: 8px 0 4px;
+      min-height: 26px;
+      text-align: center;
+    }
+    .heard-text { font-size: 15px; color: #0284c7; font-style: italic; min-height: 20px; margin-bottom: 4px; }
+
+    .mode-pill {
+      font-size: 12px;
+      font-weight: 800;
+      color: #1d4ed8;
+      background: #dbeafe;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+
+    .slot-container, .tray-container {
+      display: flex;
+      gap: 9px;
+      margin: 12px 0;
+      min-height: 64px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .char-box {
+      width: 56px;
+      height: 58px;
+      border-radius: 15px;
+      background: #f1f5f9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 27px;
+      font-weight: 900;
+      border: 2.5px dashed #94a3b8;
+      color: #94a3b8;
+      transition: all 0.2s ease;
+    }
+    .char-box.next-target {
+      border-color: var(--gold);
+      background: #fffbeb;
+      color: #d97706;
+      animation: glowSlot 1.5s infinite;
+    }
+    .char-box.filled {
+      border: none;
+      background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+      color: #ffffff !important;
+      box-shadow: 0 4px 0 #1d4ed8;
+      cursor: pointer;
+    }
+    .char-box.prefilled {
+      border: 2px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--consonant);
+      cursor: pointer;
+    }
+
+    .char-tile {
+      width: 62px;
+      height: 62px;
+      border-radius: 17px;
+      background: #ffffff;
+      border: 2.5px solid #cbd5e1;
+      box-shadow: 0 5px 0 #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--consonant);
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.25s ease;
+    }
+    .char-tile:active { transform: translateY(4px); box-shadow: 0 1px 0 #cbd5e1; }
+    .char-tile.wrong-shake {
+      border-color: var(--danger);
+      background: #fee2e2;
+      color: #991b1b !important;
+      animation: wobble 0.34s ease;
+    }
+    .char-tile.faded {
+      opacity: 0.2;
+      pointer-events: none;
+    }
+
+    .action-btn {
+      background: linear-gradient(180deg, #34d399 0%, #16a34a 100%);
+      color: #ffffff;
+      border: none;
+      padding: 14px 30px;
+      border-radius: 18px;
+      font-size: 19px;
+      font-weight: 900;
+      box-shadow: 0 5px 0 #15803d;
+      cursor: pointer;
+      margin-top: 10px;
+      display: none;
+      animation: popIn 0.25s ease;
+    }
+    .action-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #15803d; }
+
+    .bypass-btn {
+      background: transparent;
+      border: none;
+      color: #64748b;
+      font-size: 14px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+      margin-top: 8px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="error-banner"></div>
+
+  <!-- INTERAKTIVNA SOVICA U KUTU (VIDLJIVA NA KARTI I U IGRI) -->
+  <div id="owlCompanion" class="owl-companion" onclick="petOwl()" aria-label="Sovica">
+    <div class="owl-bubble" id="owlBubble">Hu-hu!</div>
+    <div id="owlCornerSvg"></div>
+    <span class="owl-zzz">Zzz</span>
+  </div>
+
+  <!-- POČETNI EKRAN -->
+  <div id="start-overlay" class="overlay">
+    <button class="gear-btn" onclick="openSettings()" aria-label="Postavke za roditelje">⚙️</button>
+    <div class="overlay-inner">
+      <div class="hero-stage">
+        <div class="hero-glow"></div>
+        <div id="heroOwlBox" class="hero-owl" onclick="petOwl(true)"></div>
+      </div>
+      <h1 class="app-title">Nauči čitati</h1>
+      <p class="app-subtitle">Skupi tragove i otključaj tajnu škrinje!</p>
+      <div class="stats-pill" id="startStatsPill">⭐ 0 &nbsp;•&nbsp; 🧰 0 / 12 &nbsp;•&nbsp; 🔥 1</div>
+      <button class="main-btn" onclick="initApp()">IGRAJ ▶️</button>
+      <button class="main-btn secondary-btn" onclick="openAlbum('start')">ALBUM I ORMAR 🦉</button>
+      <div class="version-tag">v8</div>
+    </div>
+  </div>
+
+  <!-- ALBUM ZAGONETKI + ORMAR SOVICE -->
+  <div id="album-overlay" class="overlay">
+    <div class="overlay-inner">
+      <h1 style="color: #b45309; font-size: 28px; font-weight: 900; margin: 0;">Album i ormar</h1>
+      <div class="tab-bar">
+        <button class="tab-btn active" id="tabPuzzlesBtn" onclick="switchAlbumTab('puzzles')">📖 Zagonetke</button>
+        <button class="tab-btn" id="tabWardrobeBtn" onclick="switchAlbumTab('wardrobe')">🎩 Ormar sovice</button>
+      </div>
+
+      <div id="albumPuzzlesPane" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:10px;">
+        <p id="albumProgressText" style="color: #78350f; margin: 0; font-weight: 700;">Riješeno: 0 / 12</p>
+        <div class="album-grid" id="albumGrid"></div>
+      </div>
+
+      <div id="albumWardrobePane" style="width:100%; display:none; flex-direction:column; align-items:center; gap:12px;">
+        <div class="wardrobe-preview" id="wardrobeOwlPreview" onclick="petOwl(true)"></div>
+        <p id="wardrobeHint" style="color: #78350f; margin: 0; font-size: 14px; font-weight: 700;">Rješavaj škrinje i otključavaj dodatke za sovicu!</p>
+        <div class="hat-grid" id="hatGrid"></div>
+      </div>
+
+      <button class="main-btn" onclick="closeAlbum()" style="margin-top: 6px;">NATRAG</button>
+    </div>
+  </div>
+
+  <!-- KARTA S 4 OTOKA I ŠKRINJOM -->
+  <div id="map-overlay" class="overlay">
+    <div class="map-ambient" id="mapAmbient"></div>
+    <div class="overlay-inner">
+      <div class="map-top-row">
+        <div class="map-badges-left">
+          <div class="map-star-badge" id="mapStarBadge">⭐ 0</div>
+          <div class="map-star-badge" id="mapStreakBadge">🔥 1</div>
+        </div>
+        <button class="map-album-mini" onclick="openAlbum('map', 'wardrobe')">🎩 Ormar</button>
+      </div>
+
+      <h1 id="mapTitle" style="font-size: 26px; font-weight: 900; margin: -2px 0 0;">Zagonetka 1 / 12</h1>
+
+      <div class="diff-bar">
+        <button class="diff-btn" id="diff-0" onclick="setDifficulty(0)">3–4 slova</button>
+        <button class="diff-btn" id="diff-1" onclick="setDifficulty(1)">4–5 slova</button>
+        <button class="diff-btn" id="diff-2" onclick="setDifficulty(2)">5–6 slova</button>
+      </div>
+
+      <div class="clue-bar" id="mapClueBar"></div>
+      <p class="map-hint" id="mapHint">Skupi 4 traga i otvori škrinju!</p>
+
+      <div class="map-container">
+        <svg viewBox="0 0 308 320" style="position:absolute; width:100%; height:100%; z-index:1;">
+          <path d="M 52 296 C 132 282, 250 266, 260 228 C 268 190, 82 178, 62 152 C 44 128, 248 106, 248 78 C 248 52, 154 38, 154 20" fill="transparent" stroke="rgba(255,255,255,0.28)" stroke-width="8" stroke-linecap="round" stroke-dasharray="10, 14"/>
+        </svg>
+        <div class="map-node" id="map-node-0" onclick="selectLevel(0)">1</div>
+        <div class="map-node" id="map-node-1" onclick="selectLevel(1)">2</div>
+        <div class="map-node" id="map-node-2" onclick="selectLevel(2)">3</div>
+        <div class="map-node" id="map-node-3" onclick="selectLevel(3)">4</div>
+        <div class="map-node" id="map-node-4" onclick="onChestClick()">🧰</div>
+      </div>
+
+      <button class="main-btn" id="playLevelBtn" onclick="startLevel()" style="z-index: 10;">IGRAJ OTOK 1 ▶️</button>
+      <button class="ghost-btn" onclick="returnToMain()" style="z-index: 10;">🏠 Početni ekran</button>
+      <div class="audio-badge" id="audioStatusBadge">🎙️ Provjeravam snimljene glasove...</div>
+    </div>
+  </div>
+
+  <!-- POBJEDA NA OTOKU (OTKRIVANJE TRAGA) -->
+  <div id="victory-overlay" class="overlay">
+    <div class="overlay-inner">
+      <div id="rewardEmoji" style="font-size: 94px; animation: owlBounce 0.5s infinite alternate;">🎁</div>
+      <h1 id="victoryTitle" style="font-size: 29px; font-weight: 900; color: #d97706; margin: 4px 0;">NOVI TRAG!</h1>
+      <p id="victorySubtitle" style="font-size: 17px; font-weight: 600; color: #475569; max-width: 310px; margin: 0;">Otkrio si sličicu za škrinju!</p>
+      <div class="clue-bar" id="victoryClueBar" style="margin: 6px 0;"></div>
+      <button class="main-btn" id="victoryNextBtn" onclick="afterIslandVictory()">NASTAVI NA KARTU 🗺️</button>
+    </div>
+  </div>
+
+  <!-- ZAGONETKA U ŠKRINJI -->
+  <div id="riddle-overlay" class="overlay">
+    <div class="overlay-inner">
+      <h1 style="font-size: 28px; font-weight: 900; color: #facc15; margin: 0;">🧰 TAJNA ŠKRINJE</h1>
+      <p id="riddleStatus" style="color: #cbd5e1; font-size: 17px; font-weight: 600; margin: 0; max-width: 330px;">Što spaja ove 4 slike? Pročitaj i odaberi!</p>
+
+      <div class="riddle-grid" id="riddleGrid"></div>
+
+      <div class="riddle-reveal" id="riddleReveal">
+        <div id="riddleRevealIcon" style="font-size: 58px;">🏖️</div>
+        <div id="riddleRevealWord" style="font-size: 28px; font-weight: 900; color: #4ade80; letter-spacing: 2px;">MORE</div>
+        <div class="reward-hat-banner" id="rewardHatBanner">
+          <div id="rewardHatOwl" style="width: 58px; height: 58px; flex-shrink: 0;"></div>
+          <div style="text-align: left;">
+            <div style="font-size: 12px; font-weight: 800; color: #fde047;">NOVI DODATAK ZA SOVICU!</div>
+            <div id="rewardHatName" style="font-size: 15px; font-weight: 900; color: #ffffff;">Ronilačka maska</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="riddle-options" id="riddleOptions"></div>
+
+      <button class="main-btn" id="nextPuzzleBtn" style="display: none;" onclick="continueAfterRiddle()">SLJEDEĆA ZAGONETKA 🗺️</button>
+      <button class="main-btn secondary-btn" id="riddleToAlbumBtn" style="display: none; font-size: 17px; padding: 12px 24px;" onclick="openWardrobeFromRiddle()">OBUCI SOVICU 🎩</button>
+      <button class="ghost-btn" id="riddleBackBtn" onclick="closeRiddleToMap()">Natrag na kartu</button>
+    </div>
+  </div>
+
+  <!-- RODITELJSKI KUTAK -->
+  <div id="settings-overlay" class="overlay">
+    <div class="overlay-inner">
+      <h1 style="font-size: 26px; font-weight: 900; margin: 0;">⚙️ Roditeljski kutak</h1>
+
+      <div class="parent-stats-grid">
+        <div class="parent-stat-card">
+          <div class="parent-stat-num" id="statWordsRead">0</div>
+          <div class="parent-stat-lbl">Pročitano riječi</div>
+        </div>
+        <div class="parent-stat-card">
+          <div class="parent-stat-num" id="statStars">0</div>
+          <div class="parent-stat-lbl">Zvjezdica ⭐</div>
+        </div>
+        <div class="parent-stat-card">
+          <div class="parent-stat-num" id="statStreak">1</div>
+          <div class="parent-stat-lbl">Dana u nizu 🔥</div>
+        </div>
+      </div>
+
+      <div class="settings-box">
+        <div class="setting-row">
+          <div>
+            <div style="font-weight: 800; font-size: 15px;">🎤 Prepoznavanje glasa</div>
+            <div style="font-size: 12px; color: #94a3b8;">Isključi za trenutni izbor 3 slike</div>
+          </div>
+          <button class="toggle-pill on" id="micToggleBtn" onclick="toggleMicSetting()">UKLJUČEN</button>
+        </div>
+
+        <hr style="border:none; border-top:1px solid #334155; margin:0;">
+
+        <div class="setting-row">
+          <div>
+            <div style="font-weight: 800; font-size: 15px;">🎨 Samoglasnici u boji</div>
+            <div style="font-size: 12px; color: #94a3b8;">A, E, I, O, U u crvenoj (lakše spajanje)</div>
+          </div>
+          <button class="toggle-pill on" id="vowelToggleBtn" onclick="toggleVowelSetting()">UKLJUČENO</button>
+        </div>
+
+        <hr style="border:none; border-top:1px solid #334155; margin:0;">
+
+        <div>
+          <div style="font-weight: 800; font-size: 15px; margin-bottom: 5px;">🔊 Zvuk i tvoji glasovi</div>
+          <div id="settingsAudioInfo" style="font-size: 13px; color: #cbd5e1; margin-bottom: 8px;">Provjeravam...</div>
+          <button class="small-btn" onclick="testSettingsAudio()">Testiraj zvuk (slovo A)</button>
+        </div>
+
+        <hr style="border:none; border-top:1px solid #334155; margin:0;">
+
+        <div>
+          <div style="font-weight: 800; font-size: 15px; margin-bottom: 4px;">💾 Prijenos napretka (iPhone ↔ iPad)</div>
+          <div style="font-size: 12px; color: #94a3b8; margin-bottom: 8px;">Kopiraj kod na jednom uređaju i zalijepi na drugom.</div>
+          <input type="text" id="transferCodeInput" class="code-input" placeholder="Zalijepi SOVA1-... kod ovdje">
+          <div style="display:flex; gap:8px; margin-top:8px; flex-wrap:wrap;">
+            <button class="small-btn" onclick="copyTransferCode()">Kopiraj moj kod</button>
+            <button class="small-btn neutral" onclick="importTransferCode()">Učitaj kod</button>
+          </div>
+          <div id="settingsMsg" class="settings-msg" style="margin-top:6px;"></div>
+        </div>
+
+        <hr style="border:none; border-top:1px solid #334155; margin:0;">
+
+        <div class="setting-row">
+          <div style="font-size: 13px; color: #94a3b8;">Vrati igru skroz na početak</div>
+          <button class="small-btn danger" id="resetProgressBtn" onclick="handleResetClick()">Obriši napredak</button>
+        </div>
+      </div>
+
+      <button class="main-btn" onclick="closeSettings()">ZATVORI</button>
+    </div>
+  </div>
+
+  <!-- TRAKA NAPRETKA NA OTOKU -->
+  <div id="progress-tracker"></div>
+
+  <!-- GLAVNA KARTICA ZA ČITANJE -->
+  <div class="card" id="gameCard" style="display: none;">
+    <div class="nav-controls">
+      <button class="nav-arrow" id="prevWordBtn">← Prethodna</button>
+      <button class="nav-arrow" id="backToMapBtn">🗺️ Karta</button>
+      <button class="nav-arrow" id="nextWordBtn">Sljedeća →</button>
+    </div>
+
+    <div class="clue-word-banner" id="clueWordBanner">🔑 KLJUČNA RIJEČ ZA TRAG!</div>
+
+    <!-- 1. FAZA: SLAJDER + AUTO-SPAJANJE -->
+    <div class="stage active" id="stageSlider">
+      <div class="word-preview" id="sliderWordBox"></div>
+      <div class="track-container" id="track">
+        <div class="track-fill" id="trackFill"></div>
+        <div class="slider-handle" id="sliderHandle">⭐</div>
+      </div>
+      <div class="status-text" id="sliderStatus">Povuci zvjezdicu ispod svakog slova!</div>
+      <button class="blend-btn" id="autoBlendBtn" onclick="playAutoBlend()">🐢 Spoji glasove</button>
+      <button class="action-btn" id="goToMicBtn">Pročitaj naglas 🎤</button>
+    </div>
+
+    <!-- 2. FAZA: MIKROFON ILI IZBOR SLIKE -->
+    <div class="stage" id="stageMic">
+      <div class="result-display hidden-content" id="micMysteryImage">?</div>
+      <button class="mic-button" id="micBtn">🎤</button>
+      <div class="status-text" id="micStatusText">Dodirni mikrofon i reci riječ!</div>
+      <div class="heard-text" id="heardText"></div>
+      <div class="pic-fallback" id="picFallbackContainer"></div>
+      <button class="action-btn" id="goToSpellBtn">Složi slova ➔</button>
+      <button class="bypass-btn" id="showPicFallbackBtn">Odaberi sliku umjesto mikrofona 🖼️</button>
+    </div>
+
+    <!-- 3. FAZA: SLAGANJE ILI DOPUNA SLOVA -->
+    <div class="stage" id="stageSpelling">
+      <div class="mode-pill" id="spellModePill">SLAGANJE SLOVA</div>
+      <div class="result-display clickable" id="spellImage" onclick="replayCurrentSpellWord()" title="Poslušaj riječ">?</div>
+      <div class="slot-container" id="slotContainer"></div>
+      <div class="tray-container" id="trayContainer"></div>
+      <div class="status-text" id="spellStatus">Poredaj slova po redu!</div>
+      <button class="action-btn" id="restartBtn">Sljedeća riječ ➔</button>
+    </div>
+  </div>
+
+  <script>
+    window.onerror = function(msg, src, line) {
+      var b = document.getElementById('error-banner');
+      if (b) {
+        b.style.display = 'block';
+        b.innerText = 'Greška (' + line + '): ' + msg;
+      }
+    };
+
+    function safeLoad(key, fallback) {
+      try {
+        var raw = localStorage.getItem(key);
+        if (raw === null) return fallback;
+        return JSON.parse(raw);
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSave(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // 12 TEMATSKIH ZAGONETKI (SVAKI TRAG JE KLJUČNA RIJEČ + KAPA)
+    // =========================================================
+    const PUZZLES = [
+      {
+        id: "more", answer: "more", icon: "🏖️",
+        hatName: "Ronilačka maska",
+        themeBg: "linear-gradient(180deg, #0c4a6e 0%, #0369a1 52%, #0f172a 100%)",
+        clues: [
+          { word: "sunce", icon: "☀️" },
+          { word: "riba", icon: "🐟" },
+          { word: "brod", icon: "⛵" },
+          { word: "rak", icon: "🦀" }
+        ]
+      },
+      {
+        id: "suma", answer: "šuma", icon: "🌲",
+        hatName: "Šumarski šešir",
+        themeBg: "linear-gradient(180deg, #064e3b 0%, #14532d 52%, #0f172a 100%)",
+        clues: [
+          { word: "drvo", icon: "🌳" },
+          { word: "vuk", icon: "🐺" },
+          { word: "sova", icon: "🦉" },
+          { word: "gljiva", icon: "🍄" }
+        ]
+      },
+      {
+        id: "farma", answer: "farma", icon: "🏡",
+        hatName: "Slamni šešir",
+        themeBg: "linear-gradient(180deg, #78350f 0%, #92400e 48%, #1e293b 100%)",
+        clues: [
+          { word: "krava", icon: "🐄" },
+          { word: "konj", icon: "🐴" },
+          { word: "koza", icon: "🐐" },
+          { word: "koka", icon: "🐓" }
+        ]
+      },
+      {
+        id: "gusar", answer: "gusar", icon: "🏴‍☠️",
+        hatName: "Gusarski šešir",
+        themeBg: "linear-gradient(180deg, #1e1b4b 0%, #312e81 48%, #0f172a 100%)",
+        clues: [
+          { word: "brod", icon: "🚢" },
+          { word: "karta", icon: "🗺️" },
+          { word: "papiga", icon: "🦜" },
+          { word: "blago", icon: "💰" }
+        ]
+      },
+      {
+        id: "dvorac", answer: "dvorac", icon: "🏰",
+        hatName: "Zlatna kruna",
+        themeBg: "linear-gradient(180deg, #4c1d95 0%, #5b21b6 48%, #1e1b4b 100%)",
+        clues: [
+          { word: "kruna", icon: "👑" },
+          { word: "zmaj", icon: "🐉" },
+          { word: "mač", icon: "⚔️" },
+          { word: "štit", icon: "🛡️" }
+        ]
+      },
+      {
+        id: "svemir", answer: "svemir", icon: "🌌",
+        hatName: "Svemirska kaciga",
+        themeBg: "linear-gradient(180deg, #020617 0%, #1e1b4b 54%, #0f172a 100%)",
+        clues: [
+          { word: "raketa", icon: "🚀" },
+          { word: "mjesec", icon: "🌙" },
+          { word: "planet", icon: "🪐" },
+          { word: "robot", icon: "🤖" }
+        ]
+      },
+      {
+        id: "zima", answer: "zima", icon: "🌨️",
+        hatName: "Zimska kapa",
+        themeBg: "linear-gradient(180deg, #1e3a8a 0%, #1d4ed8 48%, #0f172a 100%)",
+        clues: [
+          { word: "led", icon: "🧊" },
+          { word: "šal", icon: "🧣" },
+          { word: "snijeg", icon: "❄️" },
+          { word: "sanjke", icon: "🛷" }
+        ]
+      },
+      {
+        id: "kuhar", answer: "kuhar", icon: "👨‍🍳",
+        hatName: "Kuharska kapa",
+        themeBg: "linear-gradient(180deg, #7c2d12 0%, #9a3412 48%, #1e293b 100%)",
+        clues: [
+          { word: "lonac", icon: "🍲" },
+          { word: "jaje", icon: "🥚" },
+          { word: "kruh", icon: "🍞" },
+          { word: "pita", icon: "🥧" }
+        ]
+      },
+      {
+        id: "sport", answer: "sport", icon: "🏆",
+        hatName: "Sportska traka",
+        themeBg: "linear-gradient(180deg, #14532d 0%, #15803d 48%, #0f172a 100%)",
+        clues: [
+          { word: "lopta", icon: "⚽" },
+          { word: "gol", icon: "🥅" },
+          { word: "tenis", icon: "🎾" },
+          { word: "pehar", icon: "🏆" }
+        ]
+      },
+      {
+        id: "cirkus", answer: "cirkus", icon: "🎪",
+        hatName: "Čarobni cilindar",
+        themeBg: "linear-gradient(180deg, #881337 0%, #9f1239 48%, #1e1b4b 100%)",
+        clues: [
+          { word: "klaun", icon: "🤡" },
+          { word: "slon", icon: "🐘" },
+          { word: "balon", icon: "🎈" },
+          { word: "šator", icon: "⛺" }
+        ]
+      },
+      {
+        id: "dzungla", answer: "džungla", icon: "🌴",
+        hatName: "Safari šešir",
+        themeBg: "linear-gradient(180deg, #14532d 0%, #0f766e 50%, #0f172a 100%)",
+        clues: [
+          { word: "lav", icon: "🦁" },
+          { word: "tigar", icon: "🐯" },
+          { word: "majmun", icon: "🐒" },
+          { word: "zmija", icon: "🐍" }
+        ]
+      },
+      {
+        id: "grad", answer: "grad", icon: "🏙️",
+        hatName: "Slušalice",
+        themeBg: "linear-gradient(180deg, #334155 0%, #1e3a8a 50%, #0f172a 100%)",
+        clues: [
+          { word: "auto", icon: "🚗" },
+          { word: "vlak", icon: "🚂" },
+          { word: "kuća", icon: "🏠" },
+          { word: "most", icon: "🌉" }
+        ]
+      }
+    ];
+
+    const ALL_WORDS = [
+      // 3 glasa
+      { word: "vuk", icon: "🐺" }, { word: "pas", icon: "🐶" }, { word: "lav", icon: "🦁" },
+      { word: "miš", icon: "🐭" }, { word: "rak", icon: "🦀" }, { word: "duh", icon: "👻" },
+      { word: "oko", icon: "👁️" }, { word: "uho", icon: "👂" }, { word: "nos", icon: "👃" },
+      { word: "zub", icon: "🦷" }, { word: "sir", icon: "🧀" }, { word: "med", icon: "🍯" },
+      { word: "sok", icon: "🧃" }, { word: "jež", icon: "🦔" }, { word: "sat", icon: "⏰" },
+      { word: "zec", icon: "🐇" }, { word: "zid", icon: "🧱" }, { word: "konj", icon: "🐴" },
+      { word: "puž", icon: "🐌" }, { word: "kit", icon: "🐋" }, { word: "bor", icon: "🌲" },
+      { word: "led", icon: "🧊" }, { word: "šal", icon: "🧣" }, { word: "mač", icon: "⚔️" },
+      { word: "gol", icon: "🥅" },
+      // 4 glasa
+      { word: "auto", icon: "🚗" }, { word: "riba", icon: "🐟" }, { word: "koza", icon: "🐐" },
+      { word: "sova", icon: "🦉" }, { word: "pauk", icon: "🕷️" }, { word: "kost", icon: "🦴" },
+      { word: "mrak", icon: "🌑" }, { word: "ruka", icon: "✋" }, { word: "noga", icon: "🦶" },
+      { word: "kruh", icon: "🍞" }, { word: "meso", icon: "🥩" }, { word: "jaje", icon: "🥚" },
+      { word: "voda", icon: "💧" }, { word: "pita", icon: "🥧" }, { word: "vlak", icon: "🚂" },
+      { word: "brod", icon: "🚢" }, { word: "zmaj", icon: "🐉" }, { word: "drvo", icon: "🌳" },
+      { word: "mrav", icon: "🐜" }, { word: "srce", icon: "❤️" }, { word: "ključ", icon: "🔑" },
+      { word: "žaba", icon: "🐸" }, { word: "slon", icon: "🐘" }, { word: "kapa", icon: "🧢" },
+      { word: "koka", icon: "🐓" }, { word: "štit", icon: "🛡️" }, { word: "kuća", icon: "🏠" },
+      { word: "most", icon: "🌉" },
+      // 5 glasova
+      { word: "krava", icon: "🐄" }, { word: "bager", icon: "🚜" }, { word: "avion", icon: "✈️" },
+      { word: "čamac", icon: "🛶" }, { word: "šator", icon: "⛺" }, { word: "torta", icon: "🎂" },
+      { word: "balon", icon: "🎈" }, { word: "oblak", icon: "☁️" }, { word: "ptica", icon: "🐦" },
+      { word: "lopta", icon: "⚽" }, { word: "sunce", icon: "☀️" }, { word: "vatra", icon: "🔥" },
+      { word: "knjiga", icon: "📖" }, { word: "mačka", icon: "🐱" }, { word: "tigar", icon: "🐯" },
+      { word: "mrkva", icon: "🥕" }, { word: "pismo", icon: "✉️" }, { word: "kruna", icon: "👑" },
+      { word: "robot", icon: "🤖" }, { word: "lonac", icon: "🍲" }, { word: "pehar", icon: "🏆" },
+      { word: "klaun", icon: "🤡" }, { word: "blago", icon: "💰" }, { word: "gljiva", icon: "🍄" },
+      { word: "sanjke", icon: "🛷" }, { word: "zmija", icon: "🐍" }, { word: "tenis", icon: "🎾" },
+      { word: "karta", icon: "🗺️" },
+      // 6 glasova
+      { word: "dvorac", icon: "🏰" }, { word: "jabuka", icon: "🍎" }, { word: "olovka", icon: "✏️" },
+      { word: "leptir", icon: "🦋" }, { word: "krevet", icon: "🛏️" }, { word: "prozor", icon: "🪟" },
+      { word: "majmun", icon: "🐒" }, { word: "cipela", icon: "👞" }, { word: "cvijet", icon: "🌸" },
+      { word: "banana", icon: "🍌" }, { word: "raketa", icon: "🚀" }, { word: "kamion", icon: "🚚" },
+      { word: "mjesec", icon: "🌙" }, { word: "planet", icon: "🪐" }, { word: "papiga", icon: "🦜" },
+      { word: "snijeg", icon: "❄️" }
+    ];
+
+    const SOUND_REACTIONS = {
+      "pas": "Vau vau!", "krava": "Muuu!", "auto": "Bip bip!", "vlak": "Ču ču!",
+      "lav": "Rrrrr!", "miš": "Skvik skvik!", "duh": "Buuuu!", "sova": "Huu huu!",
+      "zmaj": "Rrrrr!", "ptica": "Fiju fiju!", "brod": "Tu tuuu!", "mačka": "Mjau mjau!",
+      "žaba": "Kre kre!", "vuk": "Auuuu!", "koza": "Meeee!", "konj": "Ihaha!",
+      "koka": "Kokoda!", "slon": "Truuuu!", "robot": "Bip bop!", "raketa": "Fijuuuu!",
+      "zmija": "Ssssss!"
+    };
+
+    const OWL_PHRASES = ["Hu-hu!", "Super ti ide!", "Ajmo čitati!", "Ti si majstor!", "Još jedan trag!"];
+    const VOWELS = ['a', 'e', 'i', 'o', 'u'];
+    const CONSONANTS = ['b','c','č','d','g','j','k','l','m','n','p','r','s','š','t','v','z','ž'];
+    const WORDS_PER_ISLAND = 3;
+
+    // =========================================================
+    // SPREMLJENO STANJE (100% KOMPATIBILNO S v4–v7)
+    // =========================================================
+    let difficulty = parseInt(safeLoad('jakovDifficulty', 0), 10);
+    if (isNaN(difficulty) || difficulty < 0 || difficulty > 2) difficulty = 0;
+
+    let solvedPuzzles = safeLoad('jakovSolvedPuzzles', []);
+    if (!Array.isArray(solvedPuzzles)) solvedPuzzles = [];
+
+    let currentPuzzleIdx = parseInt(safeLoad('jakovCurrentPuzzleIdx', 0), 10);
+    if (isNaN(currentPuzzleIdx) || currentPuzzleIdx < 0 || currentPuzzleIdx >= PUZZLES.length) {
+      currentPuzzleIdx = 0;
+    }
+
+    let currentClues = safeLoad('jakovCurrentClues', []);
+    if (!Array.isArray(currentClues)) currentClues = [];
+    currentClues = currentClues.filter(n => Number.isInteger(n) && n >= 0 && n <= 3);
+
+    let equippedHat = safeLoad('jakovOwlHat', 'none');
+    if (typeof equippedHat !== 'string') equippedHat = 'none';
+
+    let totalStars = parseInt(safeLoad('jakovTotalStars', solvedPuzzles.length * 10), 10);
+    if (isNaN(totalStars) || totalStars < 0) totalStars = 0;
+
+    let wordsReadCount = parseInt(safeLoad('jakovWordsRead', solvedPuzzles.length * 12), 10);
+    if (isNaN(wordsReadCount) || wordsReadCount < 0) wordsReadCount = 0;
+
+    let micEnabled = safeLoad('jakovMicEnabled', true);
+    if (typeof micEnabled !== 'boolean') micEnabled = true;
+
+    let colorVowels = safeLoad('jakovColorVowels', true);
+    if (typeof colorVowels !== 'boolean') colorVowels = true;
+
+    let mistakeWords = safeLoad('jakovMistakeWords', []);
+    if (!Array.isArray(mistakeWords)) mistakeWords = [];
+
+    // Dnevni niz (streak)
+    function updateDailyStreak() {
+      const today = new Date();
+      const todayKey = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
+      const lastDay = safeLoad('jakovLastDay', null);
+      let streak = parseInt(safeLoad('jakovStreak', 1), 10);
+      if (isNaN(streak) || streak < 1) streak = 1;
+
+      if (lastDay && lastDay !== todayKey) {
+        const prev = new Date(lastDay + 'T00:00:00');
+        const curr = new Date(todayKey + 'T00:00:00');
+        const diffDays = Math.round((curr - prev) / 86400000);
+        if (diffDays === 1) streak++;
+        else if (diffDays > 1) streak = 1;
+      }
+      safeSave('jakovLastDay', todayKey);
+      safeSave('jakovStreak', streak);
+      return streak;
+    }
+    let dailyStreak = updateDailyStreak();
+
+    let selectedLevel = 0;
+    let currentLevelWords = [];
+    let recentSessionWords = new Set();
+    let wordIndex = 0;
+    let graphemes = [];
+    let placedLetters = [];
+    let solvedWords = new Set();
+    let perfectWords = new Set();
+    let wordHadMistake = false;
+    let missingIndex = -1;
+    let visitedLetters = new Set();
+    let isSpellingLocked = false;
+    let micAttempts = 0;
+    let wordToken = 0;
+    let blendToken = 0;
+    let micToken = 0;
+    let riddleToken = 0;
+    let isAbortingMic = false;
+    let isMicActive = false;
+    let riddleSolved = false;
+    let albumReturnTarget = 'start';
+    let resetConfirmArmed = false;
+    let bubbleTimer = null;
+
+    function getActivePuzzle() {
+      return PUZZLES[currentPuzzleIdx] || PUZZLES[0];
+    }
+
+    function allCluesCollected() {
+      return currentClues.length >= 4;
+    }
+
+    function pickNextDefaultLevel() {
+      if (allCluesCollected()) {
+        selectedLevel = 4;
+        return;
+      }
+      for (let i = 0; i < 4; i++) {
+        if (!currentClues.includes(i)) {
+          selectedLevel = i;
+          return;
+        }
+      }
+      selectedLevel = 0;
+    }
+
+    pickNextDefaultLevel();
+
+    // =========================================================
+    // CRTANA SVG SOVICA S 12 DODATAKA + TREPTANJE
+    // =========================================================
+    function getHatSvg(hatId) {
+      switch (hatId) {
+        case 'more':
+          return `
+            <rect x="26" y="42" width="68" height="22" rx="10" fill="#06b6d4" stroke="#0e7490" stroke-width="3"/>
+            <rect x="31" y="46" width="26" height="14" rx="6" fill="#cffafe" opacity="0.88"/>
+            <rect x="63" y="46" width="26" height="14" rx="6" fill="#cffafe" opacity="0.88"/>
+            <path d="M94 50 L104 50 L104 22" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round"/>
+          `;
+        case 'suma':
+          return `
+            <ellipse cx="60" cy="30" rx="38" ry="8" fill="#15803d" stroke="#14532d" stroke-width="2.5"/>
+            <path d="M34 30 Q60 4 86 30 Z" fill="#16a34a" stroke="#14532d" stroke-width="2.5"/>
+            <path d="M76 22 Q92 6 95 16 Q88 26 76 25 Z" fill="#ef4444"/>
+          `;
+        case 'farma':
+          return `
+            <ellipse cx="60" cy="30" rx="42" ry="9" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/>
+            <path d="M36 28 Q38 10 60 10 Q82 10 84 28 Z" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/>
+            <rect x="36" y="23" width="48" height="6" rx="3" fill="#dc2626"/>
+          `;
+        case 'gusar':
+          return `
+            <path d="M20 30 Q60 16 100 30 Q84 8 60 12 Q36 8 20 30 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2.5"/>
+            <circle cx="60" cy="21" r="4.5" fill="#f8fafc"/>
+            <line x1="30" y1="45" x2="90" y2="57" stroke="#0f172a" stroke-width="3"/>
+            <circle cx="75" cy="53" r="10" fill="#0f172a"/>
+          `;
+        case 'dvorac':
+          return `
+            <path d="M34 32 L30 12 L47 22 L60 8 L73 22 L90 12 L86 32 Z" fill="#facc15" stroke="#b45309" stroke-width="2.5" stroke-linejoin="round"/>
+            <circle cx="60" cy="23" r="4" fill="#ef4444"/>
+            <circle cx="43" cy="25" r="3" fill="#3b82f6"/>
+            <circle cx="77" cy="25" r="3" fill="#22c55e"/>
+          `;
+        case 'svemir':
+          return `
+            <circle cx="60" cy="58" r="46" fill="rgba(186, 230, 253, 0.25)" stroke="#93c5fd" stroke-width="4"/>
+            <path d="M32 32 Q45 20 62 22" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+            <circle cx="102" cy="40" r="4" fill="#facc15"/>
+          `;
+        case 'zima':
+          return `
+            <path d="M30 34 Q60 2 90 34 Z" fill="#dc2626" stroke="#991b1b" stroke-width="2.5"/>
+            <rect x="27" y="28" width="66" height="10" rx="5" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <circle cx="60" cy="10" r="8" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          `;
+        case 'kuhar':
+          return `
+            <circle cx="44" cy="18" r="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <circle cx="60" cy="13" r="13" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <circle cx="76" cy="18" r="11" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+            <rect x="36" y="21" width="48" height="13" rx="4" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+          `;
+        case 'sport':
+          return `
+            <rect x="27" y="31" width="66" height="10" rx="5" fill="#ef4444" stroke="#b91c1c" stroke-width="2"/>
+            <rect x="28" y="34.5" width="64" height="3" fill="#ffffff"/>
+            <circle cx="60" cy="36" r="5" fill="#facc15"/>
+          `;
+        case 'cirkus':
+          return `
+            <ellipse cx="60" cy="31" rx="36" ry="7" fill="#4c1d95" stroke="#2e1065" stroke-width="2.5"/>
+            <rect x="38" y="6" width="44" height="25" rx="4" fill="#6d28d9" stroke="#2e1065" stroke-width="2.5"/>
+            <rect x="38" y="22" width="44" height="6" fill="#facc15"/>
+          `;
+        case 'dzungla':
+          return `
+            <ellipse cx="60" cy="31" rx="40" ry="8" fill="#d6b48a" stroke="#854d0e" stroke-width="2.5"/>
+            <path d="M33 30 Q60 6 87 30 Z" fill="#e7d3b3" stroke="#854d0e" stroke-width="2.5"/>
+            <rect x="35" y="24" width="50" height="5" rx="2.5" fill="#15803d"/>
+          `;
+        case 'grad':
+          return `
+            <path d="M22 54 C22 18, 98 18, 98 54" fill="none" stroke="#3b82f6" stroke-width="6" stroke-linecap="round"/>
+            <rect x="16" y="45" width="12" height="22" rx="6" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+            <rect x="92" y="45" width="12" height="22" rx="6" fill="#1d4ed8" stroke="#ffffff" stroke-width="2"/>
+          `;
+        default:
+          return '';
+      }
+    }
+
+    function renderOwlSvg(hatId = equippedHat, sleeping = false) {
+      const eyes = sleeping
+        ? `<path d="M36 53 Q45 60 54 53" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>
+           <path d="M66 53 Q75 60 84 53" fill="none" stroke="#1e293b" stroke-width="4" stroke-linecap="round"/>`
+        : `<g class="owl-eyes-open">
+             <circle cx="45" cy="53" r="13" fill="#ffffff" stroke="#78350f" stroke-width="2.5"/>
+             <circle cx="75" cy="53" r="13" fill="#ffffff" stroke="#78350f" stroke-width="2.5"/>
+             <circle cx="47" cy="53" r="6.5" fill="#0f172a"/>
+             <circle cx="73" cy="53" r="6.5" fill="#0f172a"/>
+             <circle cx="49" cy="50" r="2.3" fill="#ffffff"/>
+             <circle cx="75" cy="50" r="2.3" fill="#ffffff"/>
+           </g>`;
+
+      return `
+        <svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true">
+          <path d="M31 40 L26 22 L45 31 Z" fill="#92400e"/>
+          <path d="M89 40 L94 22 L75 31 Z" fill="#92400e"/>
+          <ellipse cx="25" cy="74" rx="11" ry="22" transform="rotate(14 25 74)" fill="#78350f"/>
+          <ellipse cx="95" cy="74" rx="11" ry="22" transform="rotate(-14 95 74)" fill="#78350f"/>
+          <ellipse cx="60" cy="68" rx="35" ry="38" fill="#b45309"/>
+          <ellipse cx="60" cy="78" rx="22" ry="22" fill="#fde68a"/>
+          <path d="M48 74 Q52 79 56 74 M64 74 Q68 79 72 74 M56 84 Q60 89 64 84" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M45 104 L42 111 M48 104 L48 112 M51 104 L54 111" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M69 104 L66 111 M72 104 L72 112 M75 104 L78 111" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+          ${eyes}
+          <polygon points="54,60 66,60 60,70" fill="#f59e0b" stroke="#b45309" stroke-width="1.5" stroke-linejoin="round"/>
+          ${getHatSvg(hatId)}
+        </svg>
+      `;
+    }
+
+    function setCornerOwlVisible(visible) {
+      const el = document.getElementById('owlCompanion');
+      if (el) el.classList.toggle('visible', visible);
+    }
+
+    function refreshAllOwls(sleeping = false) {
+      const corner = document.getElementById('owlCornerSvg');
+      if (corner) corner.innerHTML = renderOwlSvg(equippedHat, sleeping);
+      const hero = document.getElementById('heroOwlBox');
+      if (hero) hero.innerHTML = renderOwlSvg(equippedHat, false);
+      const wardrobe = document.getElementById('wardrobeOwlPreview');
+      if (wardrobe) wardrobe.innerHTML = renderOwlSvg(equippedHat, false);
+    }
+
+    function buildMapAmbient() {
+      const box = document.getElementById('mapAmbient');
+      if (!box || box.childElementCount > 0) return;
+      for (let i = 0; i < 16; i++) {
+        const d = document.createElement('div');
+        d.className = 'ambient-dot';
+        const size = (Math.random() * 5 + 3).toFixed(1);
+        d.style.width = size + 'px';
+        d.style.height = size + 'px';
+        d.style.left = (Math.random() * 96 + 2) + '%';
+        d.style.top = (Math.random() * 94 + 3) + '%';
+        d.style.animationDelay = (Math.random() * 3).toFixed(2) + 's';
+        d.style.animationDuration = (Math.random() * 2.5 + 2.4).toFixed(2) + 's';
+        box.appendChild(d);
+      }
+    }
+
+    function burstStarsAtElement(el) {
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const icons = ['⭐', '✨', '🌟'];
+      for (let i = 0; i < 6; i++) {
+        const s = document.createElement('div');
+        s.className = 'spark-star';
+        s.innerText = icons[i % icons.length];
+        s.style.left = cx + 'px';
+        s.style.top = cy + 'px';
+        const angle = (Math.PI * 2 * i) / 6 + (Math.random() * 0.4 - 0.2);
+        const dist = 36 + Math.random() * 28;
+        s.style.setProperty('--dx', Math.round(Math.cos(angle) * dist) + 'px');
+        s.style.setProperty('--dy', Math.round(Math.sin(angle) * dist) + 'px');
+        document.body.appendChild(s);
+        setTimeout(() => s.remove(), 700);
+      }
+    }
+
+    // =========================================================
+    // AUDIO SUSTAV (SINKRONI iOS OPORAVAK + WAV REZERVA + SFX)
+    // =========================================================
+    const ALL_PHONEMES = [
+      'a','b','c','č','ć','d','dž','đ','e','f','g','h','i','j','k','l','lj',
+      'm','n','nj','o','p','r','s','š','t','u','v','z','ž'
+    ];
+    const FILE_NAME_MAP = {
+      'č': 'ch', 'ć': 'cc', 'dž': 'dz', 'đ': 'dj', 'š': 'sh', 'ž': 'zh'
+    };
+
+    let audioCtx = null;
+    let audioCtxId = 0;
+    let currentAudioSource = null;
+    const trimmedPcm = {};
+    const wavUrls = {};
+    const audioBuffers = {};
+    let loadedVoiceCount = 0;
+    let preloadStarted = false;
+    let needsFreshAudio = false;
+    let ctxJustCreatedTs = 0;
+    let lastCtxTime = 0;
+    let lastCtxCheckTs = 0;
+    let speakTimer = null;
+
+    const fallbackAudio = new Audio();
+    fallbackAudio.playsInline = true;
+    fallbackAudio.preload = 'auto';
+    let fallbackUnlocked = false;
+    let silentWavUrl = null;
+
+    function setAudioSessionType(type) {
+      try {
+        if (navigator.audioSession && navigator.audioSession.type !== type) {
+          navigator.audioSession.type = type;
+        }
+      } catch (e) {}
+    }
+
+    function writeAscii(view, offset, str) {
+      for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+    }
+
+    function encodeWavBlobUrl(pcm, sampleRate) {
+      const dataSize = pcm.length * 2;
+      const buf = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buf);
+      writeAscii(view, 0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeAscii(view, 8, 'WAVE');
+      writeAscii(view, 12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, 1, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeAscii(view, 36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      for (let i = 0; i < pcm.length; i++, offset += 2) {
+        const s = Math.max(-1, Math.min(1, pcm[i]));
+        view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      }
+      return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+    }
+
+    function unlockFallbackAudioSync() {
+      if (fallbackUnlocked) return;
+      try {
+        if (!silentWavUrl) silentWavUrl = encodeWavBlobUrl(new Float32Array(220), 22050);
+        fallbackAudio.muted = true;
+        fallbackAudio.src = silentWavUrl;
+        const p = fallbackAudio.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            fallbackAudio.pause();
+            fallbackAudio.currentTime = 0;
+            fallbackAudio.muted = false;
+            fallbackUnlocked = true;
+          }).catch(() => { fallbackAudio.muted = false; });
+        } else {
+          fallbackAudio.muted = false;
+          fallbackUnlocked = true;
+        }
+      } catch (e) {
+        fallbackAudio.muted = false;
+      }
+    }
+
+    function resetAudioContextSync() {
+      stopCurrentPhoneme();
+      const oldCtx = audioCtx;
+      audioCtx = null;
+      audioCtxId++;
+      Object.keys(audioBuffers).forEach(k => delete audioBuffers[k]);
+
+      if (oldCtx) {
+        try { oldCtx.onstatechange = null; } catch (e) {}
+        try { oldCtx.close().catch(() => {}); } catch (e) {}
+      }
+
+      setAudioSessionType('playback');
+      const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtxClass) return;
+
+      try {
+        const freshCtx = new AudioCtxClass();
+        audioCtx = freshCtx;
+        const now = performance.now();
+        ctxJustCreatedTs = now;
+        lastCtxTime = freshCtx.currentTime;
+        lastCtxCheckTs = now;
+        needsFreshAudio = false;
+
+        freshCtx.onstatechange = () => {
+          if (freshCtx !== audioCtx) return;
+          if (freshCtx.state === 'interrupted' || freshCtx.state === 'closed') {
+            needsFreshAudio = true;
+          }
+        };
+
+        freshCtx.resume().catch(() => {});
+        const silentBuf = freshCtx.createBuffer(1, 1, 22050);
+        const src = freshCtx.createBufferSource();
+        src.buffer = silentBuf;
+        src.connect(freshCtx.destination);
+        src.start(0);
+      } catch (e) {}
+    }
+
+    function isAudioClockFrozen() {
+      if (!audioCtx) return false;
+      const now = performance.now();
+      if (now - ctxJustCreatedTs < 650) return false;
+      if (audioCtx.state !== 'running') return false;
+      if (now - lastCtxCheckTs < 350) return false;
+
+      const cur = audioCtx.currentTime;
+      const frozen = (cur - lastCtxTime) < 0.005;
+      lastCtxTime = cur;
+      lastCtxCheckTs = now;
+      return frozen;
+    }
+
+    function ensureAudioReadySync(fromGesture = false) {
+      if (isMicActive) return;
+      setAudioSessionType('playback');
+
+      if (!audioCtx) {
+        if (fromGesture) {
+          resetAudioContextSync();
+          unlockFallbackAudioSync();
+        }
+        return;
+      }
+
+      if (fromGesture) {
+        unlockFallbackAudioSync();
+        const recentlyCreated = (performance.now() - ctxJustCreatedTs) < 400;
+        const stateBroken = audioCtx.state === 'closed' || audioCtx.state === 'interrupted';
+        const stuckSuspended = !recentlyCreated && audioCtx.state === 'suspended';
+
+        if (needsFreshAudio || stateBroken || stuckSuspended || isAudioClockFrozen()) {
+          resetAudioContextSync();
+          return;
+        }
+        if (audioCtx.state !== 'running') {
+          try { audioCtx.resume().catch(() => {}); } catch (e) {}
+        }
+      } else {
+        if (audioCtx.state !== 'running') {
+          try { audioCtx.resume().catch(() => {}); } catch (e) {}
+        }
+      }
+    }
+
+    function initAllAudio() {
+      ensureAudioReadySync(true);
+      if (!preloadStarted) {
+        preloadStarted = true;
+        preloadAllPhonemes();
+      }
+    }
+
+    function restorePlaybackAudio(markForReset = true) {
+      isMicActive = false;
+      if (markForReset) needsFreshAudio = true;
+      setAudioSessionType('playback');
+    }
+
+    function decodeAudio(ctx, arrayBuf) {
+      return new Promise((resolve, reject) => {
+        try {
+          const res = ctx.decodeAudioData(arrayBuf, resolve, reject);
+          if (res && typeof res.then === 'function') res.then(resolve, reject);
+        } catch (e) {
+          reject(e);
+        }
+      });
+    }
+
+    function trimPcmData(buffer, threshold = 0.015) {
+      const data = buffer.getChannelData(0);
+      const sr = buffer.sampleRate;
+      let start = 0;
+      for (let i = 0; i < data.length; i++) {
+        if (Math.abs(data[i]) > threshold) {
+          start = Math.max(0, i - Math.floor(sr * 0.012));
+          break;
+        }
+      }
+      let end = data.length;
+      for (let i = data.length - 1; i > start; i--) {
+        if (Math.abs(data[i]) > threshold) {
+          end = Math.min(data.length, i + Math.floor(sr * 0.04));
+          break;
+        }
+      }
+      const pcm = (end - start < Math.floor(sr * 0.03))
+        ? data.slice(0)
+        : data.slice(start, end);
+      return { pcm, sampleRate: sr };
+    }
+
+    function getBufferForCurrentCtx(g) {
+      if (!audioCtx || !trimmedPcm[g]) return null;
+      const cached = audioBuffers[g];
+      if (cached && cached._ctxId === audioCtxId) return cached;
+
+      try {
+        const { pcm, sampleRate } = trimmedPcm[g];
+        const buf = audioCtx.createBuffer(1, pcm.length, sampleRate);
+        buf.getChannelData(0).set(pcm);
+        buf._ctxId = audioCtxId;
+        audioBuffers[g] = buf;
+        return buf;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function loadSinglePhoneme(g) {
+      if (!audioCtx) return false;
+      const base = FILE_NAME_MAP[g] || g;
+      const capBase = base.charAt(0).toUpperCase() + base.slice(1);
+      const capG = g.charAt(0).toUpperCase() + g.slice(1);
+      const candidates = [...new Set([base, capBase, g, capG, g.toUpperCase()])];
+
+      for (const name of candidates) {
+        try {
+          const resp = await fetch(`audio/${encodeURIComponent(name)}.m4a`);
+          if (!resp.ok) continue;
+          const arrayBuf = await resp.arrayBuffer();
+          const ctxForDecode = audioCtx;
+          if (!ctxForDecode) return false;
+          const decoded = await decodeAudio(ctxForDecode, arrayBuf);
+          const trimmed = trimPcmData(decoded);
+          trimmedPcm[g] = trimmed;
+          wavUrls[g] = encodeWavBlobUrl(trimmed.pcm, trimmed.sampleRate);
+          getBufferForCurrentCtx(g);
+          loadedVoiceCount++;
+          updateAudioBadge();
+          return true;
+        } catch (e) {}
+      }
+      return false;
+    }
+
+    async function preloadAllPhonemes() {
+      updateAudioBadge();
+      await Promise.all(ALL_PHONEMES.map(g => loadSinglePhoneme(g)));
+      updateAudioBadge(true);
+    }
+
+    function updateAudioBadge(finished = false) {
+      const msg = loadedVoiceCount > 0
+        ? `🎙️ Učitano tvojih glasova: ${loadedVoiceCount}/${ALL_PHONEMES.length}`
+        : (finished ? `🔊 Koristi ugrađeni glas (mapa audio/ prazna)` : `🎙️ Provjeravam snimljene glasove...`);
+      const col = loadedVoiceCount === ALL_PHONEMES.length ? '#4ade80'
+        : (loadedVoiceCount > 0 ? '#fde047' : '#cbd5e1');
+
+      const badge = document.getElementById('audioStatusBadge');
+      if (badge) { badge.innerText = msg; badge.style.color = col; }
+      const info = document.getElementById('settingsAudioInfo');
+      if (info) { info.innerText = msg; info.style.color = col; }
+    }
+
+    function stopCurrentPhoneme() {
+      if (currentAudioSource) {
+        try { currentAudioSource.onended = null; currentAudioSource.stop(); } catch (e) {}
+        currentAudioSource = null;
+      }
+      try {
+        fallbackAudio.onended = null;
+        fallbackAudio.onerror = null;
+        if (!fallbackAudio.paused) fallbackAudio.pause();
+      } catch (e) {}
+    }
+
+    function playWithFallbackAudio(g, onComplete, expectedToken) {
+      const url = wavUrls[g];
+      if (!url) {
+        speakText(g, 0.85, onComplete, expectedToken);
+        return;
+      }
+
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        fallbackAudio.onended = null;
+        fallbackAudio.onerror = null;
+        if (expectedToken !== null && expectedToken !== wordToken) return;
+        if (onComplete) onComplete();
+      };
+
+      try {
+        fallbackAudio.muted = false;
+        fallbackAudio.onended = finish;
+        fallbackAudio.onerror = finish;
+        fallbackAudio.src = url;
+        fallbackAudio.currentTime = 0;
+        const p = fallbackAudio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            if (done) return;
+            done = true;
+            fallbackAudio.onended = null;
+            fallbackAudio.onerror = null;
+            speakText(g, 0.85, onComplete, expectedToken);
+          });
+        }
+        const durMs = trimmedPcm[g]
+          ? Math.ceil((trimmedPcm[g].pcm.length / trimmedPcm[g].sampleRate) * 1000) + 350
+          : 900;
+        setTimeout(finish, durMs);
+      } catch (e) {
+        speakText(g, 0.85, onComplete, expectedToken);
+      }
+    }
+
+    function playPhoneme(grapheme, onComplete = null, expectedToken = null, fromGesture = true) {
+      const g = grapheme.toLowerCase();
+      stopCurrentPhoneme();
+      clearTimeout(speakTimer);
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+
+      ensureAudioReadySync(fromGesture);
+
+      const recentlyCreated = (performance.now() - ctxJustCreatedTs) < 400;
+      const webAudioUsable = audioCtx &&
+        !needsFreshAudio &&
+        audioCtx.state !== 'closed' &&
+        audioCtx.state !== 'interrupted' &&
+        (audioCtx.state === 'running' || recentlyCreated);
+
+      if (webAudioUsable) {
+        const buf = getBufferForCurrentCtx(g);
+        if (buf) {
+          try {
+            if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+            const source = audioCtx.createBufferSource();
+            source.buffer = buf;
+            source.connect(audioCtx.destination);
+            currentAudioSource = source;
+
+            let done = false;
+            const finish = () => {
+              if (done) return;
+              done = true;
+              if (expectedToken !== null && expectedToken !== wordToken) return;
+              if (onComplete) onComplete();
+            };
+            source.onended = finish;
+            source.start(0);
+            setTimeout(finish, Math.ceil(buf.duration * 1000) + 250);
+            return;
+          } catch (e) {}
+        }
+      }
+
+      if (wavUrls[g]) {
+        playWithFallbackAudio(g, onComplete, expectedToken);
+        return;
+      }
+
+      speakText(g, 0.85, onComplete, expectedToken);
+    }
+
+    function playTone(freq, dur, vol = 0.14, type = 'sine', delay = 0) {
+      if (isMicActive || !audioCtx) return;
+      if (audioCtx.state === 'closed' || audioCtx.state === 'interrupted') return;
+      try {
+        if (audioCtx.state !== 'running') audioCtx.resume().catch(() => {});
+        const t = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(vol, t + 0.012);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.02);
+      } catch (e) {}
+    }
+
+    function playOwlHoot() {
+      ensureAudioReadySync(true);
+      if (isMicActive || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const makeHoot = (start, f1, f2, dur) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f1, start);
+          osc.frequency.exponentialRampToValueAtTime(f2, start + dur);
+          gain.gain.setValueAtTime(0.001, start);
+          gain.gain.linearRampToValueAtTime(0.16, start + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(start);
+          osc.stop(start + dur + 0.02);
+        };
+        makeHoot(now, 490, 410, 0.14);
+        makeHoot(now + 0.18, 440, 340, 0.28);
+      } catch (e) {}
+    }
+
+    function playScaleStep(stepIdx) {
+      const notes = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50];
+      playTone(notes[Math.min(stepIdx, notes.length - 1)], 0.12, 0.09, 'triangle');
+    }
+
+    function playSparkle() {
+      [523.25, 659.25, 783.99, 1046.50, 1318.51].forEach((f, i) => {
+        playTone(f, 0.22, 0.13, 'triangle', i * 0.065);
+      });
+    }
+
+    function playFanfare() {
+      [523.25, 659.25, 783.99, 1046.50].forEach((f, i) => {
+        playTone(f, 0.3, 0.16, 'triangle', i * 0.12);
+      });
+    }
+
+    function playSoftWrong() {
+      playTone(210, 0.14, 0.13, 'triangle');
+      playTone(170, 0.18, 0.12, 'triangle', 0.09);
+    }
+
+    const phonemeMap = {
+      'š': 'š.', 'č': 'č.', 'ć': 'ć.', 'ž': 'ž.', 'đ': 'đ.', 'c': 'c.',
+      'lj': 'lj', 'nj': 'nj', 'dž': 'dž'
+    };
+
+    function speakText(text, rate = 0.85, onComplete = null, expectedToken = null) {
+      try {
+        clearTimeout(speakTimer);
+        if (!('speechSynthesis' in window)) {
+          if (expectedToken === null || expectedToken === wordToken) {
+            if (onComplete) onComplete();
+          }
+          return;
+        }
+        if (!isMicActive) setAudioSessionType('playback');
+        if (audioCtx) {
+          lastCtxTime = audioCtx.currentTime;
+          lastCtxCheckTs = performance.now();
+        }
+        const wasBusy = window.speechSynthesis.speaking || window.speechSynthesis.pending;
+        window.speechSynthesis.cancel();
+
+        const runSpeak = () => {
+          if (expectedToken !== null && expectedToken !== wordToken) return;
+          const cleanText = phonemeMap[text.toLowerCase()] || text;
+          const u = new SpeechSynthesisUtterance(cleanText);
+          u.lang = 'hr-HR';
+          u.rate = rate;
+
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            if (!isMicActive) setAudioSessionType('playback');
+            if (expectedToken !== null && expectedToken !== wordToken) return;
+            if (onComplete) onComplete();
+          };
+          if (onComplete) {
+            u.onend = finish;
+            u.onerror = finish;
+            setTimeout(finish, 1800);
+          }
+          window.speechSynthesis.speak(u);
+        };
+
+        if (wasBusy) {
+          speakTimer = setTimeout(runSpeak, 50);
+        } else {
+          runSpeak();
+        }
+      } catch (e) {
+        if (expectedToken === null || expectedToken === wordToken) {
+          if (onComplete) onComplete();
+        }
+      }
+    }
+
+    // =========================================================
+    // SOVICA I KONFETI
+    // =========================================================
+    const owlCompanion = document.getElementById('owlCompanion');
+    let owlTimer;
+
+    function resetOwl() {
+      if (!owlCompanion) return;
+      owlCompanion.classList.remove("owl-sleep", "owl-dance");
+      refreshAllOwls(false);
+      clearTimeout(owlTimer);
+      owlTimer = setTimeout(() => {
+        owlCompanion.classList.add("owl-sleep");
+        refreshAllOwls(true);
+      }, 14000);
+    }
+
+    function showOwlBubble(text) {
+      const b = document.getElementById('owlBubble');
+      if (!b || !owlCompanion.classList.contains('visible')) return;
+      b.innerText = text;
+      b.classList.add('show');
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => b.classList.remove('show'), 1800);
+    }
+
+    function petOwl(fromHero = false) {
+      initAllAudio();
+      resetOwl();
+      playOwlHoot();
+      if (!fromHero) {
+        owlCompanion.classList.remove("owl-pop");
+        void owlCompanion.offsetWidth;
+        owlCompanion.classList.add("owl-pop");
+        const phrase = OWL_PHRASES[Math.floor(Math.random() * OWL_PHRASES.length)];
+        showOwlBubble(phrase);
+      } else {
+        const hero = document.getElementById('heroOwlBox');
+        if (hero) burstStarsAtElement(hero);
+      }
+    }
+
+    function triggerOwlDance() {
+      if (!owlCompanion) return;
+      owlCompanion.classList.remove("owl-sleep");
+      refreshAllOwls(false);
+      owlCompanion.classList.add("owl-dance");
+      showOwlBubble("Bravo! ⭐");
+      setTimeout(resetOwl, 2600);
+    }
+
+    window.addEventListener('pointerdown', () => {
+      if (owlCompanion.classList.contains("owl-sleep")) resetOwl();
+      else {
+        clearTimeout(owlTimer);
+        owlTimer = setTimeout(() => {
+          owlCompanion.classList.add("owl-sleep");
+          refreshAllOwls(true);
+        }, 14000);
+      }
+      if (!isMicActive && audioCtx) ensureAudioReadySync(true);
+    }, { passive: true });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && !isMicActive) {
+        needsFreshAudio = true;
+        setAudioSessionType('playback');
+      }
+    });
+
+    function shootConfetti(count = 65) {
+      const colors = ['#ef4444', '#3b82f6', '#22c55e', '#facc15', '#a855f7', '#fb923c'];
+      for (let i = 0; i < count; i++) {
+        const conf = document.createElement('div');
+        conf.className = 'confetti';
+        conf.style.left = Math.random() * 100 + 'vw';
+        conf.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        conf.style.animationDuration = (Math.random() * 1.8 + 1.8) + 's';
+        document.body.appendChild(conf);
+        setTimeout(() => conf.remove(), 3800);
+      }
+    }
+
+    function splitGraphemes(word) {
+      const lower = word.toLowerCase();
+      const res = [];
+      for (let i = 0; i < lower.length; i++) {
+        if (i < lower.length - 1) {
+          const pair = lower[i] + lower[i+1];
+          if (pair === "lj" || pair === "nj" || pair === "dž") {
+            res.push(pair);
+            i++;
+            continue;
+          }
+        }
+        res.push(lower[i]);
+      }
+      return res;
+    }
+
+    function isVowel(g) {
+      return VOWELS.includes(g.toLowerCase());
+    }
+
+    function applyVowelStyle(el, g) {
+      if (colorVowels && isVowel(g)) el.classList.add('vowel-char');
+    }
+
+    function updateStartStats() {
+      const pill = document.getElementById('startStatsPill');
+      if (pill) {
+        pill.innerText = `⭐ ${totalStars}  •  🧰 ${solvedPuzzles.length} / ${PUZZLES.length}  •  🔥 ${dailyStreak}`;
+      }
+    }
+
+    // =========================================================
+    // ALBUM I ORMAR SOVICE
+    // =========================================================
+    function openAlbum(returnTo = 'start', initialTab = 'puzzles') {
+      albumReturnTarget = returnTo;
+      setCornerOwlVisible(false);
+      document.getElementById('album-overlay').style.display = 'flex';
+      switchAlbumTab(initialTab);
+      renderAlbumGrid();
+      renderWardrobeGrid();
+    }
+
+    function switchAlbumTab(tab) {
+      const isPuzzles = tab === 'puzzles';
+      document.getElementById('tabPuzzlesBtn').classList.toggle('active', isPuzzles);
+      document.getElementById('tabWardrobeBtn').classList.toggle('active', !isPuzzles);
+      document.getElementById('albumPuzzlesPane').style.display = isPuzzles ? 'flex' : 'none';
+      document.getElementById('albumWardrobePane').style.display = isPuzzles ? 'none' : 'flex';
+      if (!isPuzzles) refreshAllOwls(false);
+    }
+
+    function renderAlbumGrid() {
+      document.getElementById('albumProgressText').innerText =
+        `Riješeno zagonetki: ${solvedPuzzles.length} / ${PUZZLES.length}`;
+      const grid = document.getElementById('albumGrid');
+      grid.innerHTML = "";
+      PUZZLES.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "puzzle-album-card";
+        if (solvedPuzzles.includes(p.id)) {
+          card.classList.add("unlocked");
+          card.innerHTML = `
+            <div class="album-main-icon">${p.icon}</div>
+            <div class="album-title">${p.answer.toUpperCase()}</div>
+            <div class="album-clues">${p.clues.map(c => c.icon).join(' ')}</div>
+          `;
+          card.onclick = () => {
+            initAllAudio();
+            playTone(659.25, 0.12, 0.14, 'triangle');
+            speakText(p.answer, 0.85);
+          };
+        } else {
+          card.innerHTML = `
+            <div class="album-main-icon">🔒</div>
+            <div class="album-title">???</div>
+            <div class="album-clues">? ? ? ?</div>
+          `;
+        }
+        grid.appendChild(card);
+      });
+    }
+
+    function renderWardrobeGrid() {
+      const grid = document.getElementById('hatGrid');
+      grid.innerHTML = "";
+
+      const items = [
+        { id: 'none', name: 'Bez kape', unlocked: true },
+        ...PUZZLES.map(p => ({
+          id: p.id,
+          name: p.hatName,
+          unlocked: solvedPuzzles.includes(p.id)
+        }))
+      ];
+
+      items.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'hat-card';
+        if (item.unlocked) card.classList.add('unlocked');
+        if (equippedHat === item.id) card.classList.add('equipped');
+
+        if (item.unlocked) {
+          card.innerHTML = `
+            <div style="width:54px; height:54px;">${renderOwlSvg(item.id, false)}</div>
+            <div class="hat-label">${item.name}</div>
+          `;
+          card.onclick = () => {
+            initAllAudio();
+            equippedHat = item.id;
+            safeSave('jakovOwlHat', equippedHat);
+            refreshAllOwls(false);
+            renderWardrobeGrid();
+            playSparkle();
+            burstStarsAtElement(document.getElementById('wardrobeOwlPreview'));
+          };
+        } else {
+          card.innerHTML = `
+            <div style="width:54px; height:54px; display:flex; align-items:center; justify-content:center; font-size:28px;">🔒</div>
+            <div class="hat-label">???</div>
+          `;
+        }
+        grid.appendChild(card);
+      });
+    }
+
+    function openWardrobeFromRiddle() {
+      document.getElementById('riddle-overlay').style.display = 'none';
+      openAlbum('map', 'wardrobe');
+    }
+
+    function closeAlbum() {
+      document.getElementById('album-overlay').style.display = 'none';
+      if (albumReturnTarget === 'map') {
+        renderMap();
+        document.getElementById('map-overlay').style.display = 'flex';
+        setCornerOwlVisible(true);
+      } else {
+        updateStartStats();
+        setCornerOwlVisible(false);
+      }
+    }
+
+    // =========================================================
+    // RODITELJSKI KUTAK I PRIJENOS NAPRETKA
+    // =========================================================
+    function openSettings() {
+      initAllAudio();
+      setCornerOwlVisible(false);
+      resetConfirmArmed = false;
+      document.getElementById('resetProgressBtn').innerText = 'Obriši napredak';
+      document.getElementById('settingsMsg').innerText = '';
+      document.getElementById('transferCodeInput').value = buildTransferCode();
+      document.getElementById('statWordsRead').innerText = wordsReadCount;
+      document.getElementById('statStars').innerText = totalStars;
+      document.getElementById('statStreak').innerText = dailyStreak;
+      updateMicToggleUI();
+      updateVowelToggleUI();
+      updateAudioBadge(preloadStarted);
+      document.getElementById('settings-overlay').style.display = 'flex';
+    }
+
+    function closeSettings() {
+      document.getElementById('settings-overlay').style.display = 'none';
+      updateStartStats();
+    }
+
+    function updateMicToggleUI() {
+      const btn = document.getElementById('micToggleBtn');
+      if (!btn) return;
+      btn.className = 'toggle-pill ' + (micEnabled ? 'on' : 'off');
+      btn.innerText = micEnabled ? 'UKLJUČEN' : 'ISKLJUČEN';
+    }
+
+    function toggleMicSetting() {
+      micEnabled = !micEnabled;
+      safeSave('jakovMicEnabled', micEnabled);
+      updateMicToggleUI();
+      playTone(micEnabled ? 660 : 420, 0.12, 0.12, 'triangle');
+    }
+
+    function updateVowelToggleUI() {
+      const btn = document.getElementById('vowelToggleBtn');
+      if (!btn) return;
+      btn.className = 'toggle-pill ' + (colorVowels ? 'on' : 'off');
+      btn.innerText = colorVowels ? 'UKLJUČENO' : 'ISKLJUČENO';
+    }
+
+    function toggleVowelSetting() {
+      colorVowels = !colorVowels;
+      safeSave('jakovColorVowels', colorVowels);
+      updateVowelToggleUI();
+      playTone(colorVowels ? 660 : 420, 0.12, 0.12, 'triangle');
+    }
+
+    function testSettingsAudio() {
+      initAllAudio();
+      playPhoneme('a', null, null, true);
+      document.getElementById('settingsMsg').style.color = '#4ade80';
+      document.getElementById('settingsMsg').innerText = 'Pušteno slovo A!';
+    }
+
+    function buildTransferCode() {
+      try {
+        const payload = {
+          d: difficulty,
+          s: solvedPuzzles,
+          p: currentPuzzleIdx,
+          c: currentClues,
+          h: equippedHat,
+          st: totalStars,
+          w: wordsReadCount,
+          m: micEnabled ? 1 : 0,
+          v: colorVowels ? 1 : 0
+        };
+        const json = JSON.stringify(payload);
+        const encoded = btoa(unescape(encodeURIComponent(json)));
+        return 'SOVA1-' + encoded;
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function copyTransferCode() {
+      const code = buildTransferCode();
+      const input = document.getElementById('transferCodeInput');
+      const msg = document.getElementById('settingsMsg');
+      input.value = code;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(code).then(() => {
+            msg.style.color = '#4ade80';
+            msg.innerText = 'Kod kopiran! Zalijepi ga na drugom uređaju.';
+          }).catch(() => {
+            input.select();
+            msg.style.color = '#fde047';
+            msg.innerText = 'Kod je označen — odaberi Kopiraj.';
+          });
+        } else {
+          input.select();
+          msg.style.color = '#fde047';
+          msg.innerText = 'Kod je označen — odaberi Kopiraj.';
+        }
+      } catch (e) {
+        msg.style.color = '#fde047';
+        msg.innerText = 'Označi tekst iznad i kopiraj ga.';
+      }
+    }
+
+    function importTransferCode() {
+      const raw = document.getElementById('transferCodeInput').value.trim();
+      const msg = document.getElementById('settingsMsg');
+      if (!raw.startsWith('SOVA1-')) {
+        msg.style.color = '#f87171';
+        msg.innerText = 'Kod mora počinjati sa SOVA1-';
+        return;
+      }
+      try {
+        const json = decodeURIComponent(escape(atob(raw.slice(6))));
+        const data = JSON.parse(json);
+        if (!Array.isArray(data.s) || !Array.isArray(data.c)) throw new Error('Format');
+
+        difficulty = (data.d >= 0 && data.d <= 2) ? data.d : 0;
+        solvedPuzzles = data.s.filter(id => PUZZLES.some(p => p.id === id));
+        currentPuzzleIdx = (data.p >= 0 && data.p < PUZZLES.length) ? data.p : 0;
+        currentClues = data.c.filter(n => Number.isInteger(n) && n >= 0 && n <= 3);
+        equippedHat = typeof data.h === 'string' ? data.h : 'none';
+        totalStars = Number.isInteger(data.st) && data.st >= 0 ? data.st : 0;
+        if (Number.isInteger(data.w) && data.w >= 0) wordsReadCount = data.w;
+        if (typeof data.m === 'number') micEnabled = data.m === 1;
+        if (typeof data.v === 'number') colorVowels = data.v === 1;
+
+        safeSave('jakovDifficulty', difficulty);
+        safeSave('jakovSolvedPuzzles', solvedPuzzles);
+        safeSave('jakovCurrentPuzzleIdx', currentPuzzleIdx);
+        safeSave('jakovCurrentClues', currentClues);
+        safeSave('jakovOwlHat', equippedHat);
+        safeSave('jakovTotalStars', totalStars);
+        safeSave('jakovWordsRead', wordsReadCount);
+        safeSave('jakovMicEnabled', micEnabled);
+        safeSave('jakovColorVowels', colorVowels);
+
+        pickNextDefaultLevel();
+        refreshAllOwls(false);
+        updateMicToggleUI();
+        updateVowelToggleUI();
+        updateStartStats();
+        document.getElementById('statWordsRead').innerText = wordsReadCount;
+        document.getElementById('statStars').innerText = totalStars;
+        playSparkle();
+        msg.style.color = '#4ade80';
+        msg.innerText = `Napredak učitan! (${solvedPuzzles.length}/${PUZZLES.length} zagonetki)`;
+      } catch (e) {
+        msg.style.color = '#f87171';
+        msg.innerText = 'Neispravan kod — provjeri da je cijeli kopiran.';
+      }
+    }
+
+    function handleResetClick() {
+      const btn = document.getElementById('resetProgressBtn');
+      const msg = document.getElementById('settingsMsg');
+      if (!resetConfirmArmed) {
+        resetConfirmArmed = true;
+        btn.innerText = 'Dodirni opet za potvrdu!';
+        msg.style.color = '#fde047';
+        msg.innerText = 'Ovo briše sve zagonetke i kape na ovom uređaju.';
+        return;
+      }
+      resetConfirmArmed = false;
+      solvedPuzzles = [];
+      currentPuzzleIdx = 0;
+      currentClues = [];
+      equippedHat = 'none';
+      totalStars = 0;
+      wordsReadCount = 0;
+      mistakeWords = [];
+      safeSave('jakovSolvedPuzzles', solvedPuzzles);
+      safeSave('jakovCurrentPuzzleIdx', currentPuzzleIdx);
+      safeSave('jakovCurrentClues', currentClues);
+      safeSave('jakovOwlHat', equippedHat);
+      safeSave('jakovTotalStars', totalStars);
+      safeSave('jakovWordsRead', wordsReadCount);
+      safeSave('jakovMistakeWords', mistakeWords);
+      pickNextDefaultLevel();
+      refreshAllOwls(false);
+      updateStartStats();
+      document.getElementById('statWordsRead').innerText = 0;
+      document.getElementById('statStars').innerText = 0;
+      btn.innerText = 'Obriši napredak';
+      document.getElementById('transferCodeInput').value = buildTransferCode();
+      msg.style.color = '#4ade80';
+      msg.innerText = 'Napredak je vraćen na početak.';
+    }
+
+    // =========================================================
+    // KARTA, TEŽINA I TRAGOVI
+    // =========================================================
+    function initApp() {
+      document.getElementById('start-overlay').style.display = 'none';
+      buildMapAmbient();
+      pickNextDefaultLevel();
+      renderMap();
+      document.getElementById('map-overlay').style.display = 'flex';
+      setCornerOwlVisible(true);
+      try { initAllAudio(); } catch (e) {}
+      try { resetOwl(); } catch (e) {}
+      try { playTone(523.25, 0.14, 0.14, 'triangle'); } catch (e) {}
+    }
+
+    function returnToMain() {
+      document.getElementById('map-overlay').style.display = 'none';
+      setCornerOwlVisible(false);
+      updateStartStats();
+      document.getElementById('start-overlay').style.display = 'flex';
+    }
+
+    function setDifficulty(level) {
+      difficulty = level;
+      safeSave('jakovDifficulty', difficulty);
+      playTone(540 + level * 90, 0.08, 0.1, 'triangle');
+      renderMap();
+    }
+
+    function selectLevel(level) {
+      selectedLevel = level;
+      playTone(580, 0.07, 0.09, 'triangle');
+      renderMap();
+    }
+
+    function onChestClick() {
+      if (allCluesCollected()) {
+        openRiddle();
+      } else {
+        const remaining = 4 - currentClues.length;
+        const wordForm = remaining === 1 ? 'trag' : 'traga';
+        document.getElementById('mapHint').innerText =
+          `Skupi još ${remaining} ${wordForm} da otključaš škrinju!`;
+        playSoftWrong();
+      }
+    }
+
+    function renderClueBar(containerId, lightTheme = false) {
+      const bar = document.getElementById(containerId);
+      if (!bar) return;
+      const puzzle = getActivePuzzle();
+      bar.innerHTML = "";
+      for (let i = 0; i < 4; i++) {
+        const slot = document.createElement("div");
+        slot.className = "clue-slot" + (lightTheme ? " light" : "");
+        if (currentClues.includes(i)) {
+          slot.classList.add("unlocked");
+          slot.innerText = puzzle.clues[i].icon;
+        } else {
+          slot.innerText = "?";
+        }
+        bar.appendChild(slot);
+      }
+    }
+
+    function renderMap() {
+      const puzzle = getActivePuzzle();
+      document.getElementById('map-overlay').style.background = puzzle.themeBg;
+      document.getElementById('mapStarBadge').innerText = `⭐ ${totalStars}`;
+      document.getElementById('mapStreakBadge').innerText = `🔥 ${dailyStreak}`;
+
+      const allDone = solvedPuzzles.length >= PUZZLES.length;
+      document.getElementById('mapTitle').innerText = allDone
+        ? `🏆 Sve zagonetke riješene!`
+        : `Zagonetka ${currentPuzzleIdx + 1} / ${PUZZLES.length}`;
+
+      for (let d = 0; d < 3; d++) {
+        const db = document.getElementById(`diff-${d}`);
+        if (db) db.classList.toggle('active', d === difficulty);
+      }
+
+      renderClueBar('mapClueBar', false);
+
+      const readyForChest = allCluesCollected();
+
+      for (let i = 0; i < 4; i++) {
+        const node = document.getElementById(`map-node-${i}`);
+        if (!node) continue;
+        node.className = "map-node";
+        const isDone = currentClues.includes(i);
+        const isSelected = (!readyForChest && i === selectedLevel);
+
+        if (isDone) {
+          node.classList.add("completed");
+          node.innerHTML = `${puzzle.clues[i].icon}<span class="map-node-label">${puzzle.clues[i].word.toUpperCase()}</span>`;
+        } else {
+          node.innerHTML = `${i + 1}`;
+        }
+        if (isSelected) node.classList.add("active");
+      }
+
+      const chestNode = document.getElementById('map-node-4');
+      chestNode.className = "map-node";
+      chestNode.innerText = "🧰";
+      chestNode.classList.add(readyForChest ? "chest-ready" : "chest-locked");
+
+      const hint = document.getElementById('mapHint');
+      const btn = document.getElementById('playLevelBtn');
+      if (readyForChest) {
+        hint.innerText = "Sva 4 traga su skupljena! Otvori škrinju!";
+        btn.className = "main-btn chest-btn";
+        btn.innerText = "OTVORI ŠKRINJU 🧰";
+        btn.onclick = openRiddle;
+      } else {
+        const remaining = 4 - currentClues.length;
+        const wordForm = remaining === 1 ? 'trag' : 'traga';
+        hint.innerText = `Još ${remaining} ${wordForm} do tajne škrinje!`;
+        btn.className = "main-btn";
+        btn.innerText = `IGRAJ OTOK ${selectedLevel + 1} ▶️`;
+        btn.onclick = startLevel;
+      }
+    }
+
+    // =========================================================
+    // POKRETANJE OTOKA (ADAPTIVNI IZBOR + KLJUČNA RIJEČ ZA TRAG)
+    // =========================================================
+    function startLevel() {
+      if (selectedLevel >= 4) pickNextDefaultLevel();
+      if (allCluesCollected() && selectedLevel >= 4) {
+        openRiddle();
+        return;
+      }
+
+      wordToken++;
+      blendToken++;
+      restorePlaybackAudio(false);
+      initAllAudio();
+      document.getElementById('map-overlay').style.display = 'none';
+      document.getElementById('gameCard').style.display = 'flex';
+      setCornerOwlVisible(true);
+      solvedWords = new Set();
+      perfectWords = new Set();
+
+      const tracker = document.getElementById("progress-tracker");
+      tracker.innerHTML = "";
+      for (let i = 0; i < WORDS_PER_ISLAND; i++) {
+        const dot = document.createElement("div");
+        dot.className = "progress-dot";
+        dot.id = `pdot-${i}`;
+        tracker.appendChild(dot);
+      }
+
+      const puzzle = getActivePuzzle();
+      const islandIdx = Math.min(selectedLevel, 3);
+      const clueObj = puzzle.clues[islandIdx];
+
+      let allowedLengths = [3, 4];
+      if (difficulty === 1) allowedLengths = [4, 5];
+      else if (difficulty === 2) allowedLengths = [5, 6];
+
+      const fullPool = ALL_WORDS.filter(item =>
+        item.word !== clueObj.word &&
+        allowedLengths.includes(splitGraphemes(item.word).length)
+      );
+
+      let freshPool = fullPool.filter(item => !recentSessionWords.has(item.word));
+      if (freshPool.length < 2) {
+        recentSessionWords.clear();
+        freshPool = [...fullPool];
+      }
+      freshPool.sort(() => Math.random() - 0.5);
+
+      // Adaptivno ponavljanje: ubaci 1 riječ koja je ranije zapela ako odgovara težini
+      const reviewCandidates = freshPool.filter(item => mistakeWords.includes(item.word));
+      let pick1 = freshPool[0];
+      let pick2 = freshPool[1];
+      if (reviewCandidates.length && Math.random() < 0.6) {
+        pick1 = reviewCandidates[0];
+        pick2 = freshPool.find(x => x.word !== pick1.word) || freshPool[1];
+      }
+
+      const w1 = { word: pick1.word, icon: pick1.icon, isClue: false, mode: 'scramble' };
+      const w2 = { word: pick2.word, icon: pick2.icon, isClue: false, mode: 'missing' };
+      const w3 = {
+        word: clueObj.word,
+        icon: clueObj.icon,
+        isClue: true,
+        mode: difficulty >= 1 ? 'scramble-hard' : 'scramble'
+      };
+
+      recentSessionWords.add(w1.word);
+      recentSessionWords.add(w2.word);
+      currentLevelWords = [w1, w2, w3];
+      wordIndex = 0;
+
+      loadWord();
+    }
+
+    function updateTracker() {
+      currentLevelWords.forEach((item, idx) => {
+        const dot = document.getElementById(`pdot-${idx}`);
+        if (!dot) return;
+        dot.className = 'progress-dot';
+        if (solvedWords.has(item.word)) {
+          if (perfectWords.has(item.word)) {
+            dot.classList.add('perfect');
+            dot.innerText = '★';
+          } else {
+            dot.classList.add('active');
+            dot.innerText = '✓';
+          }
+        } else {
+          dot.innerText = '';
+        }
+      });
+    }
+
+    function abortMicSafely() {
+      const wasActive = isMicActive;
+      if (recognition && wasActive) {
+        isAbortingMic = true;
+        try { recognition.abort(); } catch (e) { isAbortingMic = false; }
+      }
+      if (wasActive) restorePlaybackAudio(true);
+    }
+
+    function openMapFromGame() {
+      wordToken++;
+      blendToken++;
+      stopCurrentPhoneme();
+      clearTimeout(speakTimer);
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      abortMicSafely();
+      document.getElementById('gameCard').style.display = 'none';
+      document.getElementById('progress-tracker').innerHTML = '';
+      renderMap();
+      document.getElementById('map-overlay').style.display = 'flex';
+      setCornerOwlVisible(true);
+    }
+
+    function showIslandVictory() {
+      const puzzle = getActivePuzzle();
+      const islandIdx = Math.min(selectedLevel, 3);
+      const isNewClue = !currentClues.includes(islandIdx);
+
+      if (isNewClue) {
+        currentClues.push(islandIdx);
+        currentClues.sort((a, b) => a - b);
+        safeSave('jakovCurrentClues', currentClues);
+      }
+
+      const clueObj = puzzle.clues[islandIdx];
+      document.getElementById('rewardEmoji').innerText = clueObj.icon;
+      renderClueBar('victoryClueBar', true);
+
+      const title = document.getElementById('victoryTitle');
+      const sub = document.getElementById('victorySubtitle');
+      const btn = document.getElementById('victoryNextBtn');
+
+      if (allCluesCollected()) {
+        title.innerText = "SVA 4 TRAGA SKUPLJENA!";
+        sub.innerText = `Otkrio si i zadnji trag (${clueObj.word.toUpperCase()})! Škrinja je spremna!`;
+        btn.className = "main-btn chest-btn";
+        btn.innerText = "OTVORI ŠKRINJU! 🧰";
+      } else {
+        title.innerText = isNewClue ? `OTKRIVEN TRAG: ${clueObj.word.toUpperCase()}!` : "ODLIČNA VJEŽBA!";
+        const rem = 4 - currentClues.length;
+        const wordForm = rem === 1 ? 'trag' : 'traga';
+        sub.innerText = `Još ${rem} ${wordForm} do tajne škrinje!`;
+        btn.className = "main-btn";
+        btn.innerText = "NASTAVI NA KARTU 🗺️";
+      }
+
+      document.getElementById('victory-overlay').style.display = 'flex';
+      shootConfetti(70);
+      playFanfare();
+    }
+
+    function afterIslandVictory() {
+      ensureAudioReadySync(true);
+      document.getElementById('victory-overlay').style.display = 'none';
+      document.getElementById('gameCard').style.display = 'none';
+      document.getElementById('progress-tracker').innerHTML = '';
+
+      if (allCluesCollected()) {
+        openRiddle();
+      } else {
+        pickNextDefaultLevel();
+        renderMap();
+        document.getElementById('map-overlay').style.display = 'flex';
+      }
+    }
+
+    // =========================================================
+    // ZAGONETKA U ŠKRINJI
+    // =========================================================
+    function openRiddle() {
+      riddleToken++;
+      blendToken++;
+      riddleSolved = false;
+      stopCurrentPhoneme();
+      clearTimeout(speakTimer);
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      restorePlaybackAudio(false);
+      ensureAudioReadySync(true);
+
+      document.getElementById('map-overlay').style.display = 'none';
+      document.getElementById('victory-overlay').style.display = 'none';
+      document.getElementById('riddle-overlay').style.display = 'flex';
+      setCornerOwlVisible(true);
+
+      const puzzle = getActivePuzzle();
+      document.getElementById('riddleStatus').innerText = "Što spaja ove 4 slike? Pročitaj i odaberi!";
+      document.getElementById('riddleReveal').style.display = 'none';
+      document.getElementById('nextPuzzleBtn').style.display = 'none';
+      document.getElementById('riddleToAlbumBtn').style.display = 'none';
+      document.getElementById('riddleBackBtn').style.display = 'inline-block';
+
+      const grid = document.getElementById('riddleGrid');
+      grid.innerHTML = "";
+      puzzle.clues.forEach(cObj => {
+        const c = document.createElement('div');
+        c.className = 'riddle-clue-card';
+        c.innerText = cObj.icon;
+        c.onclick = () => {
+          initAllAudio();
+          playTone(620, 0.09, 0.1, 'triangle');
+          speakText(cObj.word, 0.88);
+        };
+        grid.appendChild(c);
+      });
+
+      const distractors = PUZZLES
+        .filter(p => p.id !== puzzle.id)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 2);
+
+      const choices = [puzzle, ...distractors].sort(() => Math.random() - 0.5);
+
+      const optionsBox = document.getElementById('riddleOptions');
+      optionsBox.innerHTML = "";
+      choices.forEach((choice, idx) => {
+        const row = document.createElement('div');
+        row.className = 'riddle-row';
+
+        const wordBtn = document.createElement('button');
+        wordBtn.className = 'riddle-word-btn';
+        const parts = splitGraphemes(choice.answer);
+        parts.forEach((g, gIdx) => {
+          const span = document.createElement('span');
+          span.className = 'riddle-char';
+          applyVowelStyle(span, g);
+          span.id = `rchar-${idx}-${gIdx}`;
+          span.innerText = g.toUpperCase();
+          wordBtn.appendChild(span);
+        });
+
+        wordBtn.onclick = () => onRiddleChoice(wordBtn, choice);
+
+        const helpBtn = document.createElement('button');
+        helpBtn.className = 'riddle-help-btn';
+        helpBtn.innerText = '🔤';
+        helpBtn.setAttribute('aria-label', 'Slovkaj riječ');
+        helpBtn.onclick = () => spellRiddleWord(idx, choice.answer);
+
+        row.appendChild(wordBtn);
+        row.appendChild(helpBtn);
+        optionsBox.appendChild(row);
+      });
+    }
+
+    function spellRiddleWord(choiceIdx, word) {
+      if (riddleSolved) return;
+      initAllAudio();
+      riddleToken++;
+      const myToken = riddleToken;
+      const parts = splitGraphemes(word);
+
+      function step(i, fromGesture) {
+        if (myToken !== riddleToken || riddleSolved) return;
+        document.querySelectorAll('.riddle-char').forEach(el => el.classList.remove('speaking'));
+        if (i >= parts.length) return;
+
+        const el = document.getElementById(`rchar-${choiceIdx}-${i}`);
+        if (el) el.classList.add('speaking');
+
+        playPhoneme(parts[i], () => {
+          setTimeout(() => step(i + 1, false), 150);
+        }, null, fromGesture);
+      }
+
+      step(0, true);
+    }
+
+    function onRiddleChoice(btn, choice) {
+      if (riddleSolved) return;
+      initAllAudio();
+      const puzzle = getActivePuzzle();
+
+      if (choice.id === puzzle.id) {
+        riddleSolved = true;
+        riddleToken++;
+        stopCurrentPhoneme();
+        document.querySelectorAll('.riddle-char').forEach(el => el.classList.remove('speaking'));
+
+        btn.classList.add('correct');
+        document.getElementById('riddleStatus').innerText = "Bravo! Otvorio si škrinju!";
+        document.getElementById('riddleRevealIcon').innerText = puzzle.icon;
+        document.getElementById('riddleRevealWord').innerText = puzzle.answer.toUpperCase();
+        document.getElementById('rewardHatName').innerText = puzzle.hatName;
+        document.getElementById('rewardHatOwl').innerHTML = renderOwlSvg(puzzle.id, false);
+        document.getElementById('riddleReveal').style.display = 'flex';
+        document.getElementById('riddleBackBtn').style.display = 'none';
+
+        if (!solvedPuzzles.includes(puzzle.id)) {
+          solvedPuzzles.push(puzzle.id);
+          safeSave('jakovSolvedPuzzles', solvedPuzzles);
+        }
+
+        equippedHat = puzzle.id;
+        safeSave('jakovOwlHat', equippedHat);
+        totalStars += 5;
+        safeSave('jakovTotalStars', totalStars);
+        refreshAllOwls(false);
+
+        let nextIdx = (currentPuzzleIdx + 1) % PUZZLES.length;
+        for (let step = 1; step <= PUZZLES.length; step++) {
+          const cand = (currentPuzzleIdx + step) % PUZZLES.length;
+          if (!solvedPuzzles.includes(PUZZLES[cand].id)) {
+            nextIdx = cand;
+            break;
+          }
+        }
+        currentPuzzleIdx = nextIdx;
+        currentClues = [];
+        safeSave('jakovCurrentPuzzleIdx', currentPuzzleIdx);
+        safeSave('jakovCurrentClues', currentClues);
+        pickNextDefaultLevel();
+
+        shootConfetti(90);
+        playFanfare();
+        triggerOwlDance();
+        speakText("Bravo! " + puzzle.answer, 0.85);
+
+        document.getElementById('nextPuzzleBtn').style.display = 'block';
+        document.getElementById('riddleToAlbumBtn').style.display = 'block';
+      } else {
+        riddleToken++;
+        stopCurrentPhoneme();
+        document.querySelectorAll('.riddle-char').forEach(el => el.classList.remove('speaking'));
+        playSoftWrong();
+        btn.classList.remove('wrong');
+        void btn.offsetWidth;
+        btn.classList.add('wrong');
+        document.getElementById('riddleStatus').innerText = "Nije ta riječ! Pokušaj drugu.";
+        speakText("Pokušaj drugu riječ", 0.9);
+      }
+    }
+
+    function continueAfterRiddle() {
+      riddleToken++;
+      stopCurrentPhoneme();
+      document.getElementById('riddle-overlay').style.display = 'none';
+      renderMap();
+      document.getElementById('map-overlay').style.display = 'flex';
+    }
+
+    function closeRiddleToMap() {
+      riddleToken++;
+      stopCurrentPhoneme();
+      document.getElementById('riddle-overlay').style.display = 'none';
+      renderMap();
+      document.getElementById('map-overlay').style.display = 'flex';
+    }
+
+    // =========================================================
+    // NAVIGACIJA RIJEČI NA OTOKU
+    // =========================================================
+    document.getElementById("backToMapBtn").onclick = openMapFromGame;
+    document.getElementById("prevWordBtn").onclick = () => {
+      ensureAudioReadySync(true);
+      if (!currentLevelWords.length) return;
+      wordIndex = (wordIndex - 1 + currentLevelWords.length) % currentLevelWords.length;
+      loadWord();
+    };
+    document.getElementById("nextWordBtn").onclick = () => {
+      ensureAudioReadySync(true);
+      if (!currentLevelWords.length) return;
+      wordIndex = (wordIndex + 1) % currentLevelWords.length;
+      loadWord();
+    };
+
+    function showStage(stageId) {
+      document.querySelectorAll(".stage").forEach(s => s.classList.remove("active"));
+      document.getElementById(stageId).classList.add("active");
+    }
+
+    function loadWord() {
+      wordToken++;
+      blendToken++;
+      stopCurrentPhoneme();
+      clearTimeout(speakTimer);
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+      abortMicSafely();
+
+      const item = currentLevelWords[wordIndex];
+      graphemes = splitGraphemes(item.word);
+      placedLetters = [];
+      visitedLetters = new Set();
+      micAttempts = 0;
+      wordHadMistake = false;
+
+      document.getElementById('clueWordBanner').style.display = item.isClue ? 'inline-flex' : 'none';
+
+      showStage("stageSlider");
+
+      const sliderBox = document.getElementById("sliderWordBox");
+      sliderBox.innerHTML = "";
+      graphemes.forEach((g, idx) => {
+        const node = document.createElement("div");
+        node.className = "letter-node";
+        applyVowelStyle(node, g);
+        node.id = `letter-${idx}`;
+        node.innerText = g.toUpperCase();
+        node.onclick = () => {
+          blendToken++;
+          activateLetter(idx, true);
+        };
+        sliderBox.appendChild(node);
+      });
+
+      document.getElementById("sliderStatus").innerText = "Povuci zvjezdicu ispod svakog slova!";
+      const goToMicBtn = document.getElementById("goToMicBtn");
+      goToMicBtn.style.display = "none";
+      goToMicBtn.innerText = (micEnabled && recognition) ? "Pročitaj naglas 🎤" : "Pronađi sliku 🖼️";
+      resetSliderHandle();
+
+      const micImg = document.getElementById("micMysteryImage");
+      micImg.innerText = item.icon;
+      micImg.className = "result-display hidden-content";
+
+      const micBtn = document.getElementById("micBtn");
+      micBtn.style.display = (micEnabled && recognition) ? "flex" : "none";
+      micBtn.className = "mic-button";
+      micBtn.innerText = "🎤";
+      document.getElementById("micStatusText").innerText = "Dodirni mikrofon i reci riječ!";
+      document.getElementById("heardText").innerText = "";
+      document.getElementById("picFallbackContainer").style.display = "none";
+      document.getElementById("picFallbackContainer").innerHTML = "";
+      document.getElementById("goToSpellBtn").style.display = "none";
+      document.getElementById("showPicFallbackBtn").style.display = "none";
+
+      document.getElementById("spellImage").innerText = item.icon;
+      setupSpellingStage();
+    }
+
+    // =========================================================
+    // 1. FAZA: SLAJDER + AUTOMATSKO SPAJANJE GLASOVA (🐢)
+    // =========================================================
+    const track = document.getElementById("track");
+    const trackFill = document.getElementById("trackFill");
+    const handle = document.getElementById("sliderHandle");
+    let isDragging = false;
+    let activePointerId = null;
+    let lastActiveIndex = -1;
+
+    function resetSliderHandle() {
+      handle.style.left = "0px";
+      trackFill.style.width = "33px";
+      lastActiveIndex = -1;
+      document.querySelectorAll(".letter-node").forEach(n => n.classList.remove("active"));
+    }
+
+    function positionSliderAtIndex(idx) {
+      const rect = track.getBoundingClientRect();
+      const maxPos = Math.max(0, rect.width - 66);
+      const frac = graphemes.length > 1 ? idx / (graphemes.length - 1) : 0;
+      const pos = Math.round(frac * maxPos);
+      handle.style.left = `${pos}px`;
+      trackFill.style.width = `${pos + 33}px`;
+    }
+
+    function activateLetter(index, fromGesture = true) {
+      if (index < 0 || index >= graphemes.length) return;
+      const wasComplete = visitedLetters.size >= graphemes.length;
+      visitedLetters.add(index);
+
+      document.querySelectorAll(".letter-node").forEach((n, i) => {
+        if (i === index) {
+          n.classList.add("active");
+          n.classList.add("visited");
+        } else {
+          n.classList.remove("active");
+        }
+      });
+
+      playPhoneme(graphemes[index], null, wordToken, fromGesture);
+
+      if (visitedLetters.size >= graphemes.length) {
+        document.getElementById("sliderStatus").innerText = "Super! Možeš opet klizati ili dalje!";
+        document.getElementById("goToMicBtn").style.display = "block";
+        if (!wasComplete) {
+          setTimeout(() => playTone(880, 0.12, 0.08, 'triangle'), 240);
+        }
+      }
+    }
+
+    function playAutoBlend() {
+      initAllAudio();
+      blendToken++;
+      const myBlend = blendToken;
+      const myWord = wordToken;
+      document.getElementById("sliderStatus").innerText = "Slušaj kako se glasovi spajaju...";
+
+      function step(i, fromGesture) {
+        if (myBlend !== blendToken || myWord !== wordToken) return;
+        if (i >= graphemes.length) {
+          resetSliderHandle();
+          document.getElementById("sliderStatus").innerText = "Super! Možeš opet klizati ili dalje!";
+          document.getElementById("goToMicBtn").style.display = "block";
+          return;
+        }
+        visitedLetters.add(i);
+        positionSliderAtIndex(i);
+        document.querySelectorAll(".letter-node").forEach((n, idx) => {
+          n.classList.toggle("active", idx === i);
+          if (idx === i) n.classList.add("visited");
+        });
+        playPhoneme(graphemes[i], () => {
+          setTimeout(() => step(i + 1, false), 110);
+        }, myWord, fromGesture);
+      }
+
+      step(0, true);
+    }
+
+    function updateSliderFromX(clientX) {
+      const rect = track.getBoundingClientRect();
+      let pos = clientX - rect.left - 33;
+      const maxPos = rect.width - 66;
+      if (pos < 0) pos = 0;
+      if (pos > maxPos) pos = maxPos;
+
+      handle.style.left = `${pos}px`;
+      trackFill.style.width = `${pos + 33}px`;
+
+      const progress = maxPos > 0 ? (pos / maxPos) : 0;
+      let index = 0;
+      if (graphemes.length > 1) {
+        index = Math.round(progress * (graphemes.length - 1));
+      }
+
+      if (index !== lastActiveIndex) {
+        lastActiveIndex = index;
+        activateLetter(index, true);
+      }
+    }
+
+    track.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      blendToken++;
+      initAllAudio();
+      activePointerId = e.pointerId;
+      isDragging = true;
+      try { track.setPointerCapture(e.pointerId); } catch (err) {}
+      updateSliderFromX(e.clientX);
+    });
+
+    track.addEventListener("pointermove", (e) => {
+      if (!isDragging || e.pointerId !== activePointerId) return;
+      e.preventDefault();
+      updateSliderFromX(e.clientX);
+    });
+
+    function finishPointerDrag(e) {
+      if (!isDragging || e.pointerId !== activePointerId) return;
+      isDragging = false;
+      activePointerId = null;
+      try { track.releasePointerCapture(e.pointerId); } catch (err) {}
+      resetSliderHandle();
+    }
+
+    track.addEventListener("pointerup", finishPointerDrag);
+    track.addEventListener("pointercancel", finishPointerDrag);
+
+    document.getElementById("goToMicBtn").onclick = () => {
+      blendToken++;
+      stopCurrentPhoneme();
+      playTone(587.33, 0.12, 0.12, 'triangle');
+      showStage("stageMic");
+      if (!micEnabled || !recognition) {
+        showPictureFallback();
+      } else {
+        document.getElementById("showPicFallbackBtn").style.display = "block";
+      }
+    };
+
+    // =========================================================
+    // 2. FAZA: MIKROFON + IZBOR 3 SLIKE
+    // =========================================================
+    const micBtn = document.getElementById("micBtn");
+    const micStatus = document.getElementById("micStatusText");
+    const heardText = document.getElementById("heardText");
+    const micMysteryImage = document.getElementById("micMysteryImage");
+    const goToSpellBtn = document.getElementById("goToSpellBtn");
+    const showPicFallbackBtn = document.getElementById("showPicFallbackBtn");
+    const picFallbackContainer = document.getElementById("picFallbackContainer");
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+
+    function phoneticNorm(str) {
+      return str
+        .toLowerCase()
+        .replace(/dž/g, 'c')
+        .replace(/lj/g, 'l')
+        .replace(/nj/g, 'n')
+        .replace(/[čć]/g, 'c')
+        .replace(/š/g, 's')
+        .replace(/ž/g, 'z')
+        .replace(/đ/g, 'd')
+        .replace(/b/g, 'p')
+        .replace(/d/g, 't')
+        .replace(/g/g, 'k')
+        .replace(/z/g, 's')
+        .replace(/v/g, 'f')
+        .replace(/(.)\1+/g, '$1');
+    }
+
+    function levenshtein(a, b) {
+      const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[a.length][b.length];
+    }
+
+    function isPhoneticMatch(transcript, target) {
+      const cleanT = target.toLowerCase().trim();
+      const cleanIn = transcript.toLowerCase().replace(/[^a-zčćžšđ\s]/g, ' ').trim();
+      if (!cleanIn) return false;
+
+      const normT = phoneticNorm(cleanT);
+      const words = cleanIn.split(/\s+/).filter(Boolean);
+
+      for (const w of words) {
+        if (w === cleanT) return true;
+        const normW = phoneticNorm(w);
+        if (normW === normT) return true;
+        if (normT.length >= 4 && levenshtein(normW, normT) <= 1) return true;
+      }
+      return false;
+    }
+
+    function showPictureFallback() {
+      if (micBtn.classList.contains("success")) return;
+      abortMicSafely();
+      const targetItem = currentLevelWords[wordIndex];
+      const others = ALL_WORDS
+        .filter(item => item.word !== targetItem.word && item.icon !== targetItem.icon)
+        .sort(() => Math.random() - 0.5)
+        .slice(0, 2);
+
+      const options = [targetItem, ...others].sort(() => Math.random() - 0.5);
+      picFallbackContainer.innerHTML = "";
+      picFallbackContainer.style.display = "flex";
+      showPicFallbackBtn.style.display = "none";
+      micBtn.style.display = "none";
+      micStatus.innerText = "Koju si riječ pročitao? Dodirni sliku!";
+
+      options.forEach(opt => {
+        const btn = document.createElement("button");
+        btn.className = "pic-option";
+        btn.innerText = opt.icon;
+        btn.onclick = () => {
+          ensureAudioReadySync(true);
+          if (opt.word === targetItem.word) {
+            burstStarsAtElement(btn);
+            onSpeechSuccess(true);
+          } else {
+            playSoftWrong();
+            btn.classList.remove("wrong");
+            void btn.offsetWidth;
+            btn.classList.add("wrong");
+          }
+        };
+        picFallbackContainer.appendChild(btn);
+      });
+    }
+
+    showPicFallbackBtn.onclick = () => {
+      ensureAudioReadySync(true);
+      showPictureFallback();
+    };
+
+    if (SpeechRecognition) {
+      try {
+        recognition = new SpeechRecognition();
+        recognition.lang = 'hr-HR';
+        recognition.continuous = false;
+        recognition.interimResults = true;
+        recognition.maxAlternatives = 5;
+
+        recognition.onstart = () => {
+          if (micToken !== wordToken) {
+            abortMicSafely();
+            return;
+          }
+          isAbortingMic = false;
+          isMicActive = true;
+          micBtn.className = "mic-button listening";
+          micBtn.innerText = "🎤";
+          micStatus.innerText = "Sada reci riječ!";
+          heardText.innerText = "";
+        };
+
+        recognition.onresult = (event) => {
+          if (micToken !== wordToken || isAbortingMic) return;
+          const target = currentLevelWords[wordIndex].word;
+          let firstTranscript = "";
+
+          for (let i = 0; i < event.results.length; i++) {
+            const res = event.results[i];
+            if (res[0]) firstTranscript += res[0].transcript + " ";
+            for (let j = 0; j < res.length; j++) {
+              if (isPhoneticMatch(res[j].transcript, target)) {
+                heardText.innerText = `Čujem: "${res[j].transcript.trim()}"`;
+                try { recognition.stop(); } catch (e) {}
+                onSpeechSuccess(false);
+                return;
+              }
+            }
+          }
+          heardText.innerText = `Čujem: "${firstTranscript.trim()}"`;
+        };
+
+        recognition.onerror = () => {
+          restorePlaybackAudio(true);
+          if (isAbortingMic || micToken !== wordToken || micBtn.classList.contains("success")) return;
+          micStatus.innerText = "Nisam dobro čuo. Pokušaj ponovno!";
+        };
+
+        recognition.onend = () => {
+          restorePlaybackAudio(true);
+          if (isAbortingMic) {
+            isAbortingMic = false;
+            return;
+          }
+          if (micToken !== wordToken || micBtn.classList.contains("success")) return;
+          micBtn.className = "mic-button";
+          micBtn.innerText = "🎤";
+          micAttempts++;
+          if (micAttempts >= 2) {
+            showPictureFallback();
+          } else {
+            micStatus.innerText = "Pokušaj ponovno ili odaberi sliku!";
+            showPicFallbackBtn.style.display = "block";
+          }
+        };
+      } catch (e) {
+        recognition = null;
+      }
+    }
+
+    micBtn.onclick = () => {
+      if (micBtn.classList.contains("success")) return;
+      const myToken = wordToken;
+      micToken = myToken;
+      stopCurrentPhoneme();
+      clearTimeout(speakTimer);
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch (e) {}
+
+      if (!micEnabled || !recognition) {
+        showPictureFallback();
+        return;
+      }
+
+      isMicActive = true;
+      micBtn.className = "mic-button preparing";
+      micBtn.innerText = "⏳";
+      micStatus.innerText = "Palim mikrofon...";
+
+      setTimeout(() => {
+        if (myToken !== wordToken) return;
+        isAbortingMic = false;
+        try {
+          recognition.start();
+        } catch (err) {
+          abortMicSafely();
+          setTimeout(() => {
+            if (myToken !== wordToken) return;
+            isMicActive = true;
+            isAbortingMic = false;
+            try { recognition.start(); } catch (e) { showPictureFallback(); }
+          }, 200);
+        }
+      }, 150);
+    };
+
+    function onSpeechSuccess(fromGesture = false) {
+      if (micBtn.classList.contains("success")) return;
+      const myToken = wordToken;
+      restorePlaybackAudio(!fromGesture);
+      if (fromGesture) ensureAudioReadySync(true);
+
+      micBtn.style.display = "flex";
+      micBtn.className = "mic-button success";
+      micBtn.innerText = "✓";
+      micStatus.innerText = "Točno! Bravo!";
+      micMysteryImage.className = "result-display";
+      picFallbackContainer.style.display = "none";
+      showPicFallbackBtn.style.display = "none";
+
+      const item = currentLevelWords[wordIndex];
+      goToSpellBtn.innerText = item.mode === 'missing' ? "Dopuni slovo ➔" : "Složi slova ➔";
+      goToSpellBtn.style.display = "block";
+
+      playTone(659.25, 0.16, 0.14, 'triangle');
+      setTimeout(() => {
+        if (myToken !== wordToken) return;
+        speakText(item.word, 0.85, null, myToken);
+      }, 120);
+    }
+
+    goToSpellBtn.onclick = () => {
+      ensureAudioReadySync(true);
+      showStage("stageSpelling");
+    };
+
+    // =========================================================
+    // 3. FAZA: SLAGANJE / DOPUNI SLOVO / ULJEZ
+    // =========================================================
+    function replayCurrentSpellWord() {
+      const item = currentLevelWords[wordIndex];
+      if (!item) return;
+      ensureAudioReadySync(true);
+      playTone(580, 0.08, 0.08, 'triangle');
+      speakText(item.word, 0.85, null, wordToken);
+    }
+
+    function pickDistractorLetter(excludeList, preferVowel = false) {
+      const pool = preferVowel ? VOWELS : CONSONANTS;
+      const candidates = pool.filter(ch => !excludeList.includes(ch));
+      if (candidates.length) {
+        return candidates[Math.floor(Math.random() * candidates.length)];
+      }
+      return 'm';
+    }
+
+    function highlightNextSlot() {
+      document.querySelectorAll('.char-box').forEach(b => b.classList.remove('next-target'));
+      const item = currentLevelWords[wordIndex];
+      if (!item) return;
+      const targetIdx = item.mode === 'missing' ? missingIndex : placedLetters.length;
+      const nextBox = document.getElementById(`slot-${targetIdx}`);
+      if (nextBox && !nextBox.classList.contains('filled')) {
+        nextBox.classList.add('next-target');
+      }
+    }
+
+    function setupSpellingStage() {
+      const item = currentLevelWords[wordIndex];
+      const slotContainer = document.getElementById("slotContainer");
+      const trayContainer = document.getElementById("trayContainer");
+      const modePill = document.getElementById("spellModePill");
+      const statusEl = document.getElementById("spellStatus");
+
+      slotContainer.innerHTML = "";
+      trayContainer.innerHTML = "";
+      placedLetters = [];
+      missingIndex = -1;
+      isSpellingLocked = false;
+      wordHadMistake = false;
+      document.getElementById("restartBtn").style.display = "none";
+
+      if (item.mode === 'missing') {
+        modePill.innerText = "🧩 DOPUNI SLOVO";
+        statusEl.innerText = "Koje slovo nedostaje? Dodirni ga!";
+
+        const vowelIndices = [];
+        graphemes.forEach((g, idx) => {
+          if (VOWELS.includes(g)) vowelIndices.push(idx);
+        });
+        if (vowelIndices.length) {
+          missingIndex = vowelIndices[Math.floor(Math.random() * vowelIndices.length)];
+        } else {
+          missingIndex = Math.floor(Math.random() * graphemes.length);
+        }
+
+        const missingChar = graphemes[missingIndex];
+
+        graphemes.forEach((g, idx) => {
+          const slot = document.createElement("div");
+          slot.id = `slot-${idx}`;
+          if (idx === missingIndex) {
+            slot.className = "char-box next-target";
+            slot.innerText = "?";
+          } else {
+            slot.className = "char-box prefilled";
+            applyVowelStyle(slot, g);
+            slot.innerText = g.toUpperCase();
+            slot.onclick = () => playPhoneme(g, null, wordToken, true);
+          }
+          slotContainer.appendChild(slot);
+        });
+
+        const isV = VOWELS.includes(missingChar);
+        const choices = [missingChar];
+        while (choices.length < 4) {
+          choices.push(pickDistractorLetter(choices, isV));
+        }
+        choices.sort(() => Math.random() - 0.5);
+
+        choices.forEach((g, i) => {
+          const tile = document.createElement("div");
+          tile.className = "char-tile";
+          applyVowelStyle(tile, g);
+          tile.innerText = g.toUpperCase();
+          tile.id = `tile-${i}`;
+          tile.onclick = () => onMissingTileClick(tile, g);
+          trayContainer.appendChild(tile);
+        });
+        return;
+      }
+
+      const hasDistractor = item.mode === 'scramble-hard';
+      modePill.innerText = hasDistractor ? "🕵️ PAZI! JEDNO SLOVO JE ULJEZ" : "🧱 SLOŽI SLOVA";
+      statusEl.innerText = hasDistractor
+        ? "Poredaj slova — jedno slovo je viška!"
+        : "Poredaj slova po redu!";
+
+      graphemes.forEach((_, idx) => {
+        const slot = document.createElement("div");
+        slot.className = "char-box";
+        slot.id = `slot-${idx}`;
+        slotContainer.appendChild(slot);
+      });
+      highlightNextSlot();
+
+      let pool = [...graphemes];
+      if (hasDistractor) {
+        pool.push(pickDistractorLetter(graphemes, false));
+      }
+
+      let shuffled = [...pool];
+      const uniqueCount = new Set(pool).size;
+      if (uniqueCount > 1) {
+        for (let tries = 0; tries < 10; tries++) {
+          shuffled = [...pool].sort(() => Math.random() - 0.5);
+          if (shuffled.slice(0, graphemes.length).join('') !== graphemes.join('')) break;
+        }
+      }
+
+      shuffled.forEach((g, i) => {
+        const tile = document.createElement("div");
+        tile.className = "char-tile";
+        applyVowelStyle(tile, g);
+        tile.innerText = g.toUpperCase();
+        tile.id = `tile-${i}`;
+        tile.onclick = () => onScrambleTileClick(tile, g);
+        trayContainer.appendChild(tile);
+      });
+    }
+
+    function onMissingTileClick(tile, letter) {
+      if (isSpellingLocked) return;
+      const myToken = wordToken;
+      const targetChar = graphemes[missingIndex];
+
+      if (letter === targetChar) {
+        isSpellingLocked = true;
+        tile.style.visibility = "hidden";
+        const slot = document.getElementById(`slot-${missingIndex}`);
+        slot.innerText = letter.toUpperCase();
+        slot.className = "char-box filled";
+        burstStarsAtElement(slot);
+        document.querySelectorAll('.char-tile').forEach(t => {
+          if (t !== tile) t.classList.add('faded');
+        });
+
+        playPhoneme(letter, () => {
+          setTimeout(() => completeCurrentWord(myToken), 260);
+        }, myToken, true);
+      } else {
+        wordHadMistake = true;
+        ensureAudioReadySync(true);
+        playSoftWrong();
+        tile.classList.remove("wrong-shake");
+        void tile.offsetWidth;
+        tile.classList.add("wrong-shake");
+        document.getElementById("spellStatus").innerText = "Skoro! Pokušaj drugo slovo.";
+      }
+    }
+
+    function onScrambleTileClick(tile, letter) {
+      if (isSpellingLocked || tile.style.visibility === "hidden") return;
+
+      const nextSlotIndex = placedLetters.length;
+      if (nextSlotIndex >= graphemes.length) return;
+
+      const myToken = wordToken;
+
+      if (letter === graphemes[nextSlotIndex]) {
+        placedLetters.push(letter);
+        tile.style.visibility = "hidden";
+
+        const slot = document.getElementById(`slot-${nextSlotIndex}`);
+        slot.innerText = letter.toUpperCase();
+        slot.className = "char-box filled";
+        slot.onclick = () => playPhoneme(letter, null, wordToken, true);
+
+        const isLastLetter = placedLetters.length === graphemes.length;
+
+        if (isLastLetter) {
+          isSpellingLocked = true;
+          burstStarsAtElement(slot);
+          document.querySelectorAll('.char-tile').forEach(t => {
+            if (t.style.visibility !== 'hidden') t.classList.add('faded');
+          });
+          playPhoneme(letter, () => {
+            setTimeout(() => completeCurrentWord(myToken), 280);
+          }, myToken, true);
+        } else {
+          highlightNextSlot();
+          playScaleStep(nextSlotIndex);
+          playPhoneme(letter, null, myToken, true);
+        }
+      } else {
+        wordHadMistake = true;
+        ensureAudioReadySync(true);
+        playSoftWrong();
+        tile.classList.remove("wrong-shake");
+        void tile.offsetWidth;
+        tile.classList.add("wrong-shake");
+        document.getElementById("spellStatus").innerText = "Skoro! Potraži sljedeće slovo.";
+      }
+    }
+
+    function completeCurrentWord(myToken) {
+      if (myToken !== wordToken) return;
+      const item = currentLevelWords[wordIndex];
+      const fullWord = item.word;
+      const wasAlreadySolved = solvedWords.has(fullWord);
+      const isPerfect = !wordHadMistake;
+
+      document.getElementById("spellStatus").innerText = isPerfect
+        ? "Savršeno! Zlatna zvjezdica! ⭐"
+        : "Bravo! Riječ je složena!";
+
+      if (isPerfect) {
+        playSparkle();
+        // Ukloni iz liste za ponavljanje ako je napokon riješeno savršeno
+        if (mistakeWords.includes(fullWord)) {
+          mistakeWords = mistakeWords.filter(w => w !== fullWord);
+          safeSave('jakovMistakeWords', mistakeWords);
+        }
+      } else {
+        // Zapamti za blago ponavljanje kasnije
+        if (!mistakeWords.includes(fullWord)) {
+          mistakeWords.push(fullWord);
+          if (mistakeWords.length > 15) mistakeWords.shift();
+          safeSave('jakovMistakeWords', mistakeWords);
+        }
+      }
+
+      const reaction = SOUND_REACTIONS[fullWord.toLowerCase()];
+      speakText(fullWord, 0.85, () => {
+        if (myToken !== wordToken) return;
+        if (reaction) {
+          setTimeout(() => {
+            if (myToken !== wordToken) return;
+            speakText(reaction, 0.95, null, myToken);
+          }, 180);
+        }
+      }, myToken);
+
+      triggerOwlDance();
+      solvedWords.add(fullWord);
+      if (isPerfect) perfectWords.add(fullWord);
+
+      if (!wasAlreadySolved) {
+        totalStars += isPerfect ? 2 : 1;
+        wordsReadCount += 1;
+        safeSave('jakovTotalStars', totalStars);
+        safeSave('jakovWordsRead', wordsReadCount);
+      }
+
+      updateTracker();
+
+      if (solvedWords.size >= currentLevelWords.length) {
+        setTimeout(() => {
+          if (myToken !== wordToken) return;
+          showIslandVictory();
+        }, 1350);
+      } else {
+        document.getElementById("restartBtn").style.display = "block";
+      }
+    }
+
+    document.getElementById("restartBtn").onclick = () => {
+      ensureAudioReadySync(true);
+      if (!currentLevelWords.length) return;
+      for (let step = 1; step <= currentLevelWords.length; step++) {
+        const candidate = (wordIndex + step) % currentLevelWords.length;
+        if (!solvedWords.has(currentLevelWords[candidate].word)) {
+          wordIndex = candidate;
+          loadWord();
+          return;
+        }
+      }
+      wordIndex = (wordIndex + 1) % currentLevelWords.length;
+      loadWord();
+    };
+
+    refreshAllOwls(false);
+    updateStartStats();
+  </script>
+</body>
+</html>
