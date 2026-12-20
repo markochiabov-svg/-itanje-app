@@ -283,7 +283,6 @@
     }
     .gear-btn:active { transform: scale(0.92); }
 
-    /* Taktilni 3D gumbi */
     .main-btn {
       background: linear-gradient(180deg, #34d399 0%, #16a34a 100%);
       color: #ffffff;
@@ -902,7 +901,7 @@
     .settings-msg { font-size: 13px; font-weight: 700; min-height: 18px; color: #4ade80; }
 
     /* =========================================
-       KARTICA ZA ČITANJE
+       KARTICA ZA ČITANJE + GLATKI GPU SLAJDER
     ========================================= */
     .vowel-char { color: var(--vowel) !important; }
 
@@ -999,7 +998,7 @@
 
     .word-preview {
       display: flex;
-      justify-content: space-evenly;
+      justify-content: space-around;
       width: 100%;
       padding: 0 6px;
       margin: 18px 0 14px;
@@ -1016,7 +1015,7 @@
       background: #f8fafc;
       color: #94a3b8;
       border: 2px solid #f1f5f9;
-      transition: transform 0.15s ease, background 0.15s ease, color 0.15s ease;
+      transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease;
       cursor: pointer;
     }
     .letter-node.visited {
@@ -1028,16 +1027,16 @@
       background: var(--primary);
       border-color: var(--primary-dark);
       color: #ffffff !important;
-      transform: scale(1.25);
+      transform: scale(1.24);
       box-shadow: 0 6px 16px rgba(37, 99, 235, 0.42);
     }
     .letter-node.active.vowel-char { color: #ffffff !important; }
 
     .track-container {
       width: 100%;
-      height: 66px;
+      height: 68px;
       background: #e2e8f0;
-      border-radius: 33px;
+      border-radius: 34px;
       position: relative;
       margin: 12px 0 12px;
       display: flex;
@@ -1051,27 +1050,36 @@
       left: 0;
       top: 0;
       bottom: 0;
-      width: 33px;
+      width: 100%;
       background: linear-gradient(90deg, #93c5fd 0%, #3b82f6 100%);
-      border-radius: 33px;
+      border-radius: 34px;
+      transform-origin: left center;
+      transform: scaleX(0.12);
+      will-change: transform;
       pointer-events: none;
     }
     .slider-handle {
-      width: 66px;
-      height: 66px;
+      width: 68px;
+      height: 68px;
       background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
       border: 3px solid #ffffff;
       border-radius: 50%;
       position: absolute;
       left: 0;
+      top: 0;
       display: flex;
       align-items: center;
       justify-content: center;
       color: #ffffff;
       font-size: 28px;
       box-shadow: 0 4px 12px rgba(29, 78, 216, 0.4);
+      transform: translate3d(0, 0, 0);
+      will-change: transform;
       touch-action: none;
       pointer-events: none;
+    }
+    .slider-handle.snapping, .track-fill.snapping {
+      transition: transform 0.18s ease-out;
     }
 
     .blend-btn {
@@ -1297,7 +1305,7 @@
       <div class="stats-pill" id="startStatsPill">⭐ 0 &nbsp;•&nbsp; 🧰 0 / 12 &nbsp;•&nbsp; 🔥 1</div>
       <button class="main-btn" onclick="initApp()">IGRAJ ▶️</button>
       <button class="main-btn secondary-btn" onclick="openAlbum('start')">ALBUM I ORMAR 🦉</button>
-      <div class="version-tag">v9</div>
+      <div class="version-tag">v10</div>
     </div>
   </div>
 
@@ -1687,7 +1695,6 @@
     ];
 
     const ALL_WORDS = [
-      // 3 glasa
       { word: "vuk", icon: "🐺" }, { word: "pas", icon: "🐶" }, { word: "lav", icon: "🦁" },
       { word: "miš", icon: "🐭" }, { word: "rak", icon: "🦀" }, { word: "duh", icon: "👻" },
       { word: "oko", icon: "👁️" }, { word: "uho", icon: "👂" }, { word: "nos", icon: "👃" },
@@ -1697,7 +1704,6 @@
       { word: "puž", icon: "🐌" }, { word: "kit", icon: "🐋" }, { word: "bor", icon: "🌲" },
       { word: "led", icon: "🧊" }, { word: "šal", icon: "🧣" }, { word: "mač", icon: "⚔️" },
       { word: "gol", icon: "🥅" },
-      // 4 glasa
       { word: "auto", icon: "🚗" }, { word: "riba", icon: "🐟" }, { word: "koza", icon: "🐐" },
       { word: "sova", icon: "🦉" }, { word: "pauk", icon: "🕷️" }, { word: "kost", icon: "🦴" },
       { word: "mrak", icon: "🌑" }, { word: "ruka", icon: "✋" }, { word: "noga", icon: "🦶" },
@@ -1708,7 +1714,6 @@
       { word: "žaba", icon: "🐸" }, { word: "slon", icon: "🐘" }, { word: "kapa", icon: "🧢" },
       { word: "koka", icon: "🐓" }, { word: "štit", icon: "🛡️" }, { word: "kuća", icon: "🏠" },
       { word: "most", icon: "🌉" },
-      // 5 glasova
       { word: "krava", icon: "🐄" }, { word: "bager", icon: "🚜" }, { word: "avion", icon: "✈️" },
       { word: "čamac", icon: "🛶" }, { word: "šator", icon: "⛺" }, { word: "torta", icon: "🎂" },
       { word: "balon", icon: "🎈" }, { word: "oblak", icon: "☁️" }, { word: "ptica", icon: "🐦" },
@@ -1719,7 +1724,6 @@
       { word: "klaun", icon: "🤡" }, { word: "blago", icon: "💰" }, { word: "gljiva", icon: "🍄" },
       { word: "sanjke", icon: "🛷" }, { word: "zmija", icon: "🐍" }, { word: "tenis", icon: "🎾" },
       { word: "karta", icon: "🗺️" },
-      // 6 glasova
       { word: "dvorac", icon: "🏰" }, { word: "jabuka", icon: "🍎" }, { word: "olovka", icon: "✏️" },
       { word: "leptir", icon: "🦋" }, { word: "krevet", icon: "🛏️" }, { word: "prozor", icon: "🪟" },
       { word: "majmun", icon: "🐒" }, { word: "cipela", icon: "👞" }, { word: "cvijet", icon: "🌸" },
@@ -1743,7 +1747,7 @@
     const WORDS_PER_ISLAND = 3;
 
     // =========================================================
-    // SPREMLJENO STANJE (KOMPATIBILNO S v4–v8)
+    // SPREMLJENO STANJE
     // =========================================================
     let difficulty = parseInt(safeLoad('jakovDifficulty', 0), 10);
     if (isNaN(difficulty) || difficulty < 0 || difficulty > 2) difficulty = 0;
@@ -2016,7 +2020,7 @@
     }
 
     // =========================================================
-    // AUDIO SUSTAV v9: 100% HTML <audio> WAV (BEZ ŽIVOG AudioContexta!)
+    // AUDIO SUSTAV v10: AUDIO SPRITE (0 RELOADA, TRENUTNO KLIZANJE)
     // =========================================================
     const ALL_PHONEMES = [
       'a','b','c','č','ć','d','dž','đ','e','f','g','h','i','j','k','l','lj',
@@ -2026,6 +2030,8 @@
       'č': 'ch', 'ć': 'cc', 'dž': 'dz', 'đ': 'dj', 'š': 'sh', 'ž': 'zh'
     };
 
+    const SPRITE_SR = 22050;
+
     const phonemeAudio = new Audio();
     phonemeAudio.playsInline = true;
     phonemeAudio.preload = 'auto';
@@ -2034,16 +2040,22 @@
     sfxAudio.playsInline = true;
     sfxAudio.preload = 'auto';
 
-    const wavUrls = {};
-    const phonemeDurMs = {};
-    const sfxUrls = {};
+    const decodedPcmMap = {}; // g -> Float32Array (22050 Hz, trimmed + short fade)
+    const fallbackWavUrls = {};
+    const fallbackDurMs = {};
+    const spriteMap = {};     // g -> { start, durMs }
+    const sfxMap = {};        // name -> { start, durMs }
+    let spriteUrl = null;
+    let spriteReady = false;
+    let spritePrimed = false;
+    let sfxSpriteUrl = null;
+    let sfxPrimed = false;
     let loadedVoiceCount = 0;
     let preloadStarted = false;
-    let mediaUnlocked = false;
-    let audioNeedsUnlock = true;
     let phonemePlayId = 0;
     let sfxPlayId = 0;
     let phonemeEndTimer = null;
+    let sfxEndTimer = null;
     let speakTimer = null;
     let tempDecodeCtx = null;
 
@@ -2085,8 +2097,32 @@
       return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
     }
 
-    // Generiranje kratkih WAV zvučnih efekata u čistom JS-u (bez AudioContexta)
-    function synthWav(segments, sr = 22050) {
+    function resampleLinear(pcm, fromRate, toRate) {
+      if (fromRate === toRate) return pcm;
+      const ratio = fromRate / toRate;
+      const newLen = Math.max(1, Math.round(pcm.length / ratio));
+      const out = new Float32Array(newLen);
+      for (let i = 0; i < newLen; i++) {
+        const srcIdx = i * ratio;
+        const i0 = Math.floor(srcIdx);
+        const i1 = Math.min(pcm.length - 1, i0 + 1);
+        const frac = srcIdx - i0;
+        out[i] = pcm[i0] + (pcm[i1] - pcm[i0]) * frac;
+      }
+      return out;
+    }
+
+    function applyShortFade(pcm, sr, fadeSec = 0.005) {
+      const n = Math.min(Math.floor(sr * fadeSec), Math.floor(pcm.length / 4));
+      for (let i = 0; i < n; i++) {
+        const g = i / n;
+        pcm[i] *= g;
+        pcm[pcm.length - 1 - i] *= g;
+      }
+      return pcm;
+    }
+
+    function synthPcm(segments, sr = SPRITE_SR) {
       let totalSec = 0.05;
       segments.forEach(s => {
         if (s.start + s.dur + 0.02 > totalSec) totalSec = s.start + s.dur + 0.02;
@@ -2106,67 +2142,119 @@
           const t = i / len;
           const freq = f1 + (f2 - f1) * t;
           phase += (2 * Math.PI * freq) / sr;
-
           const attack = Math.min(1, i / (sr * 0.012));
           const release = Math.pow(1 - t, 1.35);
           const env = attack * release;
-
           let sample = Math.sin(phase);
-          if (wave === 'triangle') {
-            sample = (2 / Math.PI) * Math.asin(Math.sin(phase));
-          }
+          if (wave === 'triangle') sample = (2 / Math.PI) * Math.asin(Math.sin(phase));
           pcm[startIdx + i] += sample * vol * env;
         }
       });
 
-      return encodeWavBlobUrl(pcm, sr);
+      return applyShortFade(pcm, sr, 0.004);
     }
 
-    function buildSfxLibrary() {
-      if (sfxUrls.silent) return;
-      sfxUrls.silent = encodeWavBlobUrl(new Float32Array(220), 22050);
-      sfxUrls.pop = synthWav([{ start: 0, dur: 0.11, f1: 620, f2: 760, vol: 0.26, wave: 'triangle' }]);
-      sfxUrls.wrong = synthWav([
-        { start: 0, dur: 0.13, f1: 220, f2: 195, vol: 0.28, wave: 'triangle' },
-        { start: 0.09, dur: 0.17, f1: 180, f2: 150, vol: 0.26, wave: 'triangle' }
-      ]);
-      sfxUrls.hoot = synthWav([
-        { start: 0, dur: 0.15, f1: 490, f2: 410, vol: 0.32, wave: 'sine' },
-        { start: 0.19, dur: 0.28, f1: 440, f2: 340, vol: 0.34, wave: 'sine' }
-      ]);
-      sfxUrls.sparkle = synthWav([
-        { start: 0.00, dur: 0.20, f1: 523.25, vol: 0.22, wave: 'triangle' },
-        { start: 0.06, dur: 0.20, f1: 659.25, vol: 0.22, wave: 'triangle' },
-        { start: 0.12, dur: 0.20, f1: 783.99, vol: 0.22, wave: 'triangle' },
-        { start: 0.18, dur: 0.24, f1: 1046.50, vol: 0.24, wave: 'triangle' },
-        { start: 0.24, dur: 0.30, f1: 1318.51, vol: 0.22, wave: 'triangle' }
-      ]);
-      sfxUrls.fanfare = synthWav([
-        { start: 0.00, dur: 0.26, f1: 523.25, vol: 0.26, wave: 'triangle' },
-        { start: 0.12, dur: 0.26, f1: 659.25, vol: 0.26, wave: 'triangle' },
-        { start: 0.24, dur: 0.26, f1: 783.99, vol: 0.26, wave: 'triangle' },
-        { start: 0.36, dur: 0.45, f1: 1046.50, vol: 0.30, wave: 'triangle' }
-      ]);
+    function buildSfxSprite() {
+      const defs = {
+        pop: synthPcm([{ start: 0, dur: 0.10, f1: 620, f2: 760, vol: 0.24, wave: 'triangle' }]),
+        wrong: synthPcm([
+          { start: 0, dur: 0.12, f1: 220, f2: 195, vol: 0.26, wave: 'triangle' },
+          { start: 0.09, dur: 0.16, f1: 180, f2: 150, vol: 0.24, wave: 'triangle' }
+        ]),
+        hoot: synthPcm([
+          { start: 0, dur: 0.15, f1: 490, f2: 410, vol: 0.30, wave: 'sine' },
+          { start: 0.19, dur: 0.28, f1: 440, f2: 340, vol: 0.32, wave: 'sine' }
+        ]),
+        sparkle: synthPcm([
+          { start: 0.00, dur: 0.20, f1: 523.25, vol: 0.22, wave: 'triangle' },
+          { start: 0.06, dur: 0.20, f1: 659.25, vol: 0.22, wave: 'triangle' },
+          { start: 0.12, dur: 0.20, f1: 783.99, vol: 0.22, wave: 'triangle' },
+          { start: 0.18, dur: 0.24, f1: 1046.50, vol: 0.24, wave: 'triangle' },
+          { start: 0.24, dur: 0.30, f1: 1318.51, vol: 0.22, wave: 'triangle' }
+        ]),
+        fanfare: synthPcm([
+          { start: 0.00, dur: 0.26, f1: 523.25, vol: 0.26, wave: 'triangle' },
+          { start: 0.12, dur: 0.26, f1: 659.25, vol: 0.26, wave: 'triangle' },
+          { start: 0.24, dur: 0.26, f1: 783.99, vol: 0.26, wave: 'triangle' },
+          { start: 0.36, dur: 0.45, f1: 1046.50, vol: 0.30, wave: 'triangle' }
+        ])
+      };
+
+      const lead = Math.floor(0.15 * SPRITE_SR);
+      const gap = Math.floor(0.25 * SPRITE_SR);
+      let total = lead;
+      const keys = Object.keys(defs);
+      keys.forEach(k => { total += defs[k].length + gap; });
+
+      const big = new Float32Array(total);
+      let pos = lead;
+      keys.forEach(k => {
+        const arr = defs[k];
+        big.set(arr, pos);
+        sfxMap[k] = {
+          start: pos / SPRITE_SR,
+          durMs: Math.ceil((arr.length / SPRITE_SR) * 1000)
+        };
+        pos += arr.length + gap;
+      });
+
+      sfxSpriteUrl = encodeWavBlobUrl(big, SPRITE_SR);
+      sfxAudio.src = sfxSpriteUrl;
+      sfxAudio.load();
     }
 
-    buildSfxLibrary();
+    buildSfxSprite();
 
-    function unlockAudioElement(el) {
-      if (!el || !el.paused) return;
+    function buildPhonemeSprite() {
+      const keys = Object.keys(decodedPcmMap);
+      if (!keys.length) return;
+
+      const lead = Math.floor(0.15 * SPRITE_SR); // 0.00–0.15s tišina za otključavanje
+      const gap = Math.floor(0.30 * SPRITE_SR);  // 0.30s sigurni razmak između slova
+      let total = lead;
+      keys.forEach(g => { total += decodedPcmMap[g].length + gap; });
+
+      const big = new Float32Array(total);
+      let pos = lead;
+      keys.forEach(g => {
+        const arr = decodedPcmMap[g];
+        big.set(arr, pos);
+        spriteMap[g] = {
+          start: pos / SPRITE_SR,
+          durMs: Math.ceil((arr.length / SPRITE_SR) * 1000)
+        };
+        pos += arr.length + gap;
+      });
+
+      spriteUrl = encodeWavBlobUrl(big, SPRITE_SR);
+      spriteReady = true;
+      spritePrimed = false;
+
+      if (phonemeAudio.paused) {
+        phonemeAudio.src = spriteUrl;
+        phonemeAudio.load();
+      }
+    }
+
+    function primeElementSilently(el, url, onPrimed) {
+      if (!el || !url || !el.paused) return;
       try {
+        if (el.src !== url) el.src = url;
         el.muted = true;
-        el.src = sfxUrls.silent;
+        try { el.currentTime = 0; } catch (e) {}
         const p = el.play();
         if (p && typeof p.then === 'function') {
           p.then(() => {
-            if (el.src === sfxUrls.silent) {
+            if (el.currentTime < 0.14) {
               el.pause();
               try { el.currentTime = 0; } catch (e) {}
             }
             el.muted = false;
+            if (onPrimed) onPrimed();
           }).catch(() => { el.muted = false; });
         } else {
           el.muted = false;
+          if (onPrimed) onPrimed();
         }
       } catch (e) {
         el.muted = false;
@@ -2176,11 +2264,12 @@
     function ensureMediaUnlocked() {
       if (isMicActive) return;
       setAudioSessionType('playback');
-      if (mediaUnlocked && !audioNeedsUnlock) return;
-      unlockAudioElement(phonemeAudio);
-      unlockAudioElement(sfxAudio);
-      mediaUnlocked = true;
-      audioNeedsUnlock = false;
+      if (!sfxPrimed && sfxSpriteUrl) {
+        primeElementSilently(sfxAudio, sfxSpriteUrl, () => { sfxPrimed = true; });
+      }
+      if (spriteReady && !spritePrimed && spriteUrl) {
+        primeElementSilently(phonemeAudio, spriteUrl, () => { spritePrimed = true; });
+      }
     }
 
     function initAllAudio() {
@@ -2203,7 +2292,7 @@
       const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
       if (OfflineCtx) {
         try {
-          const off = new OfflineCtx(1, 1, 22050);
+          const off = new OfflineCtx(1, 1, SPRITE_SR);
           return await new Promise((resolve, reject) => {
             const res = off.decodeAudioData(arrayBuf.slice(0), resolve, reject);
             if (res && typeof res.then === 'function') res.then(resolve, reject);
@@ -2221,7 +2310,7 @@
       });
     }
 
-    function trimPcmData(buffer, threshold = 0.015) {
+    function trimAndNormalizePcm(buffer, threshold = 0.015) {
       const data = buffer.getChannelData(0);
       const sr = buffer.sampleRate;
       let start = 0;
@@ -2238,10 +2327,11 @@
           break;
         }
       }
-      const pcm = (end - start < Math.floor(sr * 0.03))
+      const sliced = (end - start < Math.floor(sr * 0.03))
         ? data.slice(0)
         : data.slice(start, end);
-      return { pcm, sampleRate: sr };
+      const resampled = resampleLinear(sliced, sr, SPRITE_SR);
+      return applyShortFade(resampled, SPRITE_SR, 0.005);
     }
 
     async function loadSinglePhoneme(g) {
@@ -2258,16 +2348,17 @@
           try {
             const decoded = await decodeAudioOffline(arrayBuf);
             if (decoded) {
-              const trimmed = trimPcmData(decoded);
-              wavUrls[g] = encodeWavBlobUrl(trimmed.pcm, trimmed.sampleRate);
-              phonemeDurMs[g] = Math.ceil((trimmed.pcm.length / trimmed.sampleRate) * 1000);
+              const pcm = trimAndNormalizePcm(decoded);
+              decodedPcmMap[g] = pcm;
+              fallbackWavUrls[g] = encodeWavBlobUrl(pcm, SPRITE_SR);
+              fallbackDurMs[g] = Math.ceil((pcm.length / SPRITE_SR) * 1000);
             } else {
-              wavUrls[g] = URL.createObjectURL(new Blob([arrayBuf], { type: 'audio/mp4' }));
-              phonemeDurMs[g] = 750;
+              fallbackWavUrls[g] = URL.createObjectURL(new Blob([arrayBuf], { type: 'audio/mp4' }));
+              fallbackDurMs[g] = 750;
             }
           } catch (decodeErr) {
-            wavUrls[g] = URL.createObjectURL(new Blob([arrayBuf], { type: 'audio/mp4' }));
-            phonemeDurMs[g] = 750;
+            fallbackWavUrls[g] = URL.createObjectURL(new Blob([arrayBuf], { type: 'audio/mp4' }));
+            fallbackDurMs[g] = 750;
           }
           loadedVoiceCount++;
           updateAudioBadge();
@@ -2280,11 +2371,11 @@
     async function preloadAllPhonemes() {
       updateAudioBadge();
       await Promise.all(ALL_PHONEMES.map(g => loadSinglePhoneme(g)));
-      // Ako je korišten pomoćni AudioContext za dekodiranje, odmah ga trajno zatvori
       if (tempDecodeCtx) {
         try { tempDecodeCtx.close().catch(() => {}); } catch (e) {}
         tempDecodeCtx = null;
       }
+      buildPhonemeSprite();
       updateAudioBadge(true);
     }
 
@@ -2302,6 +2393,7 @@
     }
 
     function stopCurrentPhoneme() {
+      phonemePlayId++;
       clearTimeout(phonemeEndTimer);
       try {
         phonemeAudio.onended = null;
@@ -2311,98 +2403,164 @@
     }
 
     function stopSfx() {
+      sfxPlayId++;
+      clearTimeout(sfxEndTimer);
       try {
         if (!sfxAudio.paused) sfxAudio.pause();
       } catch (e) {}
     }
 
-    function playPhoneme(grapheme, onComplete = null, expectedToken = null) {
+    function playPhoneme(grapheme, onComplete = null, expectedToken = null, allowFallbackTts = true) {
       const g = grapheme.toLowerCase();
       const myPlayId = ++phonemePlayId;
-      stopCurrentPhoneme();
+      clearTimeout(phonemeEndTimer);
       clearTimeout(speakTimer);
       cancelSpeechIfBusy();
 
       if (!isMicActive) setAudioSessionType('playback');
 
-      const url = wavUrls[g];
-      if (url) {
-        let done = false;
+      // 1. NAJBRŽI PUT: Audio Sprite (nula promjene .src, nula zastoja!)
+      if (spriteReady && spriteUrl && spriteMap[g]) {
+        const seg = spriteMap[g];
         const finish = () => {
-          if (done) return;
-          done = true;
-          clearTimeout(phonemeEndTimer);
           if (myPlayId !== phonemePlayId) return;
-          phonemeAudio.onended = null;
-          phonemeAudio.onerror = null;
+          try { phonemeAudio.pause(); } catch (e) {}
           if (expectedToken !== null && expectedToken !== wordToken) return;
           if (onComplete) onComplete();
         };
 
+        const seekAndPlay = () => {
+          if (myPlayId !== phonemePlayId) return;
+          phonemeAudio.muted = false;
+          phonemeAudio.volume = 1;
+          try { phonemeAudio.currentTime = seg.start; } catch (e) {}
+          if (phonemeAudio.paused) {
+            const p = phonemeAudio.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => { spritePrimed = true; }).catch((err) => {
+                if (myPlayId !== phonemePlayId) return;
+                if (err && err.name === 'AbortError') return;
+                spritePrimed = false;
+                clearTimeout(phonemeEndTimer);
+                if (allowFallbackTts) speakText(g, 0.85, onComplete, expectedToken);
+              });
+            }
+          }
+          phonemeEndTimer = setTimeout(finish, seg.durMs + 35);
+        };
+
+        if (phonemeAudio.src !== spriteUrl) {
+          phonemeAudio.src = spriteUrl;
+          phonemeAudio.load();
+        }
+
+        if (phonemeAudio.readyState >= 2) {
+          seekAndPlay();
+        } else {
+          phonemeAudio.muted = true;
+          const onReady = () => {
+            phonemeAudio.removeEventListener('loadedmetadata', onReady);
+            phonemeAudio.removeEventListener('canplay', onReady);
+            if (myPlayId !== phonemePlayId) { phonemeAudio.muted = false; return; }
+            seekAndPlay();
+          };
+          phonemeAudio.addEventListener('loadedmetadata', onReady);
+          phonemeAudio.addEventListener('canplay', onReady);
+          try {
+            const p = phonemeAudio.play();
+            if (p && typeof p.catch === 'function') p.catch(() => { phonemeAudio.muted = false; });
+          } catch (e) {
+            phonemeAudio.muted = false;
+          }
+        }
+        return;
+      }
+
+      // 2. PRIJELAZNI PUT (dok se sprite još slaže u prvoj sekundi)
+      const url = fallbackWavUrls[g];
+      if (url) {
+        let done = false;
+        const finish = () => {
+          if (done || myPlayId !== phonemePlayId) return;
+          done = true;
+          clearTimeout(phonemeEndTimer);
+          phonemeAudio.onended = null;
+          if (expectedToken !== null && expectedToken !== wordToken) return;
+          if (onComplete) onComplete();
+        };
         try {
           phonemeAudio.muted = false;
           phonemeAudio.volume = 1;
           phonemeAudio.onended = finish;
-          phonemeAudio.onerror = () => {
-            if (myPlayId !== phonemePlayId || done) return;
-            done = true;
-            clearTimeout(phonemeEndTimer);
-            phonemeAudio.onended = null;
-            phonemeAudio.onerror = null;
-            speakText(g, 0.85, onComplete, expectedToken);
-          };
-
-          if (phonemeAudio.src !== url) {
-            phonemeAudio.src = url;
-          } else {
-            try { phonemeAudio.currentTime = 0; } catch (e) {}
-          }
-
+          if (phonemeAudio.src !== url) phonemeAudio.src = url;
+          else try { phonemeAudio.currentTime = 0; } catch (e) {}
           const p = phonemeAudio.play();
           if (p && typeof p.catch === 'function') {
             p.catch((err) => {
-              if (myPlayId !== phonemePlayId || done) return;
+              if (done || myPlayId !== phonemePlayId) return;
               if (err && err.name === 'AbortError') return;
               done = true;
               clearTimeout(phonemeEndTimer);
-              audioNeedsUnlock = true;
-              phonemeAudio.onended = null;
-              phonemeAudio.onerror = null;
-              speakText(g, 0.85, onComplete, expectedToken);
+              if (allowFallbackTts) speakText(g, 0.85, onComplete, expectedToken);
             });
           }
-
-          const durMs = (phonemeDurMs[g] || 650) + 340;
-          phonemeEndTimer = setTimeout(finish, durMs);
+          phonemeEndTimer = setTimeout(finish, (fallbackDurMs[g] || 650) + 320);
           return;
         } catch (e) {}
       }
 
-      speakText(g, 0.85, onComplete, expectedToken);
+      // 3. REZERVNI PUT (ako mapa audio/ ne postoji)
+      if (allowFallbackTts) {
+        speakText(g, 0.85, onComplete, expectedToken);
+      } else if (onComplete) {
+        onComplete();
+      }
     }
 
     function playSfx(name) {
-      if (isMicActive) return;
-      const url = sfxUrls[name];
-      if (!url) return;
+      if (isMicActive || !sfxSpriteUrl || !sfxMap[name]) return;
+      const seg = sfxMap[name];
       const myId = ++sfxPlayId;
+      clearTimeout(sfxEndTimer);
       setAudioSessionType('playback');
-      try {
+
+      const seekAndPlay = () => {
+        if (myId !== sfxPlayId) return;
         sfxAudio.muted = false;
         sfxAudio.volume = 1;
-        if (sfxAudio.src !== url) {
-          sfxAudio.src = url;
-        } else {
-          try { sfxAudio.currentTime = 0; } catch (e) {}
+        try { sfxAudio.currentTime = seg.start; } catch (e) {}
+        if (sfxAudio.paused) {
+          const p = sfxAudio.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => { sfxPrimed = true; }).catch(() => {});
+          }
         }
-        const p = sfxAudio.play();
-        if (p && typeof p.catch === 'function') {
-          p.catch((err) => {
-            if (myId !== sfxPlayId) return;
-            if (err && err.name !== 'AbortError') audioNeedsUnlock = true;
-          });
-        }
-      } catch (e) {}
+        sfxEndTimer = setTimeout(() => {
+          if (myId !== sfxPlayId) return;
+          try { sfxAudio.pause(); } catch (e) {}
+        }, seg.durMs + 35);
+      };
+
+      if (sfxAudio.src !== sfxSpriteUrl) {
+        sfxAudio.src = sfxSpriteUrl;
+        sfxAudio.load();
+      }
+
+      if (sfxAudio.readyState >= 2) {
+        seekAndPlay();
+      } else {
+        const onReady = () => {
+          sfxAudio.removeEventListener('loadedmetadata', onReady);
+          sfxAudio.removeEventListener('canplay', onReady);
+          seekAndPlay();
+        };
+        sfxAudio.addEventListener('loadedmetadata', onReady);
+        sfxAudio.addEventListener('canplay', onReady);
+        try {
+          const p = sfxAudio.play();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (e) {}
+      }
     }
 
     function playOwlHoot() { playSfx('hoot'); }
@@ -2520,13 +2678,12 @@
       setTimeout(resetOwl, 2600);
     }
 
-    // Otključavanje na pouzdanim iOS gestama (touchend / click)
     window.addEventListener('touchend', () => {
-      if (!isMicActive && audioNeedsUnlock) ensureMediaUnlocked();
+      if (!isMicActive && (!spritePrimed || !sfxPrimed)) ensureMediaUnlocked();
     }, { passive: true });
 
     window.addEventListener('click', () => {
-      if (!isMicActive && audioNeedsUnlock) ensureMediaUnlocked();
+      if (!isMicActive && (!spritePrimed || !sfxPrimed)) ensureMediaUnlocked();
     }, { passive: true });
 
     window.addEventListener('pointerdown', () => {
@@ -2542,7 +2699,8 @@
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && !isMicActive) {
-        audioNeedsUnlock = true;
+        spritePrimed = false;
+        sfxPrimed = false;
         setAudioSessionType('playback');
       }
     });
@@ -3122,6 +3280,7 @@
     function openMapFromGame() {
       wordToken++;
       blendToken++;
+      isDragging = false;
       stopCurrentPhoneme();
       stopSfx();
       clearTimeout(speakTimer);
@@ -3281,7 +3440,7 @@
         if (el) el.classList.add('speaking');
 
         playPhoneme(parts[i], () => {
-          setTimeout(() => step(i + 1), 150);
+          setTimeout(() => step(i + 1), 140);
         });
       }
 
@@ -3393,6 +3552,7 @@
     function loadWord() {
       wordToken++;
       blendToken++;
+      isDragging = false;
       stopCurrentPhoneme();
       stopSfx();
       clearTimeout(speakTimer);
@@ -3420,7 +3580,7 @@
         node.innerText = g.toUpperCase();
         node.onclick = () => {
           blendToken++;
-          activateLetter(idx);
+          activateLetter(idx, true);
         };
         sliderBox.appendChild(node);
       });
@@ -3429,7 +3589,7 @@
       const goToMicBtn = document.getElementById("goToMicBtn");
       goToMicBtn.style.display = "none";
       goToMicBtn.innerText = (micEnabled && recognition) ? "Pročitaj naglas 🎤" : "Pronađi sliku 🖼️";
-      resetSliderHandle();
+      resetSliderHandle(false);
 
       const micImg = document.getElementById("micMysteryImage");
       micImg.innerText = item.icon;
@@ -3451,32 +3611,48 @@
     }
 
     // =========================================================
-    // 1. FAZA: SLAJDER + AUTOMATSKO SPAJANJE GLASOVA (🐢)
+    // 1. FAZA: GLATKI GPU SLAJDER (NATIVNI TOUCH + JEDNAKE ZONE)
     // =========================================================
     const track = document.getElementById("track");
     const trackFill = document.getElementById("trackFill");
     const handle = document.getElementById("sliderHandle");
     let isDragging = false;
-    let activePointerId = null;
+    let trackRect = null;
     let lastActiveIndex = -1;
+    let lastTouchTs = 0;
 
-    function resetSliderHandle() {
-      handle.style.left = "0px";
-      trackFill.style.width = "33px";
+    function applyHandleVisual(pos, totalWidth) {
+      const safeWidth = Math.max(68, totalWidth || 300);
+      const fillFrac = Math.min(1, Math.max(0.12, (pos + 34) / safeWidth));
+      handle.style.transform = `translate3d(${pos}px, 0, 0)`;
+      trackFill.style.transform = `scaleX(${fillFrac})`;
+    }
+
+    function resetSliderHandle(animate = true) {
+      if (animate) {
+        handle.classList.add("snapping");
+        trackFill.classList.add("snapping");
+      } else {
+        handle.classList.remove("snapping");
+        trackFill.classList.remove("snapping");
+      }
+      const w = track.offsetWidth || 300;
+      applyHandleVisual(0, w);
       lastActiveIndex = -1;
       document.querySelectorAll(".letter-node").forEach(n => n.classList.remove("active"));
     }
 
     function positionSliderAtIndex(idx) {
-      const rect = track.getBoundingClientRect();
-      const maxPos = Math.max(0, rect.width - 66);
+      const w = track.offsetWidth || 300;
+      const maxPos = Math.max(0, w - 68);
       const frac = graphemes.length > 1 ? idx / (graphemes.length - 1) : 0;
       const pos = Math.round(frac * maxPos);
-      handle.style.left = `${pos}px`;
-      trackFill.style.width = `${pos + 33}px`;
+      handle.classList.add("snapping");
+      trackFill.classList.add("snapping");
+      applyHandleVisual(pos, w);
     }
 
-    function activateLetter(index) {
+    function activateLetter(index, allowTtsFallback = false) {
       if (index < 0 || index >= graphemes.length) return;
       visitedLetters.add(index);
 
@@ -3489,7 +3665,9 @@
         }
       });
 
-      playPhoneme(graphemes[index], null, wordToken);
+      // Ako imamo snimljene glasove, ne prekidaj klizanje robotskim TTS-om
+      const useTts = allowTtsFallback || loadedVoiceCount === 0;
+      playPhoneme(graphemes[index], null, wordToken, useTts);
 
       if (visitedLetters.size >= graphemes.length) {
         document.getElementById("sliderStatus").innerText = "Super! Možeš opet klizati ili dalje!";
@@ -3507,7 +3685,7 @@
       function step(i) {
         if (myBlend !== blendToken || myWord !== wordToken) return;
         if (i >= graphemes.length) {
-          resetSliderHandle();
+          resetSliderHandle(true);
           document.getElementById("sliderStatus").innerText = "Super! Možeš opet klizati ili dalje!";
           document.getElementById("goToMicBtn").style.display = "block";
           return;
@@ -3519,61 +3697,94 @@
           if (idx === i) n.classList.add("visited");
         });
         playPhoneme(graphemes[i], () => {
-          setTimeout(() => step(i + 1), 110);
-        }, myWord);
+          setTimeout(() => step(i + 1), 95);
+        }, myWord, true);
       }
 
       step(0);
     }
 
     function updateSliderFromX(clientX) {
-      const rect = track.getBoundingClientRect();
-      let pos = clientX - rect.left - 33;
-      const maxPos = rect.width - 66;
+      const rect = trackRect || track.getBoundingClientRect();
+      const maxPos = Math.max(1, rect.width - 68);
+      let pos = clientX - rect.left - 34;
       if (pos < 0) pos = 0;
       if (pos > maxPos) pos = maxPos;
 
-      handle.style.left = `${pos}px`;
-      trackFill.style.width = `${pos + 33}px`;
+      applyHandleVisual(pos, rect.width);
 
-      const progress = maxPos > 0 ? (pos / maxPos) : 0;
-      let index = 0;
-      if (graphemes.length > 1) {
-        index = Math.round(progress * (graphemes.length - 1));
-      }
+      // Jednake zone za svako slovo duž cijele trake
+      const progress = pos / maxPos;
+      const index = Math.min(
+        graphemes.length - 1,
+        Math.floor(progress * graphemes.length)
+      );
 
       if (index !== lastActiveIndex) {
         lastActiveIndex = index;
-        activateLetter(index);
+        activateLetter(index, false);
       }
     }
 
-    track.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
+    function startSliderDrag(clientX) {
       blendToken++;
-      initAllAudio();
-      activePointerId = e.pointerId;
+      if (!preloadStarted) initAllAudio();
+      trackRect = track.getBoundingClientRect();
       isDragging = true;
-      try { track.setPointerCapture(e.pointerId); } catch (err) {}
-      updateSliderFromX(e.clientX);
-    });
-
-    track.addEventListener("pointermove", (e) => {
-      if (!isDragging || e.pointerId !== activePointerId) return;
-      e.preventDefault();
-      updateSliderFromX(e.clientX);
-    });
-
-    function finishPointerDrag(e) {
-      if (!isDragging || e.pointerId !== activePointerId) return;
-      isDragging = false;
-      activePointerId = null;
-      try { track.releasePointerCapture(e.pointerId); } catch (err) {}
-      resetSliderHandle();
+      lastActiveIndex = -1;
+      handle.classList.remove("snapping");
+      trackFill.classList.remove("snapping");
+      updateSliderFromX(clientX);
     }
 
-    track.addEventListener("pointerup", finishPointerDrag);
-    track.addEventListener("pointercancel", finishPointerDrag);
+    function endSliderDrag() {
+      if (!isDragging) return;
+      isDragging = false;
+      trackRect = null;
+      resetSliderHandle(true);
+    }
+
+    track.addEventListener("touchstart", (e) => {
+      if (!e.touches || !e.touches.length) return;
+      lastTouchTs = performance.now();
+      e.preventDefault();
+      startSliderDrag(e.touches[0].clientX);
+    }, { passive: false });
+
+    window.addEventListener("touchmove", (e) => {
+      if (!isDragging || !e.touches || !e.touches.length) return;
+      lastTouchTs = performance.now();
+      e.preventDefault();
+      updateSliderFromX(e.touches[0].clientX);
+    }, { passive: false });
+
+    window.addEventListener("touchend", () => {
+      if (!isDragging) return;
+      lastTouchTs = performance.now();
+      endSliderDrag();
+    });
+
+    window.addEventListener("touchcancel", () => {
+      if (!isDragging) return;
+      lastTouchTs = performance.now();
+      endSliderDrag();
+    });
+
+    track.addEventListener("mousedown", (e) => {
+      if (performance.now() - lastTouchTs < 600) return;
+      e.preventDefault();
+      startSliderDrag(e.clientX);
+    });
+
+    window.addEventListener("mousemove", (e) => {
+      if (!isDragging || performance.now() - lastTouchTs < 600) return;
+      updateSliderFromX(e.clientX);
+    });
+
+    window.addEventListener("mouseup", () => {
+      if (!isDragging || performance.now() - lastTouchTs < 600) return;
+      endSliderDrag();
+    });
 
     document.getElementById("goToMicBtn").onclick = () => {
       blendToken++;
